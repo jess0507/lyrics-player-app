@@ -228,14 +228,17 @@ class _PlayerLayoutState extends State<_PlayerLayout> {
     );
   }
 
-  /// 次控制列歌詞按鈕(已有歌詞時):把封面面板切到歌詞頁。
-  void _showLyricsPage() {
-    if (!_pageController.hasClients) return;
+  /// 次控制列歌詞按鈕:把封面面板切到歌詞頁。已經在歌詞頁(或面板尚未
+  /// 掛上)而沒有切換時回傳 false,由歌詞按鈕改開製作 / 編輯歌詞入口。
+  bool _showLyricsPage() {
+    if (!_pageController.hasClients) return false;
+    if (_pageController.page?.round() == 1) return false;
     _pageController.animateToPage(
       1,
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
+    return true;
   }
 }
 
