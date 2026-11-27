@@ -102,6 +102,7 @@ class AudioPlayerService {
   Future<void> setPlaylist(
     List<Track> tracks, {
     int initialIndex = 0,
+    Duration? initialPosition,
     Map<String, Uri> artUris = const {},
   }) async {
     if (tracks.isEmpty) return;
@@ -122,7 +123,11 @@ class AudioPlayerService {
           ),
       ],
     );
-    await _player.setAudioSource(source, initialIndex: initialIndex);
+    await _player.setAudioSource(
+      source,
+      initialIndex: initialIndex,
+      initialPosition: initialPosition,
+    );
   }
 
   Future<void> play() => _player.play();

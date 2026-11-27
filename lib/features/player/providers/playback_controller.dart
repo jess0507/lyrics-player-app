@@ -78,17 +78,22 @@ class PlaybackController {
     return playLibraryAt(index);
   }
 
-  /// 以指定曲目清單(如某個播放清單)為佇列,從 [index] 開始播放。
+  /// 以指定曲目清單(如某個播放清單)為佇列,從 [index] 開始播放;
+  /// 給 [initialPosition] 則從該位置開始(如書籤)。
   ///
   /// 回傳是否成功開始播放。起始曲目載入失敗(檔案已不存在、格式不支援、
   /// URI 權限失效等)時以 toast 提示,不往外丟例外——呼叫端多半是 onTap 內
   /// 不 await 的呼叫,丟出去只會變成不帶任何線索的未處理錯誤。
   /// 仍以 fatal 回報,讓它繼續列在 Crashlytics 的 crash,並附上曲目資訊。
-  Future<bool> playTracksAt(List<Track> tracks, int index) async {
+  Future<bool> playTracksAt(
+    List<Track> tracks,
+    int index, {
+    Duration? initialPosition,
+  }) async {
     if (index < 0 || index >= tracks.length) return false;
     _queue = List.unmodifiable(tracks);
     try {
-      await _setPlaylist(tracks, index);
+      await _setPlaylist(tracks, index, initialPosition: initialPosition);
     } catch (e, s) {
       reportError(
         e,
@@ -119,7 +124,11 @@ class PlaybackController {
   }
 
   /// 送進播放器前先決定各曲的通知列封面;封面解析失敗不應擋播放。
-  Future<void> _setPlaylist(List<Track> tracks, int index) async {
+  Future<void> _setPlaylist(
+    List<Track> tracks,
+    int index, {
+    Duration? initialPosition,
+  }) async {
     var artUris = const <String, Uri>{};
     try {
       artUris = await ref
@@ -128,7 +137,12 @@ class PlaybackController {
     } catch (e, s) {
       reportError(e, s, reason: 'PlaybackController 通知列封面解析失敗');
     }
-    await _audio.setPlaylist(tracks, initialIndex: index, artUris: artUris);
+    await _audio.setPlaylist(
+      tracks,
+      initialIndex: index,
+      initialPosition: initialPosition,
+      artUris: artUris,
+    );
   }
 
   /// just_audio 的 `play()` 回傳的 Future 要等到「播放完畢／暫停／停止」
