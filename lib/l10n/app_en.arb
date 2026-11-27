@@ -408,5 +408,26 @@
   "output_tasks_empty": "No tasks in progress",
   "output_lyrics_empty": "No tracks with lyrics yet",
   "output_task_generate": "Generating",
-  "output_task_align": "Syncing"
+  "output_task_align": "Syncing",
+  "output_bookmarks": "Bookmarks",
+  "output_bookmarks_empty": "No bookmarks yet. While playing, add one from the More menu",
+  "bookmark_add": "Add bookmark",
+  "bookmark_added": "Bookmark added at {position}",
+  "@bookmark_added": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "bookmark_delete": "Delete bookmark",
+  "bookmark_count": "{count, plural, =1{1 bookmark} other{{count} bookmarks}}",
+  "@bookmark_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmark_note": "Note"
 }

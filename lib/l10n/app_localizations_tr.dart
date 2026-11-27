@@ -1036,4 +1036,35 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get output_task_align => 'Senkronize ediliyor';
+
+  @override
+  String get output_bookmarks => 'Yer imleri';
+
+  @override
+  String get output_bookmarks_empty =>
+      'Henüz yer imi yok. Çalarken Diğer menüsünden ekleyebilirsiniz';
+
+  @override
+  String get bookmark_add => 'Yer imi ekle';
+
+  @override
+  String bookmark_added(String position) {
+    return '$position konumuna yer imi eklendi';
+  }
+
+  @override
+  String get bookmark_delete => 'Yer imini sil';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yer imi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'Not';
 }

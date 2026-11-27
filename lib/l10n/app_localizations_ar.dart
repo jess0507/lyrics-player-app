@@ -1031,4 +1031,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get output_task_align => 'جارٍ المزامنة';
+
+  @override
+  String get output_bookmarks => 'الإشارات المرجعية';
+
+  @override
+  String get output_bookmarks_empty =>
+      'لا توجد إشارات مرجعية بعد. أثناء التشغيل، أضف واحدة من قائمة المزيد';
+
+  @override
+  String get bookmark_add => 'إضافة إشارة مرجعية';
+
+  @override
+  String bookmark_added(String position) {
+    return 'تمت إضافة إشارة مرجعية عند $position';
+  }
+
+  @override
+  String get bookmark_delete => 'حذف الإشارة المرجعية';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إشارة',
+      many: '$count إشارة',
+      few: '$count إشارات',
+      two: 'إشارتان',
+      one: 'إشارة واحدة',
+      zero: 'لا إشارات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'ملاحظة';
 }

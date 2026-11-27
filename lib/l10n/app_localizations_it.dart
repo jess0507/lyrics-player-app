@@ -1038,4 +1038,36 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get output_task_align => 'Sincronizzazione';
+
+  @override
+  String get output_bookmarks => 'Segnalibri';
+
+  @override
+  String get output_bookmarks_empty =>
+      'Ancora nessun segnalibro. Durante la riproduzione, aggiungine uno dal menu Altro';
+
+  @override
+  String get bookmark_add => 'Aggiungi segnalibro';
+
+  @override
+  String bookmark_added(String position) {
+    return 'Segnalibro aggiunto a $position';
+  }
+
+  @override
+  String get bookmark_delete => 'Elimina segnalibro';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segnalibri',
+      one: '1 segnalibro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'Nota';
 }

@@ -1047,4 +1047,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get output_task_align => 'Synchronisation…';
+
+  @override
+  String get output_bookmarks => 'Signets';
+
+  @override
+  String get output_bookmarks_empty =>
+      'Aucun signet pour l\'instant. Pendant la lecture, ajoutez-en un depuis le menu Plus';
+
+  @override
+  String get bookmark_add => 'Ajouter un signet';
+
+  @override
+  String bookmark_added(String position) {
+    return 'Signet ajouté à $position';
+  }
+
+  @override
+  String get bookmark_delete => 'Supprimer le signet';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count signets',
+      one: '1 signet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'Note';
 }

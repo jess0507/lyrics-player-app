@@ -2000,6 +2000,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Syncing'**
   String get output_task_align;
+
+  /// No description provided for @output_bookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get output_bookmarks;
+
+  /// No description provided for @output_bookmarks_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet. While playing, add one from the More menu'**
+  String get output_bookmarks_empty;
+
+  /// No description provided for @bookmark_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bookmark'**
+  String get bookmark_add;
+
+  /// No description provided for @bookmark_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark added at {position}'**
+  String bookmark_added(String position);
+
+  /// No description provided for @bookmark_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete bookmark'**
+  String get bookmark_delete;
+
+  /// No description provided for @bookmark_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bookmark} other{{count} bookmarks}}'**
+  String bookmark_count(int count);
+
+  /// No description provided for @bookmark_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get bookmark_note;
 }
 
 class _AppLocalizationsDelegate

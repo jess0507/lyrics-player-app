@@ -977,6 +977,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get output_task_align => '對時中';
+
+  @override
+  String get output_bookmarks => '書籤';
+
+  @override
+  String get output_bookmarks_empty => '還沒有書籤，播放時可從「更多」選單加入';
+
+  @override
+  String get bookmark_add => '加入書籤';
+
+  @override
+  String bookmark_added(String position) {
+    return '已加入書籤 $position';
+  }
+
+  @override
+  String get bookmark_delete => '刪除書籤';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個書籤',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => '註記';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -1952,6 +1982,36 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get output_task_align => '对时中';
+
+  @override
+  String get output_bookmarks => '书签';
+
+  @override
+  String get output_bookmarks_empty => '还没有书签，播放时可从“更多”菜单添加';
+
+  @override
+  String get bookmark_add => '添加书签';
+
+  @override
+  String bookmark_added(String position) {
+    return '已添加书签 $position';
+  }
+
+  @override
+  String get bookmark_delete => '删除书签';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个书签',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => '备注';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -2927,4 +2987,34 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get output_task_align => '對時中';
+
+  @override
+  String get output_bookmarks => '書籤';
+
+  @override
+  String get output_bookmarks_empty => '還沒有書籤，播放時可從「更多」選單加入';
+
+  @override
+  String get bookmark_add => '加入書籤';
+
+  @override
+  String bookmark_added(String position) {
+    return '已加入書籤 $position';
+  }
+
+  @override
+  String get bookmark_delete => '刪除書籤';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個書籤',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => '註記';
 }

@@ -986,4 +986,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get output_task_align => '同期中';
+
+  @override
+  String get output_bookmarks => 'ブックマーク';
+
+  @override
+  String get output_bookmarks_empty => 'ブックマークはまだありません。再生中に「その他」メニューから追加できます';
+
+  @override
+  String get bookmark_add => 'ブックマークに追加';
+
+  @override
+  String bookmark_added(String position) {
+    return '$position にブックマークを追加しました';
+  }
+
+  @override
+  String get bookmark_delete => 'ブックマークを削除';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'メモ';
 }

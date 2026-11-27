@@ -1035,4 +1035,36 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get output_task_align => 'सिंक हो रहे हैं';
+
+  @override
+  String get output_bookmarks => 'बुकमार्क';
+
+  @override
+  String get output_bookmarks_empty =>
+      'अभी कोई बुकमार्क नहीं है। चलाते समय \'और\' मेनू से जोड़ें';
+
+  @override
+  String get bookmark_add => 'बुकमार्क जोड़ें';
+
+  @override
+  String bookmark_added(String position) {
+    return '$position पर बुकमार्क जोड़ा गया';
+  }
+
+  @override
+  String get bookmark_delete => 'बुकमार्क हटाएँ';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बुकमार्क',
+      one: '1 बुकमार्क',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'नोट';
 }

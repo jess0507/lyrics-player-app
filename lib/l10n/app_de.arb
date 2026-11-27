@@ -311,5 +311,12 @@
   "output_tasks_empty": "Keine laufenden Aufgaben",
   "output_lyrics_empty": "Noch keine Titel mit Songtext",
   "output_task_generate": "Wird erstellt",
-  "output_task_align": "Wird synchronisiert"
+  "output_task_align": "Wird synchronisiert",
+  "output_bookmarks": "Lesezeichen",
+  "output_bookmarks_empty": "Noch keine Lesezeichen. Beim Abspielen über das Mehr-Menü hinzufügen",
+  "bookmark_add": "Lesezeichen hinzufügen",
+  "bookmark_added": "Lesezeichen bei {position} hinzugefügt",
+  "bookmark_delete": "Lesezeichen löschen",
+  "bookmark_count": "{count, plural, =1{1 Lesezeichen} other{{count} Lesezeichen}}",
+  "bookmark_note": "Notiz"
 }

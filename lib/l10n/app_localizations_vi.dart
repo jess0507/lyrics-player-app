@@ -1035,4 +1035,35 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get output_task_align => 'Đang đồng bộ';
+
+  @override
+  String get output_bookmarks => 'Dấu trang';
+
+  @override
+  String get output_bookmarks_empty =>
+      'Chưa có dấu trang. Khi đang phát, hãy thêm từ menu Thêm';
+
+  @override
+  String get bookmark_add => 'Thêm dấu trang';
+
+  @override
+  String bookmark_added(String position) {
+    return 'Đã thêm dấu trang tại $position';
+  }
+
+  @override
+  String get bookmark_delete => 'Xóa dấu trang';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dấu trang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'Ghi chú';
 }

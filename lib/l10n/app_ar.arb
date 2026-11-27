@@ -311,5 +311,12 @@
   "output_tasks_empty": "لا توجد مهام قيد التنفيذ",
   "output_lyrics_empty": "لا توجد مقاطع بكلمات بعد",
   "output_task_generate": "جارٍ الإنشاء",
-  "output_task_align": "جارٍ المزامنة"
+  "output_task_align": "جارٍ المزامنة",
+  "output_bookmarks": "الإشارات المرجعية",
+  "output_bookmarks_empty": "لا توجد إشارات مرجعية بعد. أثناء التشغيل، أضف واحدة من قائمة المزيد",
+  "bookmark_add": "إضافة إشارة مرجعية",
+  "bookmark_added": "تمت إضافة إشارة مرجعية عند {position}",
+  "bookmark_delete": "حذف الإشارة المرجعية",
+  "bookmark_count": "{count, plural, =0{لا إشارات} =1{إشارة واحدة} =2{إشارتان} few{{count} إشارات} many{{count} إشارة} other{{count} إشارة}}",
+  "bookmark_note": "ملاحظة"
 }

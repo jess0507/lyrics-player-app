@@ -311,5 +311,12 @@
   "output_tasks_empty": "進行中のタスクはありません",
   "output_lyrics_empty": "歌詞のある曲はまだありません",
   "output_task_generate": "生成中",
-  "output_task_align": "同期中"
+  "output_task_align": "同期中",
+  "output_bookmarks": "ブックマーク",
+  "output_bookmarks_empty": "ブックマークはまだありません。再生中に「その他」メニューから追加できます",
+  "bookmark_add": "ブックマークに追加",
+  "bookmark_added": "{position} にブックマークを追加しました",
+  "bookmark_delete": "ブックマークを削除",
+  "bookmark_count": "{count, plural, other{{count} 件}}",
+  "bookmark_note": "メモ"
 }

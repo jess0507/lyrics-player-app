@@ -1036,4 +1036,38 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get output_task_align => 'Синхронизация';
+
+  @override
+  String get output_bookmarks => 'Закладки';
+
+  @override
+  String get output_bookmarks_empty =>
+      'Закладок пока нет. Во время воспроизведения добавьте её через меню «Ещё»';
+
+  @override
+  String get bookmark_add => 'Добавить закладку';
+
+  @override
+  String bookmark_added(String position) {
+    return 'Закладка добавлена на $position';
+  }
+
+  @override
+  String get bookmark_delete => 'Удалить закладку';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count закладки',
+      many: '$count закладок',
+      few: '$count закладки',
+      one: '$count закладка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'Заметка';
 }

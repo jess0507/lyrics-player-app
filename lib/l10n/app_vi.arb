@@ -311,5 +311,12 @@
   "output_tasks_empty": "Không có tác vụ nào đang chạy",
   "output_lyrics_empty": "Chưa có bài hát nào có lời",
   "output_task_generate": "Đang tạo",
-  "output_task_align": "Đang đồng bộ"
+  "output_task_align": "Đang đồng bộ",
+  "output_bookmarks": "Dấu trang",
+  "output_bookmarks_empty": "Chưa có dấu trang. Khi đang phát, hãy thêm từ menu Thêm",
+  "bookmark_add": "Thêm dấu trang",
+  "bookmark_added": "Đã thêm dấu trang tại {position}",
+  "bookmark_delete": "Xóa dấu trang",
+  "bookmark_count": "{count, plural, other{{count} dấu trang}}",
+  "bookmark_note": "Ghi chú"
 }

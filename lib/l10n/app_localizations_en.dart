@@ -1028,4 +1028,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get output_task_align => 'Syncing';
+
+  @override
+  String get output_bookmarks => 'Bookmarks';
+
+  @override
+  String get output_bookmarks_empty =>
+      'No bookmarks yet. While playing, add one from the More menu';
+
+  @override
+  String get bookmark_add => 'Add bookmark';
+
+  @override
+  String bookmark_added(String position) {
+    return 'Bookmark added at $position';
+  }
+
+  @override
+  String get bookmark_delete => 'Delete bookmark';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bookmarks',
+      one: '1 bookmark',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'Note';
 }

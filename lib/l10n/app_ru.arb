@@ -311,5 +311,12 @@
   "output_tasks_empty": "Нет активных задач",
   "output_lyrics_empty": "Пока нет треков с текстом",
   "output_task_generate": "Создание",
-  "output_task_align": "Синхронизация"
+  "output_task_align": "Синхронизация",
+  "output_bookmarks": "Закладки",
+  "output_bookmarks_empty": "Закладок пока нет. Во время воспроизведения добавьте её через меню «Ещё»",
+  "bookmark_add": "Добавить закладку",
+  "bookmark_added": "Закладка добавлена на {position}",
+  "bookmark_delete": "Удалить закладку",
+  "bookmark_count": "{count, plural, one{{count} закладка} few{{count} закладки} many{{count} закладок} other{{count} закладки}}",
+  "bookmark_note": "Заметка"
 }

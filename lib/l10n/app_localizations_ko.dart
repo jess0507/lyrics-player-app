@@ -991,4 +991,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get output_task_align => '싱크 중';
+
+  @override
+  String get output_bookmarks => '북마크';
+
+  @override
+  String get output_bookmarks_empty => '아직 북마크가 없습니다. 재생 중 더보기 메뉴에서 추가하세요';
+
+  @override
+  String get bookmark_add => '북마크 추가';
+
+  @override
+  String bookmark_added(String position) {
+    return '$position에 북마크를 추가했습니다';
+  }
+
+  @override
+  String get bookmark_delete => '북마크 삭제';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '북마크 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => '메모';
 }

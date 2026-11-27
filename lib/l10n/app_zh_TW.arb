@@ -311,5 +311,12 @@
   "output_tasks_empty": "目前沒有進行中的任務",
   "output_lyrics_empty": "還沒有含歌詞的曲目",
   "output_task_generate": "產生中",
-  "output_task_align": "對時中"
+  "output_task_align": "對時中",
+  "output_bookmarks": "書籤",
+  "output_bookmarks_empty": "還沒有書籤，播放時可從「更多」選單加入",
+  "bookmark_add": "加入書籤",
+  "bookmark_added": "已加入書籤 {position}",
+  "bookmark_delete": "刪除書籤",
+  "bookmark_count": "{count, plural, other{{count} 個書籤}}",
+  "bookmark_note": "註記"
 }

@@ -311,5 +311,12 @@
   "output_tasks_empty": "Nessuna attività in corso",
   "output_lyrics_empty": "Ancora nessun brano con testo",
   "output_task_generate": "Generazione",
-  "output_task_align": "Sincronizzazione"
+  "output_task_align": "Sincronizzazione",
+  "output_bookmarks": "Segnalibri",
+  "output_bookmarks_empty": "Ancora nessun segnalibro. Durante la riproduzione, aggiungine uno dal menu Altro",
+  "bookmark_add": "Aggiungi segnalibro",
+  "bookmark_added": "Segnalibro aggiunto a {position}",
+  "bookmark_delete": "Elimina segnalibro",
+  "bookmark_count": "{count, plural, =1{1 segnalibro} other{{count} segnalibri}}",
+  "bookmark_note": "Nota"
 }

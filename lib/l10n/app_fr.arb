@@ -311,5 +311,12 @@
   "output_tasks_empty": "Aucune tâche en cours",
   "output_lyrics_empty": "Aucun titre avec paroles pour l'instant",
   "output_task_generate": "Génération…",
-  "output_task_align": "Synchronisation…"
+  "output_task_align": "Synchronisation…",
+  "output_bookmarks": "Signets",
+  "output_bookmarks_empty": "Aucun signet pour l'instant. Pendant la lecture, ajoutez-en un depuis le menu Plus",
+  "bookmark_add": "Ajouter un signet",
+  "bookmark_added": "Signet ajouté à {position}",
+  "bookmark_delete": "Supprimer le signet",
+  "bookmark_count": "{count, plural, =1{1 signet} other{{count} signets}}",
+  "bookmark_note": "Note"
 }

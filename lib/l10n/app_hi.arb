@@ -311,5 +311,12 @@
   "output_tasks_empty": "कोई कार्य प्रगति में नहीं है",
   "output_lyrics_empty": "अभी तक बोल वाला कोई ट्रैक नहीं",
   "output_task_generate": "बन रहे हैं",
-  "output_task_align": "सिंक हो रहे हैं"
+  "output_task_align": "सिंक हो रहे हैं",
+  "output_bookmarks": "बुकमार्क",
+  "output_bookmarks_empty": "अभी कोई बुकमार्क नहीं है। चलाते समय 'और' मेनू से जोड़ें",
+  "bookmark_add": "बुकमार्क जोड़ें",
+  "bookmark_added": "{position} पर बुकमार्क जोड़ा गया",
+  "bookmark_delete": "बुकमार्क हटाएँ",
+  "bookmark_count": "{count, plural, =1{1 बुकमार्क} other{{count} बुकमार्क}}",
+  "bookmark_note": "नोट"
 }

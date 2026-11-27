@@ -1034,4 +1034,36 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get output_task_align => 'Sincronizando';
+
+  @override
+  String get output_bookmarks => 'Marcadores';
+
+  @override
+  String get output_bookmarks_empty =>
+      'Ainda não há marcadores. Durante a reprodução, adicione um pelo menu Mais';
+
+  @override
+  String get bookmark_add => 'Adicionar marcador';
+
+  @override
+  String bookmark_added(String position) {
+    return 'Marcador adicionado em $position';
+  }
+
+  @override
+  String get bookmark_delete => 'Excluir marcador';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marcadores',
+      one: '1 marcador',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'Nota';
 }

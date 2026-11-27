@@ -1031,4 +1031,35 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get output_task_align => 'Menyinkronkan';
+
+  @override
+  String get output_bookmarks => 'Penanda';
+
+  @override
+  String get output_bookmarks_empty =>
+      'Belum ada penanda. Saat memutar, tambahkan dari menu Lainnya';
+
+  @override
+  String get bookmark_add => 'Tambah penanda';
+
+  @override
+  String bookmark_added(String position) {
+    return 'Penanda ditambahkan di $position';
+  }
+
+  @override
+  String get bookmark_delete => 'Hapus penanda';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count penanda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'Catatan';
 }

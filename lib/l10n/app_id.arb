@@ -311,5 +311,12 @@
   "output_tasks_empty": "Tidak ada tugas yang sedang berjalan",
   "output_lyrics_empty": "Belum ada lagu dengan lirik",
   "output_task_generate": "Membuat",
-  "output_task_align": "Menyinkronkan"
+  "output_task_align": "Menyinkronkan",
+  "output_bookmarks": "Penanda",
+  "output_bookmarks_empty": "Belum ada penanda. Saat memutar, tambahkan dari menu Lainnya",
+  "bookmark_add": "Tambah penanda",
+  "bookmark_added": "Penanda ditambahkan di {position}",
+  "bookmark_delete": "Hapus penanda",
+  "bookmark_count": "{count, plural, other{{count} penanda}}",
+  "bookmark_note": "Catatan"
 }

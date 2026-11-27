@@ -1045,4 +1045,36 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get output_task_align => 'Wird synchronisiert';
+
+  @override
+  String get output_bookmarks => 'Lesezeichen';
+
+  @override
+  String get output_bookmarks_empty =>
+      'Noch keine Lesezeichen. Beim Abspielen über das Mehr-Menü hinzufügen';
+
+  @override
+  String get bookmark_add => 'Lesezeichen hinzufügen';
+
+  @override
+  String bookmark_added(String position) {
+    return 'Lesezeichen bei $position hinzugefügt';
+  }
+
+  @override
+  String get bookmark_delete => 'Lesezeichen löschen';
+
+  @override
+  String bookmark_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Lesezeichen',
+      one: '1 Lesezeichen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookmark_note => 'Notiz';
 }

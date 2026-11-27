@@ -311,5 +311,12 @@
   "output_tasks_empty": "No hay tareas en curso",
   "output_lyrics_empty": "Aún no hay canciones con letra",
   "output_task_generate": "Generando",
-  "output_task_align": "Sincronizando"
+  "output_task_align": "Sincronizando",
+  "output_bookmarks": "Marcadores",
+  "output_bookmarks_empty": "Aún no hay marcadores. Durante la reproducción, añade uno desde el menú Más",
+  "bookmark_add": "Añadir marcador",
+  "bookmark_added": "Marcador añadido en {position}",
+  "bookmark_delete": "Eliminar marcador",
+  "bookmark_count": "{count, plural, =1{1 marcador} other{{count} marcadores}}",
+  "bookmark_note": "Nota"
 }

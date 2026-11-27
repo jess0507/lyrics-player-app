@@ -311,5 +311,12 @@
   "output_tasks_empty": "Devam eden görev yok",
   "output_lyrics_empty": "Henüz sözleri olan parça yok",
   "output_task_generate": "Oluşturuluyor",
-  "output_task_align": "Senkronize ediliyor"
+  "output_task_align": "Senkronize ediliyor",
+  "output_bookmarks": "Yer imleri",
+  "output_bookmarks_empty": "Henüz yer imi yok. Çalarken Diğer menüsünden ekleyebilirsiniz",
+  "bookmark_add": "Yer imi ekle",
+  "bookmark_added": "{position} konumuna yer imi eklendi",
+  "bookmark_delete": "Yer imini sil",
+  "bookmark_count": "{count, plural, other{{count} yer imi}}",
+  "bookmark_note": "Not"
 }
