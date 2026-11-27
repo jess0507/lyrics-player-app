@@ -1062,4 +1062,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bookmark_note => 'Catatan';
+
+  @override
+  String get bookmark_track_list => 'Penanda lagu ini';
+
+  @override
+  String get bookmark_track_empty => 'Lagu ini belum punya penanda';
+
+  @override
+  String get bookmark_more => 'Penanda lainnya';
 }

@@ -1076,4 +1076,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bookmark_note => 'Nota';
+
+  @override
+  String get bookmark_track_list => 'Marcadores de esta pista';
+
+  @override
+  String get bookmark_track_empty => 'Aún no hay marcadores en esta pista';
+
+  @override
+  String get bookmark_more => 'Más marcadores';
 }

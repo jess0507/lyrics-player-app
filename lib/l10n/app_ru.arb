@@ -318,5 +318,8 @@
   "bookmark_added": "Закладка добавлена на {position}",
   "bookmark_delete": "Удалить закладку",
   "bookmark_count": "{count, plural, one{{count} закладка} few{{count} закладки} many{{count} закладок} other{{count} закладки}}",
-  "bookmark_note": "Заметка"
+  "bookmark_note": "Заметка",
+  "bookmark_track_list": "Закладки этого трека",
+  "bookmark_track_empty": "В этом треке пока нет закладок",
+  "bookmark_more": "Другие закладки"
 }

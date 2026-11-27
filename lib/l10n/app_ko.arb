@@ -318,5 +318,8 @@
   "bookmark_added": "{position}에 북마크를 추가했습니다",
   "bookmark_delete": "북마크 삭제",
   "bookmark_count": "{count, plural, other{북마크 {count}개}}",
-  "bookmark_note": "메모"
+  "bookmark_note": "메모",
+  "bookmark_track_list": "이 곡의 북마크",
+  "bookmark_track_empty": "이 곡에는 아직 북마크가 없습니다",
+  "bookmark_more": "북마크 더보기"
 }

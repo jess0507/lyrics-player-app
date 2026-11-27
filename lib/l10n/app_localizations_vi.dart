@@ -1066,4 +1066,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get bookmark_note => 'Ghi chú';
+
+  @override
+  String get bookmark_track_list => 'Dấu trang của bài hát này';
+
+  @override
+  String get bookmark_track_empty => 'Bài hát này chưa có dấu trang';
+
+  @override
+  String get bookmark_more => 'Xem thêm dấu trang';
 }

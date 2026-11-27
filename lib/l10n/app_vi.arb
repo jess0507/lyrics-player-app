@@ -318,5 +318,8 @@
   "bookmark_added": "Đã thêm dấu trang tại {position}",
   "bookmark_delete": "Xóa dấu trang",
   "bookmark_count": "{count, plural, other{{count} dấu trang}}",
-  "bookmark_note": "Ghi chú"
+  "bookmark_note": "Ghi chú",
+  "bookmark_track_list": "Dấu trang của bài hát này",
+  "bookmark_track_empty": "Bài hát này chưa có dấu trang",
+  "bookmark_more": "Xem thêm dấu trang"
 }

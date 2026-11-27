@@ -1070,4 +1070,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get bookmark_note => 'Nota';
+
+  @override
+  String get bookmark_track_list => 'Segnalibri di questo brano';
+
+  @override
+  String get bookmark_track_empty => 'Ancora nessun segnalibro in questo brano';
+
+  @override
+  String get bookmark_more => 'Altri segnalibri';
 }

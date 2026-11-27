@@ -2042,6 +2042,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note'**
   String get bookmark_note;
+
+  /// No description provided for @bookmark_track_list.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks in this track'**
+  String get bookmark_track_list;
+
+  /// No description provided for @bookmark_track_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks in this track yet'**
+  String get bookmark_track_empty;
+
+  /// No description provided for @bookmark_more.
+  ///
+  /// In en, this message translates to:
+  /// **'More bookmarks'**
+  String get bookmark_more;
 }
 
 class _AppLocalizationsDelegate

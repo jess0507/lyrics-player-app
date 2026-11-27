@@ -1021,4 +1021,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bookmark_note => '메모';
+
+  @override
+  String get bookmark_track_list => '이 곡의 북마크';
+
+  @override
+  String get bookmark_track_empty => '이 곡에는 아직 북마크가 없습니다';
+
+  @override
+  String get bookmark_more => '북마크 더보기';
 }

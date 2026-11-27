@@ -318,5 +318,8 @@
   "bookmark_added": "{position} にブックマークを追加しました",
   "bookmark_delete": "ブックマークを削除",
   "bookmark_count": "{count, plural, other{{count} 件}}",
-  "bookmark_note": "メモ"
+  "bookmark_note": "メモ",
+  "bookmark_track_list": "この曲のブックマーク",
+  "bookmark_track_empty": "この曲のブックマークはまだありません",
+  "bookmark_more": "その他のブックマーク"
 }

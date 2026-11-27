@@ -318,5 +318,8 @@
   "bookmark_added": "已添加书签 {position}",
   "bookmark_delete": "删除书签",
   "bookmark_count": "{count, plural, other{{count} 个书签}}",
-  "bookmark_note": "备注"
+  "bookmark_note": "备注",
+  "bookmark_track_list": "这首歌的书签",
+  "bookmark_track_empty": "这首歌还没有书签",
+  "bookmark_more": "更多书签"
 }

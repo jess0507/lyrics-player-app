@@ -429,5 +429,8 @@
       }
     }
   },
-  "bookmark_note": "Note"
+  "bookmark_note": "Note",
+  "bookmark_track_list": "Bookmarks in this track",
+  "bookmark_track_empty": "No bookmarks in this track yet",
+  "bookmark_more": "More bookmarks"
 }

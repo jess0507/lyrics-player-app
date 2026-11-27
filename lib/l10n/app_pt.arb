@@ -318,5 +318,8 @@
   "bookmark_added": "Marcador adicionado em {position}",
   "bookmark_delete": "Excluir marcador",
   "bookmark_count": "{count, plural, =1{1 marcador} other{{count} marcadores}}",
-  "bookmark_note": "Nota"
+  "bookmark_note": "Nota",
+  "bookmark_track_list": "Marcadores desta faixa",
+  "bookmark_track_empty": "Ainda não há marcadores nesta faixa",
+  "bookmark_more": "Mais marcadores"
 }

@@ -1070,4 +1070,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get bookmark_note => 'Заметка';
+
+  @override
+  String get bookmark_track_list => 'Закладки этого трека';
+
+  @override
+  String get bookmark_track_empty => 'В этом треке пока нет закладок';
+
+  @override
+  String get bookmark_more => 'Другие закладки';
 }

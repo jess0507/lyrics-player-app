@@ -318,5 +318,8 @@
   "bookmark_added": "Marcador añadido en {position}",
   "bookmark_delete": "Eliminar marcador",
   "bookmark_count": "{count, plural, =1{1 marcador} other{{count} marcadores}}",
-  "bookmark_note": "Nota"
+  "bookmark_note": "Nota",
+  "bookmark_track_list": "Marcadores de esta pista",
+  "bookmark_track_empty": "Aún no hay marcadores en esta pista",
+  "bookmark_more": "Más marcadores"
 }

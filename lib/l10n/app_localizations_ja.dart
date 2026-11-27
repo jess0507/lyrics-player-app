@@ -1016,4 +1016,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bookmark_note => 'メモ';
+
+  @override
+  String get bookmark_track_list => 'この曲のブックマーク';
+
+  @override
+  String get bookmark_track_empty => 'この曲のブックマークはまだありません';
+
+  @override
+  String get bookmark_more => 'その他のブックマーク';
 }

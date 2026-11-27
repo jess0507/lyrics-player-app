@@ -318,5 +318,8 @@
   "bookmark_added": "{position} konumuna yer imi eklendi",
   "bookmark_delete": "Yer imini sil",
   "bookmark_count": "{count, plural, other{{count} yer imi}}",
-  "bookmark_note": "Not"
+  "bookmark_note": "Not",
+  "bookmark_track_list": "Bu parçanın yer imleri",
+  "bookmark_track_empty": "Bu parçada henüz yer imi yok",
+  "bookmark_more": "Diğer yer imleri"
 }

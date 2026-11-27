@@ -1067,4 +1067,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get bookmark_note => 'नोट';
+
+  @override
+  String get bookmark_track_list => 'इस ट्रैक के बुकमार्क';
+
+  @override
+  String get bookmark_track_empty => 'इस ट्रैक में अभी कोई बुकमार्क नहीं है';
+
+  @override
+  String get bookmark_more => 'और बुकमार्क';
 }

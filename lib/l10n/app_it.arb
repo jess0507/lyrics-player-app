@@ -318,5 +318,8 @@
   "bookmark_added": "Segnalibro aggiunto a {position}",
   "bookmark_delete": "Elimina segnalibro",
   "bookmark_count": "{count, plural, =1{1 segnalibro} other{{count} segnalibri}}",
-  "bookmark_note": "Nota"
+  "bookmark_note": "Nota",
+  "bookmark_track_list": "Segnalibri di questo brano",
+  "bookmark_track_empty": "Ancora nessun segnalibro in questo brano",
+  "bookmark_more": "Altri segnalibri"
 }

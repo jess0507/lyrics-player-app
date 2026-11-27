@@ -318,5 +318,8 @@
   "bookmark_added": "Penanda ditambahkan di {position}",
   "bookmark_delete": "Hapus penanda",
   "bookmark_count": "{count, plural, other{{count} penanda}}",
-  "bookmark_note": "Catatan"
+  "bookmark_note": "Catatan",
+  "bookmark_track_list": "Penanda lagu ini",
+  "bookmark_track_empty": "Lagu ini belum punya penanda",
+  "bookmark_more": "Penanda lainnya"
 }

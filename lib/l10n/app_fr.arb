@@ -318,5 +318,8 @@
   "bookmark_added": "Signet ajouté à {position}",
   "bookmark_delete": "Supprimer le signet",
   "bookmark_count": "{count, plural, =1{1 signet} other{{count} signets}}",
-  "bookmark_note": "Note"
+  "bookmark_note": "Note",
+  "bookmark_track_list": "Signets de ce titre",
+  "bookmark_track_empty": "Pas encore de signets pour ce titre",
+  "bookmark_more": "Plus de signets"
 }

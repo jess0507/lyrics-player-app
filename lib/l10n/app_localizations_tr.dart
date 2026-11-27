@@ -1067,4 +1067,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get bookmark_note => 'Not';
+
+  @override
+  String get bookmark_track_list => 'Bu parçanın yer imleri';
+
+  @override
+  String get bookmark_track_empty => 'Bu parçada henüz yer imi yok';
+
+  @override
+  String get bookmark_more => 'Diğer yer imleri';
 }

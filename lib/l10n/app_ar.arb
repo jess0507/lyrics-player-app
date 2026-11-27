@@ -318,5 +318,8 @@
   "bookmark_added": "تمت إضافة إشارة مرجعية عند {position}",
   "bookmark_delete": "حذف الإشارة المرجعية",
   "bookmark_count": "{count, plural, =0{لا إشارات} =1{إشارة واحدة} =2{إشارتان} few{{count} إشارات} many{{count} إشارة} other{{count} إشارة}}",
-  "bookmark_note": "ملاحظة"
+  "bookmark_note": "ملاحظة",
+  "bookmark_track_list": "إشارات هذا المقطع",
+  "bookmark_track_empty": "لا توجد إشارات مرجعية في هذا المقطع بعد",
+  "bookmark_more": "المزيد من الإشارات المرجعية"
 }

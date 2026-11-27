@@ -318,5 +318,8 @@
   "bookmark_added": "Lesezeichen bei {position} hinzugefügt",
   "bookmark_delete": "Lesezeichen löschen",
   "bookmark_count": "{count, plural, =1{1 Lesezeichen} other{{count} Lesezeichen}}",
-  "bookmark_note": "Notiz"
+  "bookmark_note": "Notiz",
+  "bookmark_track_list": "Lesezeichen dieses Titels",
+  "bookmark_track_empty": "Noch keine Lesezeichen für diesen Titel",
+  "bookmark_more": "Weitere Lesezeichen"
 }

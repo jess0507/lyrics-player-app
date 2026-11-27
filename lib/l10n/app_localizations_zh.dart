@@ -1007,6 +1007,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bookmark_note => '註記';
+
+  @override
+  String get bookmark_track_list => '這首歌的書籤';
+
+  @override
+  String get bookmark_track_empty => '這首歌還沒有書籤';
+
+  @override
+  String get bookmark_more => '更多書籤';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -2012,6 +2021,15 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get bookmark_note => '备注';
+
+  @override
+  String get bookmark_track_list => '这首歌的书签';
+
+  @override
+  String get bookmark_track_empty => '这首歌还没有书签';
+
+  @override
+  String get bookmark_more => '更多书签';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -3017,4 +3035,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get bookmark_note => '註記';
+
+  @override
+  String get bookmark_track_list => '這首歌的書籤';
+
+  @override
+  String get bookmark_track_empty => '這首歌還沒有書籤';
+
+  @override
+  String get bookmark_more => '更多書籤';
 }

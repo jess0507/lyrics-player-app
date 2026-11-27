@@ -318,5 +318,8 @@
   "bookmark_added": "已加入書籤 {position}",
   "bookmark_delete": "刪除書籤",
   "bookmark_count": "{count, plural, other{{count} 個書籤}}",
-  "bookmark_note": "註記"
+  "bookmark_note": "註記",
+  "bookmark_track_list": "這首歌的書籤",
+  "bookmark_track_empty": "這首歌還沒有書籤",
+  "bookmark_more": "更多書籤"
 }

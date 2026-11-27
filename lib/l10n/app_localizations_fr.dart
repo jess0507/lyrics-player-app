@@ -1079,4 +1079,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookmark_note => 'Note';
+
+  @override
+  String get bookmark_track_list => 'Signets de ce titre';
+
+  @override
+  String get bookmark_track_empty => 'Pas encore de signets pour ce titre';
+
+  @override
+  String get bookmark_more => 'Plus de signets';
 }

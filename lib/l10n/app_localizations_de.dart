@@ -1077,4 +1077,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bookmark_note => 'Notiz';
+
+  @override
+  String get bookmark_track_list => 'Lesezeichen dieses Titels';
+
+  @override
+  String get bookmark_track_empty => 'Noch keine Lesezeichen für diesen Titel';
+
+  @override
+  String get bookmark_more => 'Weitere Lesezeichen';
 }

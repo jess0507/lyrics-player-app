@@ -1067,4 +1067,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bookmark_note => 'ملاحظة';
+
+  @override
+  String get bookmark_track_list => 'إشارات هذا المقطع';
+
+  @override
+  String get bookmark_track_empty => 'لا توجد إشارات مرجعية في هذا المقطع بعد';
+
+  @override
+  String get bookmark_more => 'المزيد من الإشارات المرجعية';
 }
