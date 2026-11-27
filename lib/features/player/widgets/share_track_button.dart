@@ -34,22 +34,20 @@ class ShareTrackButton extends ConsumerWidget {
     return IconButton(
       iconSize: iconSize,
       tooltip: l10n.player_share,
-      onPressed: enabled ? () => _share(context, track.filePath) : null,
+      onPressed: enabled ? () => shareTrackFile(context, track.filePath) : null,
       icon: const Icon(Icons.share_outlined),
     );
   }
+}
 
-  /// 帶上按鈕自身在畫面上的位置：iPad 上 [SharePlus] 需要
-  /// `sharePositionOrigin` 作為分享面板的錨點，否則會崩潰。
-  Future<void> _share(BuildContext context, String path) async {
-    final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null
-        ? null
-        : box.localToGlobal(Offset.zero) & box.size;
-    final result = await SharePlus.instance.share(
-      ShareParams(files: [XFile(path)], sharePositionOrigin: origin),
-    );
-    // 記分享面板結果(success / dismissed / unavailable),不送檔案路徑。
-    logAnalyticsAction(PlayerAction.share, result: result.status);
-  }
+/// 分享 [path] 的音樂檔。帶上 [context] 所屬元件在畫面上的位置:iPad 上
+/// [SharePlus] 需要 `sharePositionOrigin` 作為分享面板的錨點,否則會崩潰。
+Future<void> shareTrackFile(BuildContext context, String path) async {
+  final box = context.findRenderObject() as RenderBox?;
+  final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+  final result = await SharePlus.instance.share(
+    ShareParams(files: [XFile(path)], sharePositionOrigin: origin),
+  );
+  // 記分享面板結果(success / dismissed / unavailable),不送檔案路徑。
+  logAnalyticsAction(PlayerAction.share, result: result.status);
 }
