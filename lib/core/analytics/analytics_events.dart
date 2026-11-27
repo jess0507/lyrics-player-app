@@ -180,6 +180,11 @@ enum PlayerAction implements AnalyticsAction {
 
   /// 在書籤對話框按下加入;對話框由更多選單開啟(記在 [menuSelect])。
   bookmarkAdd,
+
+  /// 在「這首歌的書籤」對話框點選書籤跳到該時間點 / 按下「更多書籤」前往書籤頁;
+  /// 對話框同樣由更多選單開啟。
+  bookmarkSeek,
+  bookmarkMore,
   fullScreenLyrics,
   moreMenuOpen,
 
