@@ -7,7 +7,9 @@ import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/models/player_default_tab.dart';
 import 'package:seek_player/shared/providers/settings_controller.dart';
+import 'package:seek_player/features/bookmarks/widgets/bookmark_dialog.dart';
 import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
+import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/player/services/open_tool_editor.dart';
 import 'package:seek_player/features/player/widgets/lyrics_menu_action.dart';
 import 'package:seek_player/features/player/widgets/play_mode_button.dart';
@@ -18,12 +20,20 @@ import 'package:seek_player/features/tools/models/tool_kind.dart';
 /// 預設播放速度,用來判斷是否顯示選取狀態。
 const double _kDefaultSpeed = 1.0;
 
-/// 歌詞滿版模式專有的選單動作(播放模式、播放速度、快進退秒數、「顯示封面」
-/// 與「製作歌詞」)。歌詞相關動作另以共用的 [LyricsMenuAction] 表示。
-enum _LyricsModeAction { hideLyrics, playMode, speed, seekStep, makeLyrics }
+/// 歌詞滿版模式專有的選單動作(播放模式、播放速度、快進退秒數、書籤、
+/// 「顯示封面」與「製作歌詞」)。歌詞相關動作另以共用的 [LyricsMenuAction] 表示。
+enum _LyricsModeAction {
+  hideLyrics,
+  playMode,
+  speed,
+  seekStep,
+  bookmark,
+  makeLyrics,
+}
 
 /// 歌詞滿版模式下的 AppBar 選單:整合「顯示封面(關閉歌詞)」、次控制列功能
-/// (隨機、循環、播放速度、快進退秒數),最下方是歌詞顯示設定(字體大小、
+/// (隨機、循環、播放速度、快進退秒數、書籤,書籤僅在曲目能在音樂庫對應到時
+/// 出現),最下方是歌詞顯示設定(字體大小、
 /// 對齊方式,僅在已有歌詞時出現)與「編輯歌詞」「製作歌詞」。
 /// 其餘歌詞動作(搜尋、匯入、對時、下載、刪除…)統一由製作歌詞頁提供。
 class LyricsModeMenu extends ConsumerWidget {
@@ -43,6 +53,8 @@ class LyricsModeMenu extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final lyrics = ref.watch(trackLyricsProvider(trackId)).valueOrNull;
     final hasLyrics = lyrics != null && lyrics.isNotEmpty;
+    // 書籤頁只列音樂庫內的曲目,對應不到時不提供書籤。
+    final inLibrary = _libraryTitle(ref) != null;
     final seekStepSeconds = ref.watch(
       settingsControllerProvider.select((s) => s.seekStepSeconds),
     );
@@ -94,6 +106,14 @@ class LyricsModeMenu extends ConsumerWidget {
             selected: seekStepSeconds != SettingsState.kDefaultSeekStepSeconds,
           ),
         ),
+        if (inLibrary)
+          PopupMenuItem(
+            value: _LyricsModeAction.bookmark,
+            child: _MenuRow(
+              icon: Icons.bookmark_outline,
+              label: l10n.output_bookmarks,
+            ),
+          ),
         if (hasLyrics) ...[
           const PopupMenuDivider(),
           for (final action in const [
@@ -147,6 +167,17 @@ class LyricsModeMenu extends ConsumerWidget {
         showSpeedSheet(context, audio);
       case _LyricsModeAction.seekStep:
         showSeekStepSheet(context);
+      case _LyricsModeAction.bookmark:
+        final libraryTitle = _libraryTitle(ref, watch: false);
+        if (libraryTitle != null) {
+          showBookmarkDialog(
+            context,
+            trackId: trackId,
+            title: libraryTitle,
+            // 以點選選單項目的那刻為準:對話框開著時歌還在走。
+            position: audio.player.position,
+          );
+        }
       case _LyricsModeAction.makeLyrics:
         openToolEditorFromPlayer(
           context,
@@ -154,6 +185,15 @@ class LyricsModeMenu extends ConsumerWidget {
           trackId: trackId,
         );
     }
+  }
+
+  /// 目前曲目在音樂庫內的曲名;對應不到時為 null。
+  String? _libraryTitle(WidgetRef ref, {bool watch = true}) {
+    final library = watch
+        ? ref.watch(musicLibraryProvider)
+        : ref.read(musicLibraryProvider);
+    final tracks = library.valueOrNull ?? const [];
+    return tracks.where((t) => t.trackId == trackId).firstOrNull?.title;
   }
 
   /// 手動退出滿版 = 把預設分頁設回封面;播放頁依設定退回封面,

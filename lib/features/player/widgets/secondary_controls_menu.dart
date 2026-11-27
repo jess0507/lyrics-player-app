@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
+import 'package:seek_player/features/bookmarks/widgets/bookmark_dialog.dart';
 import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
@@ -23,6 +24,10 @@ enum _PlayerMenuAction {
 
   addToPlaylist,
 
+  /// 記下當下播放位置並開啟書籤對話框;曲目能在音樂庫對應到時顯示
+  /// (書籤頁只列音樂庫內的曲目)。
+  bookmark,
+
   /// 進「工具 › 製作歌詞」的該曲編輯頁;該曲已有歌詞時顯示。
   editLyrics,
 
@@ -41,6 +46,7 @@ enum _PlayerMenuAction {
     lyricsFontSize => Icons.text_fields,
     lyricsTextAlign => Icons.format_align_left,
     addToPlaylist => Icons.playlist_add,
+    bookmark => Icons.bookmark_outline,
     editLyrics => ToolKind.lyricsEdit.icon,
     editCover => Icons.image_outlined,
   };
@@ -51,6 +57,7 @@ enum _PlayerMenuAction {
     lyricsFontSize => l10n.lyrics_font_size,
     lyricsTextAlign => l10n.lyrics_text_align,
     addToPlaylist => l10n.playlist_add_to,
+    bookmark => l10n.output_bookmarks,
     editLyrics => l10n.lyrics_edit,
     editCover => l10n.cover_edit,
   };
@@ -62,7 +69,7 @@ enum _PlayerMenuAction {
     required bool hasLyrics,
   }) => switch (this) {
     speed || seekStep => true,
-    addToPlaylist => track != null,
+    addToPlaylist || bookmark => track != null,
     editLyrics => trackId != null && hasLyrics,
     lyricsFontSize || lyricsTextAlign || editCover => trackId != null,
   };
@@ -85,6 +92,16 @@ enum _PlayerMenuAction {
         showLyricsTextAlignSheet(context);
       case addToPlaylist:
         if (track != null) showAddToPlaylistSheet(context, ref, track);
+      case bookmark:
+        if (track != null) {
+          showBookmarkDialog(
+            context,
+            trackId: track.trackId,
+            title: track.title,
+            // 以點選選單項目的那刻為準:對話框開著時歌還在走。
+            position: audio.player.position,
+          );
+        }
       case editLyrics:
         if (trackId != null) {
           openToolEditorFromPlayer(
