@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
+import 'package:seek_player/features/bookmarks/output_bookmarks_page.dart';
 import 'package:seek_player/features/output/models/output_collection.dart';
 import 'package:seek_player/features/output/output_lyrics_page.dart';
 import 'package:seek_player/features/output/output_tasks_page.dart';
@@ -79,6 +80,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'output/${OutputCollection.lyrics.name}',
                     builder: (context, state) => const OutputLyricsPage(),
+                  ),
+                  GoRoute(
+                    path: 'output/${OutputCollection.bookmarks.name}',
+                    builder: (context, state) => const OutputBookmarksPage(),
                   ),
                   // 選曲頁與編輯頁全螢幕顯示:掛在 root navigator,
                   // 蓋過 shell 的底部導覽列。
