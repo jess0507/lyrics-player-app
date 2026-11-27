@@ -52,10 +52,16 @@ class SeekPlayerApp extends ConsumerWidget {
       // 點擊輸入 UI 以外的空白處就收鍵盤(各 TextField 另外用
       // onTapOutside 處理會吃掉手勢的元件,見 dismissKeyboardOnTapOutside)。
       // 離線 / 更新提示與資料遷移 loading 統一由 AppStatusLayer 疊上。
-      builder: (context, child) => GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: dismissKeyboard,
-        child: AppStatusLayer(child: child!),
+      // 全域關掉 Material Tooltip 的氣泡(滑鼠停留與長按都不顯示),
+      // `tooltip:` 仍保留作為螢幕閱讀器的語意標籤。個別需要氣泡的地方
+      // 再用 TooltipVisibility(visible: true) 包回來。
+      builder: (context, child) => TooltipVisibility(
+        visible: false,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: dismissKeyboard,
+          child: AppStatusLayer(child: child!),
+        ),
       ),
     );
   }
