@@ -1639,7 +1639,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get lyrics_show => '显示歌词';
 
   @override
-  String get lyrics_hide => '退出全屏歌词';
+  String get lyrics_hide => '退出满版歌词';
 
   @override
   String get cover_edit => '编辑封面';

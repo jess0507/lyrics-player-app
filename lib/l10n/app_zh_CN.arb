@@ -201,7 +201,7 @@
   "lyrics_delete": "删除歌词",
   "lyrics_delete_confirm": "要删除这首歌的歌词吗?",
   "lyrics_show": "显示歌词",
-  "lyrics_hide": "退出全屏歌词",
+  "lyrics_hide": "退出满版歌词",
   "cover_edit": "编辑封面",
   "lyrics_edit": "编辑歌词",
   "lyrics_edit_export": "导出歌词文件",
