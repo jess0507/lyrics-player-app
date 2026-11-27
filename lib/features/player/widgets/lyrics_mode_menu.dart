@@ -67,7 +67,7 @@ class LyricsModeMenu extends ConsumerWidget {
       itemBuilder: (context) => [
         PopupMenuItem(
           value: _LyricsModeAction.hideLyrics,
-          child: _MenuRow(icon: Icons.image_outlined, label: l10n.lyrics_hide),
+          child: _MenuRow(icon: Icons.fullscreen_exit, label: l10n.lyrics_hide),
         ),
         const PopupMenuDivider(),
         PopupMenuItem(
