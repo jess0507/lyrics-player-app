@@ -6,9 +6,9 @@ import 'package:seek_player/features/profile/reset/reset_app_action.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 
 /// 「更多」頁的每一列:icon、標籤與點擊行為都集中在這裡,
-/// 頁面本身只負責依序畫成 ListTile。
+/// 頁面本身只負責依 [groups] 分卡片畫出來。
 enum ProfileEntry {
-  account(Icons.account_circle_outlined, path: 'account'),
+  account(Icons.cloud_sync_outlined, path: 'account'),
   settings(Icons.settings_outlined, path: 'settings'),
   statistics(Icons.insights_outlined, path: 'statistics'),
   feedback(Icons.mail_outline),
@@ -16,6 +16,13 @@ enum ProfileEntry {
   about(Icons.info_outline, path: 'about');
 
   const ProfileEntry(this.icon, {this.path});
+
+  /// 頁面上的卡片分組:每個內層 list 是一張卡片,由上而下排列。
+  static const groups = <List<ProfileEntry>>[
+    [account, statistics],
+    [settings, feedback, about],
+    [reset],
+  ];
 
   final IconData icon;
 
