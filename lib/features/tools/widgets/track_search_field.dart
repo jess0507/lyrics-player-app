@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/theme/app_theme.dart';
 import 'package:seek_player/shared/widgets/svg_icon.dart';
 
 /// 選曲 / 清單頁頂欄的搜尋欄位:膠囊底色、左側搜尋 icon + 提示文字,
@@ -37,7 +38,7 @@ class TrackSearchField extends StatelessWidget {
         ),
         prefixIconConstraints: const BoxConstraints(),
         filled: true,
-        fillColor: scheme.surfaceContainerHigh,
+        fillColor: AppTheme.cardColor(scheme),
         isDense: true,
         contentPadding: const EdgeInsetsDirectional.fromSTEB(0, 12, 16, 12),
         border: OutlineInputBorder(

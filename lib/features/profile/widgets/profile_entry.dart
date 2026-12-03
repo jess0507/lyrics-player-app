@@ -8,7 +8,7 @@ import 'package:seek_player/l10n/app_localizations.dart';
 /// 「更多」頁的每一列:icon、標籤與點擊行為都集中在這裡,
 /// 頁面本身只負責依 [groups] 分卡片畫出來。
 enum ProfileEntry {
-  account(Icons.cloud_sync_outlined, path: 'account'),
+  account(Icons.account_circle_outlined, path: 'account'),
   settings(Icons.settings_outlined, path: 'settings'),
   statistics(Icons.insights_outlined, path: 'statistics'),
   feedback(Icons.mail_outline),

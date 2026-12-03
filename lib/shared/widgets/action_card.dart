@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:seek_player/shared/theme/app_theme.dart';
+
 /// 格狀排列用的方形動作卡片:圓角底,漸層上色的 icon 在上、文字在下。
 /// 工具頁的工具與產出集合共用。
 class ActionCard extends StatelessWidget {
@@ -30,7 +32,7 @@ class ActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final card = Material(
-      color: theme.colorScheme.surfaceContainerHigh,
+      color: AppTheme.cardColor(theme.colorScheme),
       borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

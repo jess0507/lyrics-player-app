@@ -13,13 +13,9 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    // 底色比卡片低一階,AppBar 跟著同色,卡片才浮得出來。
-    final pageColor = ProfileCard.pageColor(Theme.of(context).colorScheme);
 
     return Scaffold(
-      backgroundColor: pageColor,
       appBar: AppBar(
-        backgroundColor: pageColor,
         // 分頁根頁沒有返回鍵,左側改放 app 圖示。
         leading: const AppLogoLeading(),
         title: Text(l10n.tab_profile),

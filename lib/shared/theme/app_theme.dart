@@ -40,6 +40,21 @@ enum AppColorSeed {
 class AppTheme {
   AppTheme._();
 
+  /// 頁面底色:比卡片低一階,讓卡片浮在上面
+  /// (淺色為淺灰底、深色為近黑底)。全 app 的 Scaffold / AppBar 共用。
+  static Color pageColor(ColorScheme scheme) =>
+      scheme.brightness == Brightness.light
+      ? scheme.surfaceContainer
+      : scheme.surfaceContainerLowest;
+
+  /// 卡片底色:半透明的白,疊在底色上提亮(淺色接近白、深色為深灰)。
+  ///
+  /// 刻意不用不透明的 surface 色:底色會隨主題色帶色相,也可能不是
+  /// [pageColor],半透明才能跟著底下的顏色走,不會出現色差。
+  static Color cardColor(ColorScheme scheme) => Colors.white.withValues(
+    alpha: scheme.brightness == Brightness.light ? 0.7 : 0.08,
+  );
+
   static ThemeData light(AppColorSeed seed) => _build(Brightness.light, seed);
   static ThemeData dark(AppColorSeed seed) => _build(Brightness.dark, seed);
 
@@ -50,6 +65,9 @@ class AppTheme {
     final theme = ThemeData(
       colorScheme: scheme,
       useMaterial3: true,
+      scaffoldBackgroundColor: pageColor(scheme),
+      // 卡片底色半透明,有陰影會從卡片底下透出來,故 elevation 歸零。
+      cardTheme: CardThemeData(color: cardColor(scheme), elevation: 0),
       // 捲動時不讓 AppBar 疊上 surfaceTint 色調:elevation 歸零、tint 透明。
       // 否則內容捲到 AppBar 下方時頂部會出現變色帶,與 body 的純色 / 漸層
       // 背景產生分界(尤其播放頁的透明 AppBar 疊在漸層上會被切斷)。
@@ -58,6 +76,7 @@ class AppTheme {
         // 返回鍵佔 56px 寬、箭頭置中,右側已留 16px;預設 titleSpacing 再加
         // 16px 會讓箭頭與標題離太遠。改為 0;分頁根頁以 AppLogoLeading 佔同一個位置,間距一致。
         titleSpacing: 0,
+        backgroundColor: pageColor(scheme),
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
       ),
