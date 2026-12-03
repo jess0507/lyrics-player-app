@@ -6,6 +6,7 @@ import 'package:seek_player/core/auth/auth_state_provider.dart';
 import 'package:seek_player/core/firebase_available_provider.dart';
 import 'package:seek_player/features/profile/account/sign_out_action.dart';
 import 'package:seek_player/features/profile/widgets/profile_card.dart';
+import 'package:seek_player/features/profile/widgets/profile_tile.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 
 /// 「更多」頁底部的登出卡片,與上方項目共用 [ProfileCard] 外觀。
@@ -23,8 +24,9 @@ class SignOutCard extends ConsumerWidget {
 
     return ProfileCard(
       children: [
-        ListTile(
-          title: Text(l10n.account_sign_out),
+        ProfileTile(
+          icon: Icons.logout,
+          label: l10n.account_sign_out,
           onTap: () => signOutWithToast(context, ref.read(authServiceProvider)),
         ),
       ],
