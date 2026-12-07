@@ -18,6 +18,7 @@
   - update:更新提示 dialog 改版
     - 加上 logo、標題、副標題
     - 主要按鈕改全寬
+  - player close button icon
 - analysis
   - `library_action` 新增 `switch_section`(音訊頁區塊切換)
   - crash:回報可附加資訊、可標為 fatal

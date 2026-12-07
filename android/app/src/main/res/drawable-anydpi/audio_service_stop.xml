@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  覆寫 audio_service 通知列「停止」按鈕的圖示,改成 X(關閉)。
+  audio_service 內建的是各 density 的 PNG(drawable-*dpi/audio_service_stop.png);
+  放在 anydpi 才會優先於那些 density 版本被選用。
+  android:alpha 讓 X 比其他控制鍵淡一些(參考 Lark Player 的通知播放器);
+  系統替控制鍵上色(tint)時 alpha 仍會套用。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:alpha="0.7">
+    <!-- 以線條繪製,線寬比 Material close 圖示(約 2)略粗。 -->
+    <path
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M6.5,6.5L17.5,17.5M17.5,6.5L6.5,17.5" />
+</vector>
