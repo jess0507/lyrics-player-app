@@ -6,7 +6,7 @@ enum LibrarySection {
   playlists;
 
   String label(AppLocalizations l10n) => switch (this) {
-    localMusic => l10n.playlist_local_music,
+    localMusic => l10n.library_songs,
     playlists => l10n.tab_playlists,
   };
 }
