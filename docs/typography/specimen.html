@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:R;font-weight:100;src:url(file:///Users/jess/fvm/versions/3.44.2/bin/cache/artifacts/material_fonts/Roboto-Thin.ttf)}
+@font-face{font-family:R;font-weight:300;src:url(file:///Users/jess/fvm/versions/3.44.2/bin/cache/artifacts/material_fonts/Roboto-Light.ttf)}
+@font-face{font-family:R;font-weight:400;src:url(file:///Users/jess/fvm/versions/3.44.2/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf)}
+@font-face{font-family:R;font-weight:500;src:url(file:///Users/jess/fvm/versions/3.44.2/bin/cache/artifacts/material_fonts/Roboto-Medium.ttf)}
+@font-face{font-family:R;font-weight:700;src:url(file:///Users/jess/fvm/versions/3.44.2/bin/cache/artifacts/material_fonts/Roboto-Bold.ttf)}
+@font-face{font-family:R;font-weight:900;src:url(file:///Users/jess/fvm/versions/3.44.2/bin/cache/artifacts/material_fonts/Roboto-Black.ttf)}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 32px;font-family:R,"PingFang TC",sans-serif;background:var(--page);color:var(--on);width:980px}
+.light{--page:#ECEFE6;--card:#F9FAF8;--on:#191D17;--onv:#424940;--out:#72796F;--outv:#C2C9BD;--pri:#3B6939}
+.dark{--page:#0B0F0A;--card:#1E221D;--on:#E0E4DB;--onv:#C2C9BD;--out:#8C9388;--outv:#424940;--pri:#A1D39A}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+h2{font-size:14px;font-weight:500;color:var(--pri);margin:28px 0 8px;letter-spacing:.1px}
+.note{font-size:12px;color:var(--out);margin:0}
+.card{background:var(--card);border-radius:20px;padding:6px 20px}
+.row{display:grid;grid-template-columns:140px 180px 1fr 50px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--outv)}
+.row:last-child{border-bottom:0}
+.name{font:500 13px/18px ui-monospace,Menlo,monospace}
+.meta{font:400 11px/15px ui-monospace,Menlo,monospace;color:var(--out)}
+.use{font-size:11px;color:var(--out);text-align:right}
+.unused .name,.unused .sample{opacity:.45}
+.sample{white-space:nowrap;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}
+.w{padding:8px 0;font-size:16px;line-height:24px}
+.w small{display:block;font:400 11px/15px ui-monospace,Menlo,monospace;color:var(--out)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sw{display:flex;align-items:center;gap:10px;padding:7px 0}
+.dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--outv);flex:none}
+.sw code{font:400 11px/15px ui-monospace,Menlo,monospace;color:var(--out);margin-left:auto}
+.mat td{white-space:nowrap;padding:6px 14px 6px 0;font-size:14px;line-height:20px;letter-spacing:.25px}
+.mat th{font:400 11px/15px ui-monospace,Menlo,monospace;color:var(--out);text-align:left;padding-right:14px}
+.demo{background:var(--card);border-radius:20px;padding:16px}
+.np{text-align:center;padding:20px 16px;color:var(--out)}
+.np .plus{font-size:32px;line-height:32px;font-weight:300}
+.np .lab{margin-top:8px;font-size:14px;line-height:20px;letter-spacing:.25px;font-weight:600}
+.fc{display:flex;gap:16px}
+.fc .ico{width:56px;height:56px;border-radius:14px;background:var(--pri);opacity:.6;flex:none}
+.fc .t{font-size:16px;line-height:24px;letter-spacing:.15px;font-weight:700}
+.fc .s{font-size:12px;line-height:16px;letter-spacing:.4px;color:var(--out);margin-top:6px}
+.cap{font:400 11px/15px ui-monospace,Menlo,monospace;color:var(--out);margin:6px 4px 0}
+</style></head>
+<body>
+<script>
+const mode = location.hash.slice(1) || 'light';
+document.body.className = mode;
+const T = [
+ ['displayLarge',57,64,400,-0.25,0],['displayMedium',45,52,400,0,0],['displaySmall',36,44,400,0,0],
+ ['headlineLarge',32,40,400,0,0],['headlineMedium',28,36,400,0,2],['headlineSmall',24,32,400,0,2],
+ ['titleLarge',22,28,400,0,5],['titleMedium',16,24,500,0.15,11],['titleSmall',14,20,500,0.1,5],
+ ['bodyLarge',16,24,400,0.5,5],['bodyMedium',14,20,400,0.25,16],['bodySmall',12,16,400,0.4,12],
+ ['labelLarge',14,20,500,0.1,2],['labelMedium',12,16,500,0.5,9],['labelSmall',11,16,500,0.5,1]];
+let h = `<h1>Seek Player · Typography（${mode}）</h1>
+<p class="note">Roboto · Material 3 預設 type scale(Typography.material2021)· 種子色 green · 1 px = 1 dp</p>
+<h2>1. Type scale — textTheme 的 15 個樣式</h2><div class="card">`;
+for (const [n,s,l,w,ls,c] of T) h += `<div class="row ${c?'':'unused'}"><div class="name">${n}</div>
+<div class="meta">${s} / ${l} · w${w} · ls ${ls}</div>
+<div class="sample" style="font-size:${s}px;line-height:${l}px;font-weight:${w};letter-spacing:${ls}px">播放清單 Playlist 123</div>
+<div class="use">${c?c+' 處':'未使用'}</div></div>`;
+h += `</div><h2>2. 字重 — 16 px</h2><div class="card"><div class="grid">`;
+for (const w of [100,300,400,500,600,700,900]) h += `<div class="w" style="font-weight:${w}">播放清單 New playlist<small>FontWeight.w${w}${w==600?'(此圖以 w700 代替)':''}</small></div>`;
+h += `</div></div><h2>3. 文字顏色</h2><div class="cols"><div class="card">`;
+for (const [n,v,d] of [['onSurface','--on','主要文字'],['onSurfaceVariant','--onv','次要文字(ListTile 副標)'],['outline','--out','輔助文字 / 圖示'],['primary','--pri','強調']])
+ h += `<div class="sw"><div class="dot" style="background:var(${v})"></div><div style="color:var(${v});font-size:14px;line-height:20px">${d} ${n}</div><code>${getComputedStyle(document.body).getPropertyValue(v)}</code></div>`;
+h += `</div><div class="card"><table class="mat"><tr><th></th><th>w400</th><th>w500</th><th>w700</th></tr>`;
+for (const [n,v] of [['onSurface','--on'],['onSurfaceVariant','--onv'],['outline','--out']])
+ h += `<tr><th>${n}</th>${[400,500,700].map(w=>`<td style="color:var(${v});font-weight:${w}">新增播放清單</td>`).join('')}</tr>`;
+h += `</table></div></div><h2>4. 目前卡片的搭配</h2><div class="cols">
+<div><div class="demo np"><div class="plus">+</div><div class="lab">New playlist</div></div><p class="cap">NewPlaylistCard:bodyMedium · w600 · outline</p></div>
+<div><div class="demo fc"><div class="ico"></div><div><div class="t">vocabulary</div><div class="s">♪ A-1</div><div class="s">♪ A-2</div></div><div class="s" style="margin:4px 0 0 auto">45</div></div><p class="cap">FolderCard:titleMedium · bold / bodySmall · outline</p></div>
+</div>`;
+document.body.innerHTML = h;
+</script></body></html>
