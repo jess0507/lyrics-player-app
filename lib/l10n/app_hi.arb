@@ -36,7 +36,7 @@
   "tools_sort_least_to_most": "सबसे कम से सबसे ज़्यादा",
   "tools_lyrics_preview": "बोल का पूर्वावलोकन",
   "tools_lyrics_job_step": "चरण {current}/{total}",
-  "profile_account": "खाता और सिंक",
+  "profile_account": "खाता",
   "backup_link": "Google Drive लिंक करें",
   "backup_unlink": "लिंक हटाएँ",
   "backup_relink": "फिर से लिंक करें",

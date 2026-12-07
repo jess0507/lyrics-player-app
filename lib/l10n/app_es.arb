@@ -36,7 +36,7 @@
   "tools_sort_least_to_most": "De menos a más",
   "tools_lyrics_preview": "Vista previa de la letra",
   "tools_lyrics_job_step": "Paso {current}/{total}",
-  "profile_account": "Cuenta y sincronización",
+  "profile_account": "Cuenta",
   "backup_link": "Vincular Google Drive",
   "backup_unlink": "Desvincular",
   "backup_relink": "Volver a vincular",

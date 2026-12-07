@@ -63,7 +63,7 @@
       }
     }
   },
-  "profile_account": "Account & Sync",
+  "profile_account": "Account",
   "backup_link": "Link Google Drive",
   "backup_unlink": "Unlink",
   "backup_relink": "Relink",

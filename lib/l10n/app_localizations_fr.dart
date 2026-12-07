@@ -127,7 +127,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get profile_account => 'Compte et synchronisation';
+  String get profile_account => 'Compte';
 
   @override
   String get backup_link => 'Associer Google Drive';

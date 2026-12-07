@@ -126,7 +126,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get profile_account => 'Account e sincronizzazione';
+  String get profile_account => 'Account';
 
   @override
   String get backup_link => 'Collega Google Drive';

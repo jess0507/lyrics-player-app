@@ -125,7 +125,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get profile_account => 'Akun & sinkronisasi';
+  String get profile_account => 'Akun';
 
   @override
   String get backup_link => 'Tautkan Google Drive';

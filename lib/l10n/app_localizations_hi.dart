@@ -125,7 +125,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get profile_account => 'खाता और सिंक';
+  String get profile_account => 'खाता';
 
   @override
   String get backup_link => 'Google Drive लिंक करें';

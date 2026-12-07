@@ -36,7 +36,7 @@
   "tools_sort_least_to_most": "От меньшего к большему",
   "tools_lyrics_preview": "Предпросмотр текста",
   "tools_lyrics_job_step": "Шаг {current}/{total}",
-  "profile_account": "Аккаунт и синхронизация",
+  "profile_account": "Аккаунт",
   "backup_link": "Связать с Google Диском",
   "backup_unlink": "Отвязать",
   "backup_relink": "Связать заново",

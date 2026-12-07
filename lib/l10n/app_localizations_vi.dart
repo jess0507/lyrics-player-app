@@ -125,7 +125,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get profile_account => 'Tài khoản và đồng bộ';
+  String get profile_account => 'Tài khoản';
 
   @override
   String get backup_link => 'Liên kết Google Drive';

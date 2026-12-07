@@ -345,7 +345,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_account.
   ///
   /// In en, this message translates to:
-  /// **'Account & Sync'**
+  /// **'Account'**
   String get profile_account;
 
   /// No description provided for @backup_link.

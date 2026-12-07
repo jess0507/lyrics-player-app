@@ -36,7 +36,7 @@
   "tools_sort_least_to_most": "少ない順",
   "tools_lyrics_preview": "歌詞のプレビュー",
   "tools_lyrics_job_step": "ステップ {current}/{total}",
-  "profile_account": "アカウントと同期",
+  "profile_account": "アカウント",
   "backup_link": "Google ドライブを連携",
   "backup_unlink": "連携を解除",
   "backup_relink": "再連携",

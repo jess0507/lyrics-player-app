@@ -125,7 +125,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get profile_account => 'الحساب والمزامنة';
+  String get profile_account => 'الحساب';
 
   @override
   String get backup_link => 'ربط Google Drive';

@@ -125,7 +125,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get profile_account => 'Аккаунт и синхронизация';
+  String get profile_account => 'Аккаунт';
 
   @override
   String get backup_link => 'Связать с Google Диском';

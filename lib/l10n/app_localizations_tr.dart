@@ -125,7 +125,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get profile_account => 'Hesap ve senkronizasyon';
+  String get profile_account => 'Hesap';
 
   @override
   String get backup_link => 'Google Drive\'ı bağla';

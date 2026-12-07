@@ -121,7 +121,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get profile_account => '帳戶同步';
+  String get profile_account => '帳戶';
 
   @override
   String get backup_link => '連結 Google 雲端硬碟';
@@ -1135,7 +1135,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   }
 
   @override
-  String get profile_account => '账户同步';
+  String get profile_account => '账户';
 
   @override
   String get backup_link => '关联 Google 云端硬盘';
@@ -2149,7 +2149,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get profile_account => '帳戶同步';
+  String get profile_account => '帳戶';
 
   @override
   String get backup_link => '連結 Google 雲端硬碟';

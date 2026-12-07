@@ -121,7 +121,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get profile_account => '계정 및 동기화';
+  String get profile_account => '계정';
 
   @override
   String get backup_link => 'Google 드라이브 연결';

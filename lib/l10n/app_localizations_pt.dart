@@ -125,7 +125,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get profile_account => 'Conta e sincronização';
+  String get profile_account => 'Conta';
 
   @override
   String get backup_link => 'Vincular Google Drive';

@@ -121,7 +121,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get profile_account => 'アカウントと同期';
+  String get profile_account => 'アカウント';
 
   @override
   String get backup_link => 'Google ドライブを連携';
