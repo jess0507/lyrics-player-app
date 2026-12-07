@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:seek_player/core/analytics/analytics_events.dart';
+import 'package:seek_player/core/analytics/analytics_reporter.dart';
+import 'package:seek_player/core/permissions/permission_service.dart';
+import 'package:seek_player/features/library/widgets/folder_card.dart';
+import 'package:seek_player/features/music_list/models/track.dart';
+import 'package:seek_player/features/music_list/providers/music_library.dart';
+import 'package:seek_player/features/playlists/models/track_folder.dart';
+import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/app_logo_leading.dart';
+import 'package:seek_player/shared/widgets/more_menu_button.dart';
+
+/// 「媒體庫」分頁的資料夾區塊:依曲目所在目錄分組,每個資料夾一張卡片
+/// (名稱、曲目數、前幾首曲名),點選進入該資料夾的曲目清單
+/// (`/library/folder?path=...`,沿用本地音樂頁並只列該資料夾)。
+class FoldersPage extends ConsumerStatefulWidget {
+  const FoldersPage({super.key, this.header});
+
+  /// 頂欄下方的區塊切換列(見 LibraryPage)。
+  final Widget? header;
+
+  /// 進入資料夾曲目清單的路由。
+  static String folderLocation(String path) =>
+      Uri(path: '/library/folder', queryParameters: {'path': path}).toString();
+
+  @override
+  ConsumerState<FoldersPage> createState() => _FoldersPageState();
+}
+
+class _FoldersPageState extends ConsumerState<FoldersPage> {
+  bool _scanning = false;
+
+  /// 確保權限後重新掃描裝置音樂庫。
+  Future<void> _rescan() async {
+    logAnalyticsAction(LibraryAction.rescan);
+    final granted = await permissionService.ensureAudioPermission(context);
+    if (!granted || !mounted) return;
+
+    setState(() => _scanning = true);
+    try {
+      await ref.read(musicLibraryProvider.notifier).refresh();
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
+  void _open(TrackFolder folder) {
+    // option = 是否選「全部」;不送資料夾路徑。
+    logAnalyticsAction(LibraryAction.filterFolder, option: false);
+    context.push(FoldersPage.folderLocation(folder.path));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final library = ref.watch(musicLibraryProvider);
+    final tracks = library.valueOrNull ?? const <Track>[];
+    final folders = TrackFolder.groupTracks(tracks);
+
+    // 各資料夾的曲名預覽(依曲名排序,與資料夾卡片顯示一致)。
+    final titlesByFolder = <String, List<String>>{};
+    for (final track in tracks) {
+      titlesByFolder
+          .putIfAbsent(TrackFolder.dirOf(track.filePath), () => [])
+          .add(track.title);
+    }
+    for (final titles in titlesByFolder.values) {
+      titles.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: const AppLogoLeading(),
+        title: Text(
+          l10n.tab_library,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          MoreMenuButton(
+            entries: [
+              MoreMenuEntry(
+                icon: const Icon(Icons.refresh),
+                label: l10n.music_rescan,
+                enabled: !_scanning,
+                onSelected: _rescan,
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          ?widget.header,
+          if (_scanning && tracks.isNotEmpty)
+            const LinearProgressIndicator(minHeight: 2),
+          Expanded(
+            child: tracks.isEmpty && (_scanning || library.isLoading)
+                ? const Center(child: CircularProgressIndicator())
+                : folders.isEmpty
+                ? Center(child: Text(l10n.music_empty))
+                : ListView.builder(
+                    padding: const EdgeInsets.only(top: 4, bottom: 16),
+                    itemCount: folders.length,
+                    itemBuilder: (context, index) {
+                      final folder = folders[index];
+                      return FolderCard(
+                        key: ValueKey(folder.path),
+                        folder: folder,
+                        previewTitles: titlesByFolder[folder.path] ?? const [],
+                        onTap: () => _open(folder),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
