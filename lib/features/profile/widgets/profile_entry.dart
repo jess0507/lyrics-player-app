@@ -42,7 +42,6 @@ enum ProfileEntry {
 
   Future<void> onTap(BuildContext context, WidgetRef ref) async {
     switch (this) {
-      // 備份區塊放在帳戶頁最上方(登入後顯示),不再獨立成入口。
       case account || statistics || settings || about:
         context.go('/profile/$path');
       case reset:

@@ -9,12 +9,11 @@ import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/auth/auth_service.dart';
 import 'package:seek_player/core/crash_reporter.dart';
 import 'package:seek_player/core/network/ensure_online.dart';
-import 'package:seek_player/features/profile/backup/widgets/backup_section.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
 
-/// 已登入:最上方是頭像、名稱與 Email,接著是備份區塊(Google Drive 連結、
-/// 上次備份),最後是刪除資料/刪除帳號(登出在「更多」頁)。備份授權與 Firebase 登入彼此獨立(plan 26)。
+/// 已登入:最上方是頭像、名稱與 Email,最下方是刪除資料/刪除帳號
+/// (登出在「更多」頁)。同步在背景自動進行(見 SyncService),本頁不提供入口。
 class UserInfoView extends ConsumerStatefulWidget {
   const UserInfoView({super.key, required this.user});
 
@@ -65,10 +64,6 @@ class _UserInfoViewState extends ConsumerState<UserInfoView> {
           const SizedBox(height: 4),
           Center(child: Text(user.email!)),
         ],
-        const SizedBox(height: 24),
-        // 備份
-        const Divider(height: 1),
-        const BackupSection(),
         const Spacer(),
         // 危險操作
         const Divider(height: 1),
