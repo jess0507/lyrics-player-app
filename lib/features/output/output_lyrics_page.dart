@@ -4,9 +4,7 @@ import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/features/output/providers/output_lyrics_tracks_provider.dart';
 import 'package:seek_player/features/output/widgets/output_track_list.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_action_bar.dart';
 import 'package:seek_player/shared/widgets/more_menu_button.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_play_controls.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
 import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
 import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
@@ -17,8 +15,7 @@ import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/svg_icon.dart';
 
 /// 「Output → 歌詞」:列出有歌詞的曲目,點選播放並顯示滿版歌詞。
-/// 頂欄右側的更多按鈕開啟搜尋 / 排序選單;清單上方右側為隨機 / 播放全部
-/// (同播放清單頁)。
+/// 頂欄右側的更多按鈕開啟搜尋 / 排序選單。
 class OutputLyricsPage extends ConsumerStatefulWidget {
   const OutputLyricsPage({super.key});
 
@@ -126,15 +123,6 @@ class _OutputLyricsPageState extends ConsumerState<OutputLyricsPage> {
             ? Center(child: Text(l10n.output_lyrics_empty))
             : Column(
                 children: [
-                  // 搜尋無結果時不顯示隨機 / 播放;只播目前篩選出的曲目。
-                  if (visibleTracks.isNotEmpty)
-                    PlaylistActionBar(
-                      actions: const [],
-                      trailing: PlaylistPlayControls(
-                        tracks: visibleTracks,
-                        source: AnalyticsSource.outputLyrics,
-                      ),
-                    ),
                   Expanded(
                     child: visibleTracks.isEmpty
                         ? Center(child: Text(l10n.playlist_search_no_result))

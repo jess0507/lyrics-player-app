@@ -10,6 +10,10 @@ import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/profile/statistics/services/statistics_service.dart';
+import 'package:seek_player/features/tools/models/track_file_stat.dart';
+import 'package:seek_player/features/tools/models/track_sort.dart';
+import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
+import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
 
 /// 串接音樂庫、音訊服務與統計：負責「從某首開始播放」與背景統計收集。
@@ -26,6 +30,16 @@ class PlaybackController {
   /// 統計以此對齊 currentIndex,而非永遠用音樂庫。
   List<Track> _queue = const [];
 
+  /// 佇列是啟動時預先載入(見 [_preloadFirstTrack])、還沒真正播放過。
+  /// 期間不記播放紀錄,等第一次開始播放才補記。
+  bool _preloaded = false;
+
+  /// 啟動時的預先載入只嘗試一次。
+  bool _preloadAttempted = false;
+
+  /// [playTracksAt] 被呼叫的次數;預先載入用來判斷等待期間使用者是否已自行播放。
+  int _playRequests = 0;
+
   AudioPlayerService get _audio => ref.read(audioPlayerServiceProvider);
 
   /// 目前已掃描完成的曲目清單（掃描中／失敗時為空）。
@@ -36,17 +50,33 @@ class PlaybackController {
     // 切換到某首（含初次載入）時記錄一次播放。
     _subs.add(
       _audio.currentIndexStream.listen((index) {
-        if (index == null) return;
-        final queue = _queue;
-        if (index >= 0 && index < queue.length) {
-          final track = queue[index];
-          ref.read(statisticsControllerProvider.notifier).recordPlay(track);
-          ref
-              .read(playlistRepositoryProvider)
-              .recordRecentlyPlayed(track.trackId);
-        }
+        // 預先載入只是讓 mini player 有曲目可顯示,不算播放。
+        if (_preloaded) return;
+        _recordPlayAt(index);
       }),
     );
+
+    // 預先載入後第一次開始播放(mini player 的播放鍵,或點了任一首)才補記
+    // 播放紀錄。不能只靠上面的 currentIndexStream:它只在 index 改變時
+    // 才送出,播的若正好是預先載入的那個 index 就不會再送一次。
+    _subs.add(
+      _audio.player.playingStream.listen((playing) {
+        if (!playing || !_preloaded) return;
+        _preloaded = false;
+        _recordPlayAt(_audio.currentIndex);
+      }),
+    );
+
+    // 音樂庫就緒後預先載入第一首(啟動時未授權的話,等授權後掃描完成)。
+    // 排序要用到檔案 stat,所以等 stat 算完才載入:stat 隨音樂庫重算,
+    // 音樂庫剛到時讀到的還是上一輪(空音樂庫)的空結果,拿來排序等於沒排,
+    // 第一首就會跟 Songs 頁對不上。
+    ref.listen(trackFileStatsProvider, (_, next) {
+      if (next.isLoading || !next.hasValue) return;
+      final tracks = _tracks;
+      if (tracks.isEmpty) return;
+      unawaited(_preloadFirstTrack(tracks, next.requireValue));
+    }, fireImmediately: true);
 
     // 以 5 秒取樣累加實際聆聽時長（記在目前播放的曲目上）。
     _listenTimer = Timer.periodic(const Duration(seconds: 5), (_) {
@@ -65,6 +95,65 @@ class PlaybackController {
       }
       _listenTimer?.cancel();
     });
+  }
+
+  /// 記錄佇列中第 [index] 首的一次播放(統計 + 最近播放)。
+  void _recordPlayAt(int? index) {
+    final queue = _queue;
+    if (index == null || index < 0 || index >= queue.length) return;
+    final track = queue[index];
+    ref.read(statisticsControllerProvider.notifier).recordPlay(track);
+    ref.read(playlistRepositoryProvider).recordRecentlyPlayed(track.trackId);
+  }
+
+  /// 啟動時把音樂庫載入播放器但不播放,讓 mini player 一開始就有曲目顯示。
+  ///
+  /// 停在上次播放的那首(「最近播放」的最新一筆,從頭開始);沒有播放紀錄
+  /// 或該曲已不在音樂庫時,停在第一首。佇列一律是整個音樂庫,順序與
+  /// 本地音樂(Songs)頁的預設排序一致;[stats] 須是以 [library] 算出的檔案 stat。
+  /// 使用者已自行播放(或已載入過)就不做;載入失敗只回報、不提示。
+  Future<void> _preloadFirstTrack(
+    List<Track> library,
+    Map<String, TrackFileStat> stats,
+  ) async {
+    if (_preloadAttempted || _playRequests > 0) return;
+    _preloadAttempted = true;
+    try {
+      final tracks = const TrackSort().apply(
+        library,
+        stats,
+        ref.read(trackPlayStatsProvider),
+      );
+      var artUris = const <String, Uri>{};
+      try {
+        artUris = await ref
+            .read(notificationArtworkResolverProvider)
+            .resolve(tracks);
+      } catch (e, s) {
+        reportError(e, s, reason: 'PlaybackController 通知列封面解析失敗');
+      }
+      // 等待期間使用者已自行播放,就不要蓋掉他的佇列。
+      if (_playRequests > 0) return;
+      _queue = List.unmodifiable(tracks);
+      _preloaded = true;
+      final lastPlayedId = ref
+          .read(playlistRepositoryProvider)
+          .lastPlayedTrackIdSync();
+      final lastIndex = lastPlayedId == null
+          ? -1
+          : tracks.indexWhere((t) => t.trackId == lastPlayedId);
+      await _audio.setPlaylist(
+        tracks,
+        initialIndex: lastIndex < 0 ? 0 : lastIndex,
+        artUris: artUris,
+      );
+    } catch (e, s) {
+      // 載入途中使用者自行播放會中斷這次載入,屬預期,佇列已是他的。
+      if (_playRequests > 0) return;
+      _queue = const [];
+      _preloaded = false;
+      reportError(e, s, reason: 'PlaybackController 啟動預先載入失敗');
+    }
   }
 
   /// 以整個音樂庫為播放清單，從 [index] 開始播放。回傳是否成功開始播放。
@@ -91,6 +180,7 @@ class PlaybackController {
     Duration? initialPosition,
   }) async {
     if (index < 0 || index >= tracks.length) return false;
+    _playRequests++;
     _queue = List.unmodifiable(tracks);
     try {
       await _setPlaylist(tracks, index, initialPosition: initialPosition);

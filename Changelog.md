@@ -21,6 +21,7 @@
     - 主要按鈕改全寬
   - player close button icon
   - player page裡面more button選項顯示在bottom sheet
+  - remove play button, 透過mini player 顯示播放按鈕
 - analysis
   - `library_action` 新增 `switch_section`(音訊頁區塊切換)
   - crash:回報可附加資訊、可標為 fatal

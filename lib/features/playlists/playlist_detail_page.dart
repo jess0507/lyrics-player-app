@@ -14,9 +14,7 @@ import 'package:seek_player/features/playlists/providers/playlists_provider.dart
 import 'package:seek_player/features/playlists/providers/recently_played_provider.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_action_bar.dart';
 import 'package:seek_player/shared/widgets/more_menu_button.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_play_controls.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_track_actions_sheet.dart';
 import 'package:seek_player/features/playlists/widgets/recently_played_track_list.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
@@ -30,8 +28,7 @@ import 'package:seek_player/shared/widgets/svg_icon.dart';
 import 'package:seek_player/shared/widgets/track_list_tile.dart';
 
 /// 單一播放清單內容:頂端靠左為清單名稱,右側更多選單為搜尋 / 新增 / 編輯 /
-/// 排序(最近播放為搜尋 / 清空);其下一列右側為隨機 / 播放全部,再下方為
-/// 曲目清單。
+/// 排序(最近播放為搜尋 / 清空);其下為曲目清單。
 class PlaylistDetailPage extends ConsumerStatefulWidget {
   const PlaylistDetailPage({
     super.key,
@@ -232,19 +229,6 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         ),
         body: Column(
           children: [
-            // 清單為空(或搜尋無結果)時不顯示隨機 / 播放,整列不佔空間;
-            // 只播目前篩選出的曲目。
-            PlaylistActionBar(
-              actions: const [],
-              trailing: visibleTracks.isEmpty
-                  ? null
-                  : PlaylistPlayControls(
-                      tracks: visibleTracks,
-                      source: isRecentlyPlayed
-                          ? AnalyticsSource.recentlyPlayed
-                          : AnalyticsSource.playlistDetail,
-                    ),
-            ),
             Expanded(
               child: tracks.isEmpty
                   ? Center(

@@ -11,8 +11,6 @@ import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/music_list/widgets/track_actions_sheet.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
 import 'package:seek_player/features/playlists/models/track_folder.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_action_bar.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_play_controls.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
 import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
 import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
@@ -28,7 +26,7 @@ import 'package:seek_player/shared/widgets/track_list_tile.dart';
 
 /// 「媒體庫」分頁的本地音樂區塊:內容即裝置音樂庫全部曲目,不落地 Isar、不參與
 /// 同步,直接由 music library 衍生。唯讀 — 不可新增 / 移除 / 手動調整順序,
-/// 僅能重新掃描、搜尋、排序、播放全部、逐首播放與開啟曲目
+/// 僅能重新掃描、搜尋、排序、逐首播放與開啟曲目
 /// 操作選單(加入清單、檢視資訊)。
 ///
 /// 帶 [folderPath] 時為「媒體庫 › 資料夾」點進來的單一資料夾頁:只列該目錄的
@@ -233,17 +231,6 @@ class _LocalMusicPlaylistPageState
             // 中央改顯示 loading)。
             if (_scanning && tracks.isNotEmpty)
               const LinearProgressIndicator(minHeight: 2),
-            // 搜尋無結果時不顯示隨機 / 播放,整列不佔空間;
-            // 只播目前搜尋出的曲目。
-            PlaylistActionBar(
-              actions: const [],
-              trailing: visibleTracks.isEmpty
-                  ? null
-                  : PlaylistPlayControls(
-                      tracks: visibleTracks,
-                      source: AnalyticsSource.local,
-                    ),
-            ),
             Expanded(
               child: tracks.isEmpty && scanning
                   ? const Center(child: CircularProgressIndicator())
