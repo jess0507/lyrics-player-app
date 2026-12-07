@@ -10,6 +10,7 @@ import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/music_list/widgets/track_actions_sheet.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
+import 'package:seek_player/features/playlists/models/track_folder.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_action_bar.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_play_controls.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
@@ -29,11 +30,17 @@ import 'package:seek_player/shared/widgets/track_list_tile.dart';
 /// 同步,直接由 music library 衍生。唯讀 — 不可新增 / 移除 / 手動調整順序,
 /// 僅能重新掃描、搜尋、排序、播放全部、逐首播放與開啟曲目
 /// 操作選單(加入清單、檢視資訊)。
+///
+/// 帶 [folderPath] 時為「媒體庫 › 資料夾」點進來的單一資料夾頁:只列該目錄的
+/// 曲目,頂欄顯示資料夾名稱與返回鍵。
 class LocalMusicPlaylistPage extends ConsumerStatefulWidget {
-  const LocalMusicPlaylistPage({super.key, this.header});
+  const LocalMusicPlaylistPage({super.key, this.header, this.folderPath});
 
   /// 頂欄下方的區塊切換列(見 LibraryPage);搜尋中隱藏。
   final Widget? header;
+
+  /// 只顯示此目錄下的曲目;null 為全部曲目(媒體庫分頁根頁)。
+  final String? folderPath;
 
   @override
   ConsumerState<LocalMusicPlaylistPage> createState() =>
@@ -51,6 +58,8 @@ class _LocalMusicPlaylistPageState
   @override
   void initState() {
     super.initState();
+    // 資料夾頁由資料夾列表進入,音樂庫已掃描過,不需自動重掃。
+    if (widget.folderPath != null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) => _autoRescanIfEmpty());
   }
 
@@ -124,7 +133,14 @@ class _LocalMusicPlaylistPageState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final library = ref.watch(musicLibraryProvider);
-    final tracks = library.valueOrNull ?? const [];
+    final folderPath = widget.folderPath;
+    final allTracks = library.valueOrNull ?? const <Track>[];
+    final tracks = folderPath == null
+        ? allTracks
+        : [
+            for (final t in allTracks)
+              if (TrackFolder.dirOf(t.filePath) == folderPath) t,
+          ];
     // 掃描中(首次載入、匯入後或手動重新掃描)且清單為空時,中央改顯示
     // loading,不顯示空狀態與重新掃描按鈕。
     final scanning = _scanning || library.isLoading;
@@ -161,6 +177,8 @@ class _LocalMusicPlaylistPageState
           // 按下關閉搜尋。
           leading: _searching
               ? BackButton(onPressed: _toggleSearch)
+              : folderPath != null
+              ? null
               : const AppLogoLeading(),
           // 搜尋欄緊鄰返回鍵:返回鍵縮到最小點擊尺寸 48(預設 56 會在
           // 箭頭右側多出空白),並取消標題間距。
@@ -172,7 +190,9 @@ class _LocalMusicPlaylistPageState
                   onChanged: (_) => setState(() {}),
                 )
               : Text(
-                  l10n.tab_library,
+                  folderPath == null
+                      ? l10n.tab_library
+                      : _folderName(folderPath),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -241,6 +261,10 @@ class _LocalMusicPlaylistPageState
       ),
     );
   }
+
+  /// 資料夾頁頂欄顯示的名稱:目錄的最後一段。
+  static String _folderName(String path) =>
+      path.isEmpty ? '/' : path.substring(path.lastIndexOf('/') + 1);
 
   /// 空狀態的重新掃描按鈕;掃描中整個空狀態會換成中央 loading,
   /// 因此這裡不需處理掃描中的狀態。

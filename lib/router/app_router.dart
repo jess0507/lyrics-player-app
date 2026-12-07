@@ -7,6 +7,7 @@ import 'package:seek_player/features/output/models/output_collection.dart';
 import 'package:seek_player/features/output/output_lyrics_page.dart';
 import 'package:seek_player/features/output/output_tasks_page.dart';
 import 'package:seek_player/features/library/library_page.dart';
+import 'package:seek_player/features/playlists/local_music_playlist_page.dart';
 import 'package:seek_player/features/playlists/playlist_detail_page.dart';
 import 'package:seek_player/features/playlists/playlist_search_page.dart';
 import 'package:seek_player/features/profile/about/about_page.dart';
@@ -143,6 +144,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                       key: state.pageKey,
                       // playlistId 為 null 代表「本地音樂」虛擬清單。
                       child: const PlaylistSearchPage(playlistId: null),
+                    ),
+                  ),
+                  // 「媒體庫 › 資料夾」點進的單一資料夾曲目清單。
+                  GoRoute(
+                    path: 'folder',
+                    builder: (context, state) => LocalMusicPlaylistPage(
+                      folderPath: state.uri.queryParameters['path'] ?? '',
                     ),
                   ),
                   GoRoute(
