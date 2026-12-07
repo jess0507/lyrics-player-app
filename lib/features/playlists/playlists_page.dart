@@ -10,11 +10,12 @@ import 'package:seek_player/features/playlists/providers/playlist_tracks_provide
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
 import 'package:seek_player/features/playlists/providers/recently_played_provider.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
+import 'package:seek_player/features/playlists/widgets/new_playlist_card.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
 
-/// 「媒體庫」分頁的播放清單區塊:我的最愛、最近播放等系統清單固定在最前,
+/// 「媒體庫」分頁的播放清單區塊:使用者清單在前,我的最愛、最近播放等系統清單在後,
 /// 可新增 / 重新命名 / 刪除其他使用者清單。
 class PlaylistsPage extends ConsumerStatefulWidget {
   const PlaylistsPage({super.key, this.header});
@@ -101,21 +102,20 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final playlists = ref.watch(playlistsProvider).valueOrNull ?? const [];
+    final all = ref.watch(playlistsProvider).valueOrNull ?? const [];
+    // 本頁把使用者清單排在系統清單(我的最愛、最近播放)前面;
+    // playlistsProvider 本身的順序(系統清單在前)留給「加入播放清單」等處用。
+    bool isSystem(PlaylistEntity p) => p.isFavorites || p.isRecentlyPlayed;
+    final playlists = [
+      ...all.where((p) => !isSystem(p)),
+      ...all.where(isSystem),
+    ];
 
     return Scaffold(
       appBar: AppBar(
         // 分頁根頁沒有返回鍵,左側改放 app 圖示。
         leading: const AppLogoLeading(),
         title: Text(l10n.tab_library),
-      ),
-      floatingActionButton: FloatingActionButton(
-        // 各分頁在 IndexedStack 中同時存在,共用預設 hero tag 會在推頁時
-        // 衝突;FAB 不需要 hero 轉場,直接關掉。
-        heroTag: null,
-        onPressed: () => _create(context, ref),
-        tooltip: l10n.playlist_new,
-        child: const Icon(Icons.add),
       ),
       body: Column(
         children: [
@@ -127,56 +127,75 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
   }
 
   Widget _buildList(AppLocalizations l10n, List<PlaylistEntity> playlists) {
-    return playlists.isEmpty
-        ? Center(child: Text(l10n.playlists_empty))
-        : ListView.builder(
-            itemCount: playlists.length,
-            itemBuilder: (context, index) {
-              final playlist = playlists[index];
-              // 曲數只計 music library 找得到的曲目(來源檔已移除 / 尚未
-              // 掃描到的略過),與詳頁實際顯示的清單一致。
-              final trackCount = playlist.isRecentlyPlayed
-                  ? ref.watch(recentlyPlayedProvider).length
-                  : ref.watch(playlistTracksProvider(playlist.id)).length;
-              return ListTile(
-                minTileHeight: 60,
-                // 預設左右各 16;去掉右側留白,讓 trailing 選單貼齊右緣。
-                contentPadding: const EdgeInsetsDirectional.only(start: 16),
-                leading: playlist.isFavorites
-                    ? const CircleAvatar(child: Icon(Icons.favorite))
-                    : playlist.isRecentlyPlayed
-                    ? const CircleAvatar(child: Icon(Icons.history))
-                    : null,
-                title: Text(
-                  playlistDisplayName(playlist, l10n),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+    // 第一列固定是「新增播放清單」卡片,其後才是各清單。
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 4, bottom: 16),
+      itemCount: playlists.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: NewPlaylistCard(
+                  label: l10n.playlist_new,
+                  onTap: () => _create(context, ref),
                 ),
-                subtitle: _countSubtitle(l10n, trackCount),
-                trailing: playlist.isFavorites || playlist.isRecentlyPlayed
-                    ? null
-                    : PopupMenuButton<String>(
-                        onSelected: (value) {
-                          if (value == 'rename') {
-                            _rename(context, ref, playlist);
-                          } else if (value == 'delete') {
-                            _delete(context, ref, playlist);
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          PopupMenuItem(
-                            value: 'rename',
-                            child: Text(l10n.playlist_rename),
-                          ),
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Text(l10n.playlist_delete),
-                          ),
-                        ],
-                      ),
-                onTap: () => context.push('/library/playlists/${playlist.id}'),
-              );
-            },
+              ),
+              if (playlists.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Text(l10n.playlists_empty),
+                ),
+            ],
           );
+        }
+        final playlist = playlists[index - 1];
+        // 曲數只計 music library 找得到的曲目(來源檔已移除 / 尚未
+        // 掃描到的略過),與詳頁實際顯示的清單一致。
+        final trackCount = playlist.isRecentlyPlayed
+            ? ref.watch(recentlyPlayedProvider).length
+            : ref.watch(playlistTracksProvider(playlist.id)).length;
+        return ListTile(
+          minTileHeight: 60,
+          // 預設左右各 16;去掉右側留白,讓 trailing 選單貼齊右緣。
+          contentPadding: const EdgeInsetsDirectional.only(start: 16),
+          leading: playlist.isFavorites
+              ? const CircleAvatar(child: Icon(Icons.favorite))
+              : playlist.isRecentlyPlayed
+              ? const CircleAvatar(child: Icon(Icons.history))
+              : null,
+          title: Text(
+            playlistDisplayName(playlist, l10n),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: _countSubtitle(l10n, trackCount),
+          trailing: playlist.isFavorites || playlist.isRecentlyPlayed
+              ? null
+              : PopupMenuButton<String>(
+                  onSelected: (value) {
+                    if (value == 'rename') {
+                      _rename(context, ref, playlist);
+                    } else if (value == 'delete') {
+                      _delete(context, ref, playlist);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'rename',
+                      child: Text(l10n.playlist_rename),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(l10n.playlist_delete),
+                    ),
+                  ],
+                ),
+          onTap: () => context.push('/library/playlists/${playlist.id}'),
+        );
+      },
+    );
   }
 }
