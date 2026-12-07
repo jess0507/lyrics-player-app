@@ -842,6 +842,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get library_songs => '歌曲';
 
   @override
+  String get library_folders => '資料夾';
+
+  @override
   String get playlist_clear_recently_played => '清除播放紀錄';
 
   @override
@@ -1856,6 +1859,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get library_songs => '歌曲';
 
   @override
+  String get library_folders => '文件夹';
+
+  @override
   String get playlist_clear_recently_played => '清除播放记录';
 
   @override
@@ -2868,6 +2874,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get library_songs => '歌曲';
+
+  @override
+  String get library_folders => '資料夾';
 
   @override
   String get playlist_clear_recently_played => '清除播放紀錄';

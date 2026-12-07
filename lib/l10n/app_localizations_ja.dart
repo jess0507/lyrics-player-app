@@ -851,6 +851,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get library_songs => '曲';
 
   @override
+  String get library_folders => 'フォルダ';
+
+  @override
   String get playlist_clear_recently_played => '履歴を消去';
 
   @override

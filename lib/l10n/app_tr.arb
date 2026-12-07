@@ -271,6 +271,7 @@
   "playlist_favorites": "Favoriler",
   "playlist_recently_played": "Geçmiş",
   "library_songs": "Şarkılar",
+  "library_folders": "Klasörler",
   "playlist_clear_recently_played": "Geçmişi temizle",
   "playlist_clear_recently_played_confirm": "Tüm çalma geçmişi temizlensin mi?",
   "playlist_new": "Yeni çalma listesi",

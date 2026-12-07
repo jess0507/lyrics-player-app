@@ -906,6 +906,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get library_songs => 'Titres';
 
   @override
+  String get library_folders => 'Dossiers';
+
+  @override
   String get playlist_clear_recently_played => 'Effacer l\'historique';
 
   @override

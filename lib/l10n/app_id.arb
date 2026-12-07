@@ -271,6 +271,7 @@
   "playlist_favorites": "Favorit",
   "playlist_recently_played": "Riwayat",
   "library_songs": "Lagu",
+  "library_folders": "Folder",
   "playlist_clear_recently_played": "Hapus riwayat",
   "playlist_clear_recently_played_confirm": "Hapus semua riwayat pemutaran?",
   "playlist_new": "Playlist baru",

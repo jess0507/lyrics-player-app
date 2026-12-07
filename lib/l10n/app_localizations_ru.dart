@@ -895,6 +895,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get library_songs => 'Песни';
 
   @override
+  String get library_folders => 'Папки';
+
+  @override
   String get playlist_clear_recently_played => 'Очистить историю';
 
   @override

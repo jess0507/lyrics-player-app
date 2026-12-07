@@ -271,6 +271,7 @@
   "playlist_favorites": "즐겨찾기",
   "playlist_recently_played": "재생 기록",
   "library_songs": "노래",
+  "library_folders": "폴더",
   "playlist_clear_recently_played": "기록 지우기",
   "playlist_clear_recently_played_confirm": "재생 기록을 모두 지우시겠습니까?",
   "playlist_new": "새 재생목록",

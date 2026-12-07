@@ -1755,6 +1755,12 @@ abstract class AppLocalizations {
   /// **'Songs'**
   String get library_songs;
 
+  /// No description provided for @library_folders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get library_folders;
+
   /// No description provided for @playlist_clear_recently_played.
   ///
   /// In en, this message translates to:

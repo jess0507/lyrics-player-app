@@ -271,6 +271,7 @@
   "playlist_favorites": "Избранное",
   "playlist_recently_played": "История",
   "library_songs": "Песни",
+  "library_folders": "Папки",
   "playlist_clear_recently_played": "Очистить историю",
   "playlist_clear_recently_played_confirm": "Очистить всю историю прослушивания?",
   "playlist_new": "Новый плейлист",

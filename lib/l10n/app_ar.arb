@@ -271,6 +271,7 @@
   "playlist_favorites": "المفضلة",
   "playlist_recently_played": "سجل التشغيل",
   "library_songs": "الأغاني",
+  "library_folders": "المجلدات",
   "playlist_clear_recently_played": "مسح السجل",
   "playlist_clear_recently_played_confirm": "هل تريد مسح كل سجل التشغيل؟",
   "playlist_new": "قائمة تشغيل جديدة",

@@ -895,6 +895,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get library_songs => 'Músicas';
 
   @override
+  String get library_folders => 'Pastas';
+
+  @override
   String get playlist_clear_recently_played => 'Limpar histórico';
 
   @override
