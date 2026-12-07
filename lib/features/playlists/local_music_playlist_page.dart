@@ -10,14 +10,11 @@ import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/music_list/widgets/track_actions_sheet.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
-import 'package:seek_player/features/playlists/models/track_folder.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_action_bar.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_play_controls.dart';
-import 'package:seek_player/features/tools/models/track_file_stat.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
 import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
 import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
-import 'package:seek_player/features/tools/widgets/folder_picker_sheet.dart';
 import 'package:seek_player/features/tools/widgets/track_search_field.dart';
 import 'package:seek_player/features/tools/widgets/track_sort_sheet.dart';
 import 'package:seek_player/gen/assets.gen.dart';
@@ -30,7 +27,7 @@ import 'package:seek_player/shared/widgets/track_list_tile.dart';
 
 /// 「媒體庫」分頁的本地音樂區塊:內容即裝置音樂庫全部曲目,不落地 Isar、不參與
 /// 同步,直接由 music library 衍生。唯讀 — 不可新增 / 移除 / 手動調整順序,
-/// 僅能重新掃描、依資料夾篩選、搜尋、排序、播放全部、逐首播放與開啟曲目
+/// 僅能重新掃描、搜尋、排序、播放全部、逐首播放與開啟曲目
 /// 操作選單(加入清單、檢視資訊)。
 class LocalMusicPlaylistPage extends ConsumerStatefulWidget {
   const LocalMusicPlaylistPage({super.key, this.header});
@@ -47,8 +44,6 @@ class _LocalMusicPlaylistPageState
     extends ConsumerState<LocalMusicPlaylistPage> {
   bool _scanning = false;
 
-  /// 目前篩選的資料夾路徑;null 代表全部。
-  String? _folder;
   var _sort = const TrackSort();
   var _searching = false;
   final _searchController = TextEditingController();
@@ -103,22 +98,6 @@ class _LocalMusicPlaylistPageState
     if (mounted) setState(() => _sort = sort);
   }
 
-  Future<void> _pickFolder(List<TrackFolder> folders, String? folder) async {
-    final tracks = ref.read(musicLibraryProvider).valueOrNull ?? const [];
-    final stats = ref.read(trackFileStatsProvider).valueOrNull ?? const {};
-    final picked = await showFolderPickerSheet(
-      context,
-      folders: folders,
-      totalCount: tracks.length,
-      latestOf: (path) => latestModifiedIn(tracks, stats, path),
-      selected: folder,
-    );
-    if (picked == null || !mounted) return;
-    // option = 是否選「全部」;不送資料夾路徑。
-    logAnalyticsAction(LibraryAction.filterFolder, option: picked.path == null);
-    setState(() => _folder = picked.path);
-  }
-
   void _toggleSearch() => setState(() {
     _searching = !_searching;
     if (!_searching) {
@@ -151,17 +130,13 @@ class _LocalMusicPlaylistPageState
     final scanning = _scanning || library.isLoading;
     final stats = ref.watch(trackFileStatsProvider).valueOrNull ?? const {};
     final plays = ref.watch(trackPlayStatsProvider);
-    final folders = TrackFolder.groupTracks(tracks);
-    // 重新掃描後選中的資料夾可能已不存在,視為全部。
-    final folder = folders.any((f) => f.path == _folder) ? _folder : null;
     final query = _searchController.text.trim().toLowerCase();
     final visibleTracks = _sort.apply(
       [
         for (final t in tracks)
-          if ((folder == null || TrackFolder.dirOf(t.filePath) == folder) &&
-              (query.isEmpty ||
-                  t.title.toLowerCase().contains(query) ||
-                  (t.artist?.toLowerCase().contains(query) ?? false)))
+          if (query.isEmpty ||
+              t.title.toLowerCase().contains(query) ||
+              (t.artist?.toLowerCase().contains(query) ?? false))
             t,
       ],
       stats,
@@ -208,20 +183,12 @@ class _LocalMusicPlaylistPageState
             else
               MoreMenuButton(
                 entries: [
-                  // 清單為空時沒有東西可搜尋 / 篩選 / 排序;重新掃描一律提供。
+                  // 清單為空時沒有東西可搜尋 / 排序;重新掃描一律提供。
                   if (tracks.isNotEmpty) ...[
                     MoreMenuEntry(
                       icon: SvgIcon(Assets.icon.search),
                       label: l10n.music_search,
                       onSelected: _toggleSearch,
-                    ),
-                    // 標籤即目前篩選的資料夾,讓選單也看得出篩選狀態。
-                    MoreMenuEntry(
-                      icon: const Icon(Icons.folder_outlined),
-                      label: folder == null
-                          ? l10n.tools_all_audios
-                          : folders.firstWhere((f) => f.path == folder).name,
-                      onSelected: () => _pickFolder(folders, folder),
                     ),
                     MoreMenuEntry(
                       icon: const Icon(Icons.sort),
@@ -246,8 +213,8 @@ class _LocalMusicPlaylistPageState
             // 中央改顯示 loading)。
             if (_scanning && tracks.isNotEmpty)
               const LinearProgressIndicator(minHeight: 2),
-            // 篩選 / 搜尋無結果時不顯示隨機 / 播放,整列不佔空間;
-            // 只播目前篩選出的曲目。
+            // 搜尋無結果時不顯示隨機 / 播放,整列不佔空間;
+            // 只播目前搜尋出的曲目。
             PlaylistActionBar(
               actions: const [],
               trailing: visibleTracks.isEmpty
