@@ -903,7 +903,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playlist_recently_played => 'Historique';
 
   @override
-  String get playlist_local_music => 'Musique locale';
+  String get library_songs => 'Titres';
 
   @override
   String get playlist_clear_recently_played => 'Effacer l\'historique';

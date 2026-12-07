@@ -902,7 +902,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get playlist_recently_played => 'Historial';
 
   @override
-  String get playlist_local_music => 'Música local';
+  String get library_songs => 'Canciones';
 
   @override
   String get playlist_clear_recently_played => 'Borrar historial';

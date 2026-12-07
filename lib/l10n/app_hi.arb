@@ -270,7 +270,7 @@
   "tab_library": "ऑडियो",
   "playlist_favorites": "पसंदीदा",
   "playlist_recently_played": "इतिहास",
-  "playlist_local_music": "स्थानीय संगीत",
+  "library_songs": "गाने",
   "playlist_clear_recently_played": "इतिहास साफ़ करें",
   "playlist_clear_recently_played_confirm": "क्या सारा प्लेबैक इतिहास साफ़ करें?",
   "playlist_new": "नई प्लेलिस्ट",

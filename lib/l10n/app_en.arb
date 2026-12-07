@@ -339,7 +339,7 @@
   "tab_library": "Audio",
   "playlist_favorites": "Favorites",
   "playlist_recently_played": "History",
-  "playlist_local_music": "Local Music",
+  "library_songs": "Songs",
   "playlist_clear_recently_played": "Clear history",
   "playlist_clear_recently_played_confirm": "Clear all playback history?",
   "playlist_new": "New playlist",

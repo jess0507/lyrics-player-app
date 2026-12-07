@@ -892,7 +892,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get playlist_recently_played => 'Histórico';
 
   @override
-  String get playlist_local_music => 'Música local';
+  String get library_songs => 'Músicas';
 
   @override
   String get playlist_clear_recently_played => 'Limpar histórico';

@@ -894,7 +894,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get playlist_recently_played => 'इतिहास';
 
   @override
-  String get playlist_local_music => 'स्थानीय संगीत';
+  String get library_songs => 'गाने';
 
   @override
   String get playlist_clear_recently_played => 'इतिहास साफ़ करें';

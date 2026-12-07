@@ -1749,11 +1749,11 @@ abstract class AppLocalizations {
   /// **'History'**
   String get playlist_recently_played;
 
-  /// No description provided for @playlist_local_music.
+  /// No description provided for @library_songs.
   ///
   /// In en, this message translates to:
-  /// **'Local Music'**
-  String get playlist_local_music;
+  /// **'Songs'**
+  String get library_songs;
 
   /// No description provided for @playlist_clear_recently_played.
   ///

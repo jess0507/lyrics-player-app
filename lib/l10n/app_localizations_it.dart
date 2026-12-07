@@ -896,7 +896,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get playlist_recently_played => 'Cronologia';
 
   @override
-  String get playlist_local_music => 'Musica locale';
+  String get library_songs => 'Brani';
 
   @override
   String get playlist_clear_recently_played => 'Cancella cronologia';

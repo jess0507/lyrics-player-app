@@ -839,7 +839,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlist_recently_played => '播放紀錄';
 
   @override
-  String get playlist_local_music => '本地音乐';
+  String get library_songs => '歌曲';
 
   @override
   String get playlist_clear_recently_played => '清除播放紀錄';
@@ -1853,7 +1853,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get playlist_recently_played => '播放记录';
 
   @override
-  String get playlist_local_music => '本地音乐';
+  String get library_songs => '歌曲';
 
   @override
   String get playlist_clear_recently_played => '清除播放记录';
@@ -2867,7 +2867,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get playlist_recently_played => '播放紀錄';
 
   @override
-  String get playlist_local_music => '本地音樂';
+  String get library_songs => '歌曲';
 
   @override
   String get playlist_clear_recently_played => '清除播放紀錄';

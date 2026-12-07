@@ -891,7 +891,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get playlist_recently_played => 'Riwayat';
 
   @override
-  String get playlist_local_music => 'Musik Lokal';
+  String get library_songs => 'Lagu';
 
   @override
   String get playlist_clear_recently_played => 'Hapus riwayat';

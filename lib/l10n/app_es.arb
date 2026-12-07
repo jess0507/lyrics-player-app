@@ -270,7 +270,7 @@
   "tab_library": "Audio",
   "playlist_favorites": "Favoritos",
   "playlist_recently_played": "Historial",
-  "playlist_local_music": "Música local",
+  "library_songs": "Canciones",
   "playlist_clear_recently_played": "Borrar historial",
   "playlist_clear_recently_played_confirm": "¿Borrar todo el historial de reproducción?",
   "playlist_new": "Nueva lista",
