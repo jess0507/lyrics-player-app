@@ -15,6 +15,30 @@
 - 跨檔引用的 widget 改為 public class;僅單檔使用的 helper function 或常數維持 private。
 - 拆分後在父檔以 import 組合,不改變對外行為,並以 `flutter analyze` 確認無誤。
 
+## UI 視覺風格
+- 整體傾向**柔和、圓潤**,避免銳利、高對比的感覺。
+- 使用者附截圖當參考時,除了版面,也要對照截圖的**字體大小 / 字重、顏色深淺、
+  圓角與留白**,不要只做出功能就套預設樣式。
+- 顏色:
+  - 一律取自 `Theme.of(context).colorScheme` 與 `AppTheme`
+    (`lib/shared/theme/app_theme.dart`),不寫死色碼,深 / 淺色都要成立。
+  - 次要文字、輔助圖示用偏淡的灰(`scheme.outline`);
+    不要用純黑或接近黑的顏色畫大面積圖示或輔助文字。
+  - 大面積的主題色圖示調淡(例如 `primary.withValues(alpha: 0.6)`)。
+- 字體:
+  - 樣式取自 `textTheme` 再 `copyWith`,不自訂字級。
+  - 注意字重,**避免太細**:不用 w300 以下;淡色(`outline` 等)的文字
+    顏色已經變淡,字重用 w500,否則看起來單薄、不易讀。
+  - 粗體(bold)只留給主要標題(如卡片名稱);說明、標籤、按鈕文字
+    用 w400–w500,靠顏色而不是變細來降低存在感。
+- 形狀:
+  - 卡片圓角 20、`Card` 用主題預設的底色與零陰影,
+    外距 `horizontal: 16, vertical: 6`(參考 `FolderCard`)。
+  - 圖示優先用圓角版本(`Icons.xxx_rounded`),少用直角 / sharp 版本。
+  - 按鈕、chip、縮圖等一律帶圓角或圓形,不用直角方塊。
+- 新增動作優先做成列表內的卡片 / 列(參考 `NewPlaylistCard`),
+  不要用蓋在內容上的 floating action button。
+
 ## Provider / 狀態組織
 - Provider(含其 Notifier / Controller)不與 widget 放在同一個 file。
 - 嚴格一檔一 provider:每個 `final xxxProvider = ...` 各自獨立一個 file,
