@@ -8,15 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
-import 'package:seek_player/features/playlists/services/playlist_repository.dart';
-
 import 'package:seek_player/app.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
+import 'package:seek_player/core/backup/backup_state_store.dart';
 import 'package:seek_player/core/crash_reporter.dart';
 import 'package:seek_player/core/firebase_available_provider.dart';
 import 'package:seek_player/core/storage/isar_service.dart';
 import 'package:seek_player/core/storage/preferences_service.dart';
-import 'package:seek_player/core/backup/backup_state_store.dart';
+import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/firebase_options.dart';
 
 Future<void> main() async {
@@ -39,7 +38,7 @@ Future<void> main() async {
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.example.seek_player.audio',
     androidNotificationChannelName: 'Lyrics Player',
-    androidNotificationOngoing: true,
+    androidNotificationOngoing: false,
   );
 
   // Firebase 初始化失敗（未設定 / 無網路）時不應阻擋 App 啟動。
