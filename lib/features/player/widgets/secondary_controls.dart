@@ -9,7 +9,7 @@ import 'package:seek_player/features/player/services/open_tool_editor.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/features/player/widgets/lyrics_entry_sheet.dart';
 import 'package:seek_player/features/player/widgets/play_mode_button.dart';
-import 'package:seek_player/features/player/widgets/secondary_controls_menu.dart';
+import 'package:seek_player/features/player/widgets/player_menu_sheet.dart';
 import 'package:seek_player/features/player/widgets/share_track_button.dart';
 import 'package:seek_player/features/tools/models/tool_kind.dart';
 
@@ -62,7 +62,7 @@ class SecondaryControls extends ConsumerWidget {
             onPressed: enabled
                 ? () {
                     logAnalyticsAction(PlayerAction.moreMenuOpen);
-                    showSecondaryControlsMenuSheet(
+                    showPlayerMenuSheet(
                       context,
                       ref,
                       audio: audio,

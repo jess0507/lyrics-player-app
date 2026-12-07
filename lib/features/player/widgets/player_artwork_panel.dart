@@ -95,7 +95,7 @@ class _PageIndicator extends StatelessWidget {
 }
 
 /// PageView 第一頁:有封面(自訂優先,退回音檔內嵌)顯示圖片,否則佔位圖。
-/// 封面編輯已移至次控制列「更多」選單([_PlayerMenuAction])。
+/// 封面編輯已移至次控制列「更多」選單([PlayerMenuAction])。
 class _ArtworkPage extends ConsumerWidget {
   const _ArtworkPage({required this.active, required this.trackId});
 
