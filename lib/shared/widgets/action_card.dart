@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:seek_player/shared/theme/app_theme.dart';
 
 /// 格狀排列用的方形動作卡片:圓角底,漸層上色的 icon 在上、文字在下。
-/// 工具頁的工具與產出集合共用。
+/// 工具頁的工具與「任務」卡片共用。
 class ActionCard extends StatelessWidget {
   const ActionCard({
     super.key,

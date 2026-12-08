@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
-import 'package:seek_player/features/bookmarks/output_bookmarks_page.dart';
-import 'package:seek_player/features/output/models/output_collection.dart';
-import 'package:seek_player/features/output/output_lyrics_page.dart';
 import 'package:seek_player/features/output/output_tasks_page.dart';
 import 'package:seek_player/features/library/library_page.dart';
 import 'package:seek_player/features/playlists/local_music_playlist_page.dart';
@@ -72,19 +69,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/tools',
                 builder: (context, state) => const ToolsPage(),
                 routes: [
-                  // 工具頁下方「產出」區的集合曲目清單。留在 shell 內,
+                  // 工具頁「任務」卡片的曲目清單。留在 shell 內,
                   // 保留底部導覽列;需排在 `:tool` 之前,以免被當成工具名稱。
                   GoRoute(
-                    path: 'output/${OutputCollection.tasks.name}',
+                    path: 'output/tasks',
                     builder: (context, state) => const OutputTasksPage(),
-                  ),
-                  GoRoute(
-                    path: 'output/${OutputCollection.lyrics.name}',
-                    builder: (context, state) => const OutputLyricsPage(),
-                  ),
-                  GoRoute(
-                    path: 'output/${OutputCollection.bookmarks.name}',
-                    builder: (context, state) => const OutputBookmarksPage(),
                   ),
                   // 選曲頁與編輯頁全螢幕顯示:掛在 root navigator,
                   // 蓋過 shell 的底部導覽列。

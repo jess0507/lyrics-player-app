@@ -109,8 +109,7 @@ enum AnalyticsSource {
   /// 編輯歌詞頁(與播放頁歌詞字級等設定區分)。
   lyricsEditor,
 
-  /// 「Output」分頁的歌詞 / 任務 / 書籤集合。
-  outputLyrics,
+  /// 工具頁的「任務」清單、「書籤」播放清單。
   outputTasks,
   outputBookmarks,
 }

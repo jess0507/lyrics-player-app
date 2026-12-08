@@ -7,7 +7,7 @@ import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/features/bookmarks/models/bookmark_entity.dart';
 import 'package:seek_player/features/bookmarks/providers/track_bookmarks_provider.dart';
-import 'package:seek_player/features/output/models/output_collection.dart';
+import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/format.dart';
 
@@ -15,7 +15,7 @@ import 'package:seek_player/shared/format.dart';
 const _kListMaxHeight = 320.0;
 
 /// 「這首歌的書籤」對話框:依時間點列出 [trackId] 的書籤(有註記時一併顯示),
-/// 點選跳到該時間點;下方「更多書籤」關閉播放頁並前往「產出 → 書籤」頁。
+/// 點選跳到該時間點;下方「更多書籤」關閉播放頁並前往「書籤」播放清單。
 Future<void> showTrackBookmarksDialog(
   BuildContext context, {
   required String trackId,
@@ -39,7 +39,7 @@ class _TrackBookmarksDialog extends ConsumerWidget {
     Navigator.of(context).pop();
   }
 
-  /// 前往書籤頁。對話框與播放頁都是疊在 root navigator 上的 imperative route,
+  /// 前往「書籤」播放清單(媒體庫分頁)。對話框與播放頁都是疊在 root navigator 上的 imperative route,
   /// 先全部關掉(退到 go_router 的 page),再切到書籤頁;書籤頁點選書籤時
   /// 才能重新開啟播放頁。
   void _openBookmarksPage(BuildContext context) {
@@ -49,7 +49,7 @@ class _TrackBookmarksDialog extends ConsumerWidget {
       context,
       rootNavigator: true,
     ).popUntil((route) => route.settings is Page);
-    router.go('/tools/output/${OutputCollection.bookmarks.name}');
+    router.go('/library/playlists/${SystemPlaylistIds.bookmarks}');
   }
 
   @override
