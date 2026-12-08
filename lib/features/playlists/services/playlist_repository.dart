@@ -11,6 +11,12 @@ const _defaultFavoritesFallbackName = 'Favorites';
 /// 最近播放清單 DB 內存名 fallback;僅初始化時寫入,UI 一律以在地化字串顯示。
 const _defaultRecentlyPlayedFallbackName = 'Recently Played';
 
+/// 有歌詞清單 DB 內存名 fallback;僅初始化時寫入,UI 一律以在地化字串顯示。
+const _defaultWithLyricsFallbackName = 'With Lyrics';
+
+/// 書籤清單 DB 內存名 fallback;僅初始化時寫入,UI 一律以在地化字串顯示。
+const _defaultBookmarksFallbackName = 'Bookmarks';
+
 /// 最近播放上限筆數,超過時捨棄最舊的。
 const _recentlyPlayedLimit = 200;
 
@@ -74,12 +80,40 @@ class PlaylistRepository {
     );
   }
 
+  /// 確保以保留 id([SystemPlaylistIds])辨識的預設清單(有歌詞、書籤)
+  /// 存在,不吃 autoIncrement。DB 內存名僅作 fallback,UI 會以
+  /// [PlaylistEntitySystem] 的辨識覆寫顯示。已存在則 no-op。
+  /// 屬初始化而非使用者變更,不 markModified,避免全新安裝就觸發上傳。
+  Future<void> ensureDefaultReservedPlaylists() async {
+    _isar.writeTxnSync(_putReservedIfMissing);
+  }
+
+  /// 須在寫入交易內呼叫。
+  void _putReservedIfMissing() {
+    const reserved = {
+      SystemPlaylistIds.withLyrics: _defaultWithLyricsFallbackName,
+      SystemPlaylistIds.bookmarks: _defaultBookmarksFallbackName,
+    };
+    for (final MapEntry(key: id, value: name) in reserved.entries) {
+      if (_col.getSync(id) != null) continue;
+      _col.putSync(
+        PlaylistEntity()
+          ..id = id
+          ..name = name
+          ..createdAt = DateTime.now(),
+      );
+    }
+  }
+
   /// 還原雲端備份(整份覆寫本機,含我的最愛)。
   /// 還原不算本機變更:不 markModified,避免還原後馬上又觸發上傳。
+  ///
+  /// 備份來自還沒有「有歌詞」/「書籤」清單的舊版時補建空的,不必等下次啟動。
   Future<void> restoreFromRemote(List<PlaylistEntity> playlists) async {
     _isar.writeTxnSync(() {
       _col.clearSync();
       _col.putAllSync(playlists);
+      _putReservedIfMissing();
     });
   }
 
@@ -88,7 +122,8 @@ class PlaylistRepository {
   /// id 取現有清單最大值 + 1,不吃 Isar 內建 autoIncrement 計數器：
   /// 該計數器不會因 [restoreFromRemote] 寫入的外來 id（雲端備份檔內的
   /// 清單 id）往前跳號,若沿用會導致新清單 id 撞號、覆寫掉剛還原
-  /// 的清單。
+  /// 的清單。最大值從 0 起算,自建清單永遠是正數,不會落進
+  /// [SystemPlaylistIds] 的負數區間。
   Future<int> create(String name) async {
     final id = _isar.writeTxnSync(() {
       final maxId = _col.where().findAllSync().fold<int>(

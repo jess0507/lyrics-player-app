@@ -15,7 +15,7 @@ import 'package:seek_player/shared/widgets/track_list_tile.dart';
 /// 列表右側註記的最大寬度,過長以省略號截斷,不擠壓曲名。
 const _kNoteMaxWidth = 120.0;
 
-/// 「產出 → 書籤」:列出書籤(新到舊),右側為書籤時間點,有註記時顯示在時間下方。
+/// 「書籤」播放清單的內容:列出書籤(新到舊),右側為書籤時間點,有註記時顯示在時間下方。
 /// 點選從書籤位置播放並開播放頁;長按開操作表單(刪除)。
 class OutputBookmarksPage extends ConsumerWidget {
   const OutputBookmarksPage({super.key});

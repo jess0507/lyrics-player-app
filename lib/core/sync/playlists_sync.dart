@@ -121,7 +121,8 @@ class PlaylistsSync {
 /// id 才保留。
 ///
 /// 例外:我的最愛 / 最近播放是唯一的系統清單,雲端已有時,本機 id 不同
-/// 的那份也捨棄,避免出現兩份我的最愛。
+/// 的那份也捨棄,避免出現兩份我的最愛。「有歌詞」/「書籤」用所有裝置一致的保留
+/// id([SystemPlaylistIds]),以 id 對齊就是同一份,不需例外。
 List<PlaylistEntity> mergePlaylists(
   List<PlaylistEntity> local,
   List<PlaylistEntity> remote,
@@ -176,11 +177,9 @@ extension _RemotePlaylistsDecode on QuerySnapshot<Map<String, dynamic>> {
   ];
 }
 
-/// 登入同步判斷「有沒有資料」用:自建清單一律算;我的最愛 / 最近播放是
-/// 預設存在的系統清單,有曲目才算。
+/// 登入同步判斷「有沒有資料」用:自建清單一律算;我的最愛 / 最近播放 /
+/// 有歌詞 / 書籤是預設存在的系統清單,有曲目才算。
 extension _PlaylistUserContent on PlaylistEntity {
   bool get _hasUserContent =>
-      (!isFavorites && !isRecentlyPlayed) ||
-      trackIds.isNotEmpty ||
-      recentlyPlayed.isNotEmpty;
+      !isSystem || trackIds.isNotEmpty || recentlyPlayed.isNotEmpty;
 }

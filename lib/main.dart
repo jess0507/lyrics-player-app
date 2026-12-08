@@ -82,11 +82,12 @@ Future<void> main() async {
   final isar = await openIsar();
   final backupState = BackupStateStore(prefs);
 
-  // 確保預設「我的最愛」/「最近播放」清單存在(DB 內存名僅作 fallback,
+  // 確保預設「我的最愛」/「最近播放」/「有歌詞」/「書籤」清單存在(DB 內存名僅作 fallback,
   // UI 顯示在地化名稱)。
   final playlistRepository = PlaylistRepository(isar, backupState);
   await playlistRepository.ensureDefaultFavorites();
   await playlistRepository.ensureDefaultRecentlyPlayed();
+  await playlistRepository.ensureDefaultReservedPlaylists();
 
   runApp(
     ProviderScope(

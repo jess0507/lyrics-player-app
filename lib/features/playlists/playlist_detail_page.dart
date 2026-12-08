@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:seek_player/features/bookmarks/output_bookmarks_page.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
@@ -168,6 +169,9 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     final playlists = ref.watch(playlistsProvider).valueOrNull ?? const [];
     final playlist = playlists.where((p) => p.id == playlistId).firstOrNull;
 
+    // 「書籤」清單列的是逐個書籤(時間點、註記),直接用書籤頁。
+    if (playlist?.isBookmarks ?? false) return const OutputBookmarksPage();
+
     final title = playlist == null
         ? l10n.tab_playlists
         : playlistDisplayName(playlist, l10n);
@@ -175,6 +179,9 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     // 「最近播放」是系統清單:不可增加項目 / 拖曳排序 / 逐首移除,只能整份
     // 清除,也不提供排序(固定依播放時間);操作列只有清空與搜尋。
     final isRecentlyPlayed = playlist?.isRecentlyPlayed ?? false;
+    // 「有歌詞」的內容由歌詞自動決定:不可增加項目 / 編輯 / 逐首移除,
+    // 但可以搜尋與排序。
+    final isWithLyrics = playlist?.isWithLyrics ?? false;
     final recentItems = isRecentlyPlayed
         ? ref.watch(recentlyPlayedProvider)
         : const <RecentlyPlayedItem>[];
@@ -223,7 +230,12 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
               const SizedBox(width: 16)
             else
               MoreMenuButton(
-                entries: _menuEntries(l10n, isRecentlyPlayed, tracks),
+                entries: _menuEntries(
+                  l10n,
+                  tracks,
+                  isRecentlyPlayed: isRecentlyPlayed,
+                  isWithLyrics: isWithLyrics,
+                ),
               ),
           ],
         ),
@@ -244,7 +256,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
                   ? Center(child: Text(l10n.playlist_search_no_result))
                   : isRecentlyPlayed
                   ? _buildRecentlyPlayedList(recentItems, visibleTracks)
-                  : _buildTrackList(visibleTracks),
+                  : _buildTrackList(visibleTracks, removable: !isWithLyrics),
             ),
           ],
         ),
@@ -255,9 +267,10 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
   /// 頂欄更多選單的選項。
   List<MoreMenuEntry> _menuEntries(
     AppLocalizations l10n,
-    bool isRecentlyPlayed,
-    List<Track> tracks,
-  ) => [
+    List<Track> tracks, {
+    required bool isRecentlyPlayed,
+    required bool isWithLyrics,
+  }) => [
     // 搜尋排第一;清單為空時沒有東西可搜尋。
     if (tracks.isNotEmpty)
       MoreMenuEntry(
@@ -265,8 +278,8 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         label: l10n.music_search,
         onSelected: _toggleSearch,
       ),
-    // 新增往上展開挑選曲目頁;最近播放不可增加項目。
-    if (!isRecentlyPlayed)
+    // 新增往上展開挑選曲目頁;最近播放 / 有歌詞不可增加項目。
+    if (!isRecentlyPlayed && !isWithLyrics)
       MoreMenuEntry(
         icon: const Icon(Icons.add),
         label: l10n.playlist_add_item,
@@ -285,14 +298,15 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         )
       else ...[
         // 往上展開同一張挑選曲目頁,調整已加入曲目的順序。
-        MoreMenuEntry(
-          icon: const Icon(Icons.edit),
-          label: l10n.playlist_edit,
-          onSelected: () {
-            logAnalyticsAction(PlaylistAction.openEditTracks);
-            showPlaylistAddTracksPage(context, playlistId, reorderable: true);
-          },
-        ),
+        if (!isWithLyrics)
+          MoreMenuEntry(
+            icon: const Icon(Icons.edit),
+            label: l10n.playlist_edit,
+            onSelected: () {
+              logAnalyticsAction(PlaylistAction.openEditTracks);
+              showPlaylistAddTracksPage(context, playlistId, reorderable: true);
+            },
+          ),
         MoreMenuEntry(
           icon: const Icon(Icons.sort),
           label: l10n.tools_sort_by,
@@ -315,7 +329,8 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     );
   }
 
-  Widget _buildTrackList(List<Track> tracks) {
+  /// [removable] 為 false 時,長按選單不提供「從清單移除」。
+  Widget _buildTrackList(List<Track> tracks, {required bool removable}) {
     final audio = ref.watch(audioPlayerServiceProvider);
 
     return StreamBuilder<SequenceState?>(
@@ -345,7 +360,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
                 context,
                 ref,
                 track,
-                playlistId: playlistId,
+                playlistId: removable ? playlistId : null,
               ),
             );
           },

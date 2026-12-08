@@ -5,6 +5,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
+import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/providers/playlist_search_query_provider.dart';
 import 'package:seek_player/features/playlists/providers/playlist_search_results_provider.dart';
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
@@ -89,15 +90,15 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
       return _SearchHint(message: l10n.playlist_search_no_result);
     }
 
-    // 「最近播放」「本地音樂」是唯讀系統清單,動作選單不提供「從清單移除」。
+    // 「最近播放」「有歌詞」「本地音樂」是唯讀系統清單,動作選單不提供「從清單移除」。
     final playlists = ref.watch(playlistsProvider).valueOrNull ?? const [];
-    final isRecentlyPlayed =
-        playlists
-            .where((p) => p.id == widget.playlistId)
-            .firstOrNull
-            ?.isRecentlyPlayed ??
-        false;
-    final removablePlaylistId = isRecentlyPlayed ? null : widget.playlistId;
+    final playlist = playlists
+        .where((p) => p.id == widget.playlistId)
+        .firstOrNull;
+    final readOnly =
+        playlist != null &&
+        (playlist.isRecentlyPlayed || playlist.isWithLyrics);
+    final removablePlaylistId = readOnly ? null : widget.playlistId;
 
     final audio = ref.watch(audioPlayerServiceProvider);
     return StreamBuilder<SequenceState?>(

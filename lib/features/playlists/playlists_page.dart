@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:seek_player/features/bookmarks/providers/output_bookmark_items_provider.dart';
+import 'package:seek_player/shared/widgets/svg_icon.dart';
+import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
@@ -106,12 +109,11 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final all = ref.watch(playlistsProvider).valueOrNull ?? const [];
-    // 本頁把使用者清單排在系統清單(我的最愛、最近播放)前面;
+    // 本頁把使用者清單排在系統清單(我的最愛、最近播放、有歌詞、書籤)前面;
     // playlistsProvider 本身的順序(系統清單在前)留給「加入播放清單」等處用。
-    bool isSystem(PlaylistEntity p) => p.isFavorites || p.isRecentlyPlayed;
     final playlists = [
-      ...all.where((p) => !isSystem(p)),
-      ...all.where(isSystem),
+      ...all.where((p) => !p.isSystem),
+      ...all.where((p) => p.isSystem),
     ];
 
     final appBar = AppBar(
@@ -158,8 +160,11 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
         final playlist = playlists[index - 1];
         // 曲數只計 music library 找得到的曲目(來源檔已移除 / 尚未
         // 掃描到的略過),與詳頁實際顯示的清單一致。
+        // 「書籤」計的是書籤個數(同一首曲目可有多個)。
         final trackCount = playlist.isRecentlyPlayed
             ? ref.watch(recentlyPlayedProvider).length
+            : playlist.isBookmarks
+            ? ref.watch(outputBookmarkItemsProvider).length
             : ref.watch(playlistTracksProvider(playlist.id)).length;
         return ListTile(
           minTileHeight: 60,
@@ -169,14 +174,20 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
               ? const CircleAvatar(child: Icon(Icons.favorite))
               : playlist.isRecentlyPlayed
               ? const CircleAvatar(child: Icon(Icons.history))
+              : playlist.isWithLyrics
+              ? CircleAvatar(child: SvgIcon(Assets.icon.appLogoSvg))
+              : playlist.isBookmarks
+              ? const CircleAvatar(child: Icon(Icons.bookmarks_outlined))
               : null,
           title: Text(
             playlistDisplayName(playlist, l10n),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          subtitle: _countSubtitle(l10n, trackCount),
-          trailing: playlist.isFavorites || playlist.isRecentlyPlayed
+          subtitle: playlist.isBookmarks && trackCount > 0
+              ? Text(l10n.bookmark_count(trackCount))
+              : _countSubtitle(l10n, trackCount),
+          trailing: playlist.isSystem
               ? null
               : PopupMenuButton<String>(
                   onSelected: (value) {

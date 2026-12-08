@@ -7,6 +7,7 @@ import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
+import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
@@ -73,9 +74,10 @@ class _AddToPlaylistSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    // 「最近播放」由播放行為自動維護,不開放手動加入。
+    // 「最近播放」由播放行為、「有歌詞」由歌詞、「書籤」由書籤自動維護,
+    // 不開放手動加入。
     final playlists = (ref.watch(playlistsProvider).valueOrNull ?? const [])
-        .where((p) => !p.isRecentlyPlayed)
+        .where((p) => !p.isRecentlyPlayed && !p.isWithLyrics && !p.isBookmarks)
         .toList();
 
     return SafeArea(

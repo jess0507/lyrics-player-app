@@ -49,6 +49,34 @@ class PlaylistEntity {
   );
 }
 
+/// 以保留 id 辨識的系統清單。id 寫死、所有裝置一致,跨裝置同步以 id
+/// 對齊時自然是同一份;一律取負數,與自建清單(正數,見
+/// [PlaylistRepository.create])不交集。
+///
+/// 從 -1 開始往下編,只增不改:已出貨的數字永遠代表同一份清單,
+/// 就算清單日後移除也不回收給別的清單用。
+abstract final class SystemPlaylistIds {
+  /// 「有歌詞」清單。
+  static const withLyrics = -1;
+
+  /// 「書籤」清單。
+  static const bookmarks = -2;
+}
+
+/// 系統清單的辨識(不進 Isar schema)。
+extension PlaylistEntitySystem on PlaylistEntity {
+  /// 預設「有歌詞」清單:以保留 id 辨識,不可刪除 / 改名。
+  bool get isWithLyrics => id == SystemPlaylistIds.withLyrics;
+
+  /// 預設「書籤」清單:以保留 id 辨識,不可刪除 / 改名。內容是書籤
+  /// (同一首曲目可有多個),不存在 trackIds。
+  bool get isBookmarks => id == SystemPlaylistIds.bookmarks;
+
+  /// 是否為系統清單(我的最愛 / 最近播放 / 有歌詞 / 書籤):不可刪除 / 改名。
+  bool get isSystem =>
+      isFavorites || isRecentlyPlayed || isWithLyrics || isBookmarks;
+}
+
 /// 「最近播放」單筆紀錄:曲目與播放當下時間。
 @embedded
 class RecentlyPlayedEntry {

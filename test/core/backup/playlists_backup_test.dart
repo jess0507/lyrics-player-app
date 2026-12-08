@@ -48,6 +48,25 @@ void main() {
     );
   });
 
+  test('保留負數 id 的系統清單(有歌詞)round-trip 後仍以 id 辨識', () {
+    final withLyrics = PlaylistEntity()
+      ..id = SystemPlaylistIds.withLyrics
+      ..name = 'With Lyrics'
+      ..createdAt = DateTime.fromMillisecondsSinceEpoch(1000)
+      ..trackIds = ['a'];
+
+    final json = jsonDecode(
+      jsonEncode(PlaylistsBackup.encodePlaylists([withLyrics])),
+    );
+    final decoded = PlaylistsBackup.decodePlaylists(json).single;
+
+    expect(decoded.id, -1);
+    expect(decoded.isWithLyrics, isTrue);
+    expect(decoded.isSystem, isTrue);
+    expect(decoded.isFavorites, isFalse);
+    expect(decoded.trackIds, ['a']);
+  });
+
   test('缺欄位給預設值;id 非數字或非 Map 的條目跳過', () {
     final decoded = PlaylistsBackup.decodePlaylists({
       'playlists': [
