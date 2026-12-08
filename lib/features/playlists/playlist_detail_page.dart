@@ -117,7 +117,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
             .where((p) => p.id == playlistId)
             .firstOrNull,
       ),
-      fields: TrackSortField.values,
+      fields: TrackSortField.forPlaylist,
     );
     if (sort == null) return;
     logAnalyticsAction(

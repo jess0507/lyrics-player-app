@@ -115,7 +115,7 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
       context,
       current: _sort,
       // 「編輯播放清單」多提供清單順序(唯一可拖曳排序的排序方式)。
-      fields: widget.reorderable ? TrackSortField.values : null,
+      fields: widget.reorderable ? TrackSortField.forPlaylist : null,
     );
     if (sort == null) return;
     logAnalyticsAction(

@@ -39,14 +39,21 @@ class PlaylistEntity {
   /// 詳細頁上次套用的排序方向;null 時沿用預設方向。
   bool? sortDescending;
 
-  /// 詳細頁要套用的排序:有紀錄用紀錄,否則依清單順序。
+  /// 詳細頁要套用的排序:有紀錄用紀錄,否則依清單順序。紀錄的欄位不在
+  /// 播放清單的排序選項內(舊版存下的時長等)時也回清單順序。
   @ignore
-  TrackSort get sort => TrackSort.fromStored(
-    sortField,
-    sortDescending,
-    fallback: const TrackSort(field: TrackSortField.custom),
-    allowCustom: true,
-  );
+  TrackSort get sort {
+    const fallback = TrackSort(field: TrackSortField.custom);
+    final stored = TrackSort.fromStored(
+      sortField,
+      sortDescending,
+      fallback: fallback,
+      allowCustom: true,
+    );
+    return TrackSortField.forPlaylist.contains(stored.field)
+        ? stored
+        : fallback;
+  }
 }
 
 /// 以保留 id 辨識的系統清單。id 寫死、所有裝置一致,跨裝置同步以 id
