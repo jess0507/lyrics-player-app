@@ -6,12 +6,12 @@ import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/core/permissions/permission_service.dart';
+import 'package:seek_player/features/library/providers/local_music_sort_controller.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/music_list/widgets/track_actions_sheet.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
 import 'package:seek_player/features/playlists/models/track_folder.dart';
-import 'package:seek_player/features/tools/models/track_sort.dart';
 import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
 import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
 import 'package:seek_player/features/tools/widgets/track_search_field.dart';
@@ -27,7 +27,8 @@ import 'package:seek_player/shared/widgets/track_list_tile.dart';
 /// 「媒體庫」分頁的本地音樂區塊:內容即裝置音樂庫全部曲目,不落地 Isar、不參與
 /// 同步,直接由 music library 衍生。唯讀 — 不可新增 / 移除 / 手動調整順序,
 /// 僅能下拉重新掃描、搜尋、排序、逐首播放與開啟曲目
-/// 操作選單(加入清單、檢視資訊)。
+/// 操作選單(加入清單、檢視資訊)。排序會記在本機,全部曲目與每個資料夾
+/// 各記各的(見 localMusicSortProvider)。
 ///
 /// 帶 [folderPath] 時為「媒體庫 › 資料夾」點進來的單一資料夾頁:只列該目錄的
 /// 曲目,頂欄顯示資料夾名稱與返回鍵。
@@ -57,7 +58,6 @@ class _LocalMusicPlaylistPageState
     extends ConsumerState<LocalMusicPlaylistPage> {
   bool _scanning = false;
 
-  var _sort = const TrackSort();
   var _searching = false;
   final _searchController = TextEditingController();
 
@@ -108,10 +108,12 @@ class _LocalMusicPlaylistPageState
   }
 
   Future<void> _editSort() async {
-    final sort = await showTrackSortSheet(context, current: _sort);
+    // 排序依清單各自記錄:全部曲目一份、每個資料夾各一份。
+    final provider = localMusicSortProvider(widget.folderPath);
+    final sort = await showTrackSortSheet(context, current: ref.read(provider));
     if (sort == null) return;
     logAnalyticsAction(LibraryAction.changeSort, option: sort.field);
-    if (mounted) setState(() => _sort = sort);
+    ref.read(provider.notifier).set(sort);
   }
 
   void _toggleSearch() => setState(() {
@@ -154,7 +156,8 @@ class _LocalMusicPlaylistPageState
     final stats = ref.watch(trackFileStatsProvider).valueOrNull ?? const {};
     final plays = ref.watch(trackPlayStatsProvider);
     final query = _searchController.text.trim().toLowerCase();
-    final visibleTracks = _sort.apply(
+    final sort = ref.watch(localMusicSortProvider(folderPath));
+    final visibleTracks = sort.apply(
       [
         for (final t in tracks)
           if (query.isEmpty ||
