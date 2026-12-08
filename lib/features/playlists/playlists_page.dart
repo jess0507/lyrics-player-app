@@ -14,6 +14,7 @@ import 'package:seek_player/features/playlists/providers/playlists_provider.dart
 import 'package:seek_player/features/playlists/providers/recently_played_provider.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/new_playlist_card.dart';
+import 'package:seek_player/features/playlists/widgets/playlist_card.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
@@ -98,13 +99,6 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
     await ref.read(playlistRepositoryProvider).delete(playlist.id);
   }
 
-  /// 曲數副標;沒有曲目時不顯示文字,但仍回傳空 widget 佔住 subtitle
-  /// 位置,讓 [ListTile] 一律走雙行版面。列高由 `minTileHeight: 60` 固定,
-  /// 有無曲數都等高。
-  Widget _countSubtitle(AppLocalizations l10n, int count) => count > 0
-      ? Text(l10n.playlist_track_count(count))
-      : const SizedBox.shrink();
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -158,56 +152,53 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
           );
         }
         final playlist = playlists[index - 1];
-        // 曲數只計 music library 找得到的曲目(來源檔已移除 / 尚未
-        // 掃描到的略過),與詳頁實際顯示的清單一致。
-        // 「書籤」計的是書籤個數(同一首曲目可有多個)。
-        final trackCount = playlist.isRecentlyPlayed
-            ? ref.watch(recentlyPlayedProvider).length
+        // 只列 music library 找得到的曲目(來源檔已移除 / 尚未掃描到的
+        // 略過),與詳頁實際顯示的清單一致。
+        // 「書籤」列的是逐個書籤(同一首曲目可有多個),數量也是書籤個數。
+        final titles = playlist.isRecentlyPlayed
+            ? [
+                for (final item in ref.watch(recentlyPlayedProvider))
+                  item.track.title,
+              ]
             : playlist.isBookmarks
-            ? ref.watch(outputBookmarkItemsProvider).length
-            : ref.watch(playlistTracksProvider(playlist.id)).length;
-        return ListTile(
-          minTileHeight: 60,
-          // 預設左右各 16;去掉右側留白,讓 trailing 選單貼齊右緣。
-          contentPadding: const EdgeInsetsDirectional.only(start: 16),
-          leading: playlist.isFavorites
-              ? const CircleAvatar(child: Icon(Icons.favorite))
-              : playlist.isRecentlyPlayed
-              ? const CircleAvatar(child: Icon(Icons.history))
-              : playlist.isWithLyrics
-              ? CircleAvatar(child: SvgIcon(Assets.icon.appLogoSvg))
-              : playlist.isBookmarks
-              ? const CircleAvatar(child: Icon(Icons.bookmarks_outlined))
-              : null,
-          title: Text(
-            playlistDisplayName(playlist, l10n),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: playlist.isBookmarks && trackCount > 0
-              ? Text(l10n.bookmark_count(trackCount))
-              : _countSubtitle(l10n, trackCount),
-          trailing: playlist.isSystem
+            ? [
+                for (final item in ref.watch(outputBookmarkItemsProvider))
+                  item.track.title,
+              ]
+            : [
+                for (final track in ref.watch(
+                  playlistTracksProvider(playlist.id),
+                ))
+                  track.title,
+              ];
+        final scheme = Theme.of(context).colorScheme;
+        return PlaylistCard(
+          key: ValueKey(playlist.id),
+          name: playlistDisplayName(playlist, l10n),
+          count: titles.length,
+          previewTitles: titles,
+          // 「書籤」不是曲目,沒有書籤時不套用「沒有歌曲」的說明。
+          emptyLabel: playlist.isBookmarks
               ? null
-              : PopupMenuButton<String>(
-                  onSelected: (value) {
-                    if (value == 'rename') {
-                      _rename(context, ref, playlist);
-                    } else if (value == 'delete') {
-                      _delete(context, ref, playlist);
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: 'rename',
-                      child: Text(l10n.playlist_rename),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Text(l10n.playlist_delete),
-                    ),
-                  ],
-                ),
+              : l10n.playlist_track_count(0),
+          icon: playlist.isFavorites
+              ? Icon(
+                  Icons.favorite_rounded,
+                  color: scheme.error.withValues(alpha: 0.6),
+                )
+              : playlist.isRecentlyPlayed
+              ? SvgIcon(Assets.icon.clock)
+              : playlist.isWithLyrics
+              ? SvgIcon(Assets.icon.appLogoSvg)
+              : playlist.isBookmarks
+              ? const Icon(Icons.bookmarks_rounded)
+              : null,
+          onRename: playlist.isSystem
+              ? null
+              : () => _rename(context, ref, playlist),
+          onDelete: playlist.isSystem
+              ? null
+              : () => _delete(context, ref, playlist),
           onTap: () => context.push('/library/playlists/${playlist.id}'),
         );
       },

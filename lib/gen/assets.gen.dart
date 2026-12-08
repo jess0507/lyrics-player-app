@@ -44,6 +44,9 @@ class $AssetsIconGen {
   AssetGenImage get appLogoIcon =>
       const AssetGenImage('assets/icon/app_logo_icon.png');
 
+  /// File path: assets/icon/clock.svg
+  SvgGenImage get clock => const SvgGenImage('assets/icon/clock.svg');
+
   /// File path: assets/icon/music.svg
   SvgGenImage get music => const SvgGenImage('assets/icon/music.svg');
 
@@ -62,6 +65,7 @@ class $AssetsIconGen {
     appLogoAndroid12Dark,
     appLogoDark,
     appLogoIcon,
+    clock,
     music,
     playlist,
     search,
