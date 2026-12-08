@@ -1,27 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seek_player/features/library/models/library_section.dart';
 import 'package:seek_player/features/library/widgets/library_section_tab_pill.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/providers/settings_controller.dart';
 
 /// 「媒體庫」頂欄下方的區塊切換列:每個 [LibrarySection] 一個膠囊形 tag,
-/// 未選中是淡底色、選中是主題色實心底,左右滑動頁面時主題色底跟著滑到相鄰的 tag。
-class LibrarySectionTabs extends StatelessWidget {
+/// 未選中是淡底色、選中是鮮豔的主題種子色實心底,左右滑動頁面時主題色底跟著滑到相鄰的 tag。
+class LibrarySectionTabs extends ConsumerWidget {
   const LibrarySectionTabs({super.key, required this.controller});
 
   /// 與 LibraryPage 的 TabBarView 共用,底色位置跟著滑動進度走。
   final TabController controller;
 
-  static const _height = 32.0;
+  static const _height = 34.0;
 
   /// 相鄰兩個 tag 膠囊之間的間距。
   static const _gap = 8.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final radius = BorderRadius.circular(_height / 2);
+    // 選中底色直接用種子色:scheme.primary 是 fromSeed 推導的色調,深色模式下
+    // 偏粉、不夠鮮豔。單色主題的種子色只是灰,仍用 scheme 的強調色。
+    final seed = ref.watch(
+      settingsControllerProvider.select((s) => s.seedColor),
+    );
+    final selectedColor = seed.isMono ? scheme.primary : seed.color;
+    // 種子色大多夠深,配白字;只有黃這類很亮的顏色才改深色字。
+    final onSelectedColor = seed.isMono
+        ? scheme.onPrimary
+        : selectedColor.computeLuminance() > 0.5
+        ? Colors.black87
+        : Colors.white;
     final animation = controller.animation!;
     final labelStyle = theme.textTheme.labelLarge?.copyWith(
       fontWeight: FontWeight.w500,
@@ -45,9 +59,9 @@ class LibrarySectionTabs extends StatelessWidget {
         indicatorWeight: 0,
         indicatorSize: TabBarIndicatorSize.tab,
         indicatorPadding: const EdgeInsets.symmetric(horizontal: _gap / 2),
-        indicator: BoxDecoration(color: scheme.primary, borderRadius: radius),
+        indicator: BoxDecoration(color: selectedColor, borderRadius: radius),
         splashBorderRadius: radius,
-        labelColor: scheme.onPrimary,
+        labelColor: onSelectedColor,
         unselectedLabelColor: scheme.onSurfaceVariant,
         labelStyle: labelStyle,
         unselectedLabelStyle: labelStyle,

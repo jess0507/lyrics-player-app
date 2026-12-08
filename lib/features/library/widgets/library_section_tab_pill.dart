@@ -36,7 +36,7 @@ class LibrarySectionTabPill extends StatelessWidget {
         );
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Center(widthFactor: 1, child: Text(label)),
       ),
     );
