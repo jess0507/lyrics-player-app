@@ -44,7 +44,8 @@ class LibrarySectionTabs extends ConsumerWidget {
     // 撐滿整列寬,tag 才會靠起始側(左)排列。
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      // 頂欄收起後 tag 列直接貼在狀態列下方,上下各留 8 才不會擠。
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: TabBar(
         controller: controller,
         // 區塊多、語系字長時可能超出螢幕寬,改為可水平捲動並靠起始側排列。
