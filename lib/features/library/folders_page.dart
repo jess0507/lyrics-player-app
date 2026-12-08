@@ -11,7 +11,8 @@ import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/playlists/models/track_folder.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
-import 'package:seek_player/shared/widgets/more_menu_button.dart';
+import 'package:seek_player/shared/widgets/empty_state_view.dart';
+import 'package:seek_player/shared/widgets/rescan_button.dart';
 
 /// 「媒體庫」分頁的資料夾區塊:依曲目所在目錄分組,每個資料夾一張卡片
 /// (名稱、曲目數、前幾首曲名),點選進入該資料夾的曲目清單
@@ -36,7 +37,8 @@ class FoldersPage extends ConsumerStatefulWidget {
 class _FoldersPageState extends ConsumerState<FoldersPage> {
   bool _scanning = false;
 
-  /// 確保權限後重新掃描裝置音樂庫。
+  /// 確保權限後重新掃描裝置音樂庫(下拉清單 / 空狀態按鈕觸發)。
+  /// 回傳的 Future 在掃描結束時完成,下拉的 RefreshIndicator 據此收起。
   Future<void> _rescan() async {
     logAnalyticsAction(LibraryAction.rescan);
     final granted = await permissionService.ensureAudioPermission(context);
@@ -81,43 +83,39 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      actions: [
-        MoreMenuButton(
-          entries: [
-            MoreMenuEntry(
-              icon: const Icon(Icons.refresh),
-              label: l10n.music_rescan,
-              enabled: !_scanning,
-              onSelected: _rescan,
-            ),
-          ],
-        ),
-      ],
     );
     return Scaffold(
       appBar: widget.appBarBuilder?.call(appBar) ?? appBar,
       body: Column(
         children: [
           ?widget.header,
-          if (_scanning && tracks.isNotEmpty)
-            const LinearProgressIndicator(minHeight: 2),
           Expanded(
             child: tracks.isEmpty && (_scanning || library.isLoading)
                 ? const Center(child: CircularProgressIndicator())
                 : folders.isEmpty
-                ? Center(child: Text(l10n.music_empty))
-                : ListView.builder(
-                    padding: const EdgeInsets.only(top: 4, bottom: 16),
-                    itemCount: folders.length,
-                    itemBuilder: (context, index) {
-                      final folder = folders[index];
-                      return FolderCard(
-                        key: ValueKey(folder.path),
-                        folder: folder,
-                        previewTitles: titlesByFolder[folder.path] ?? const [],
-                        onTap: () => _open(folder),
-                      );
-                    },
+                ? EmptyStateView(
+                    message: l10n.music_empty,
+                    action: RescanButton(onPressed: _rescan),
+                  )
+                // 下拉清單重新掃描;掃描期間由 RefreshIndicator 的轉圈提示進度。
+                : RefreshIndicator(
+                    onRefresh: _rescan,
+                    child: ListView.builder(
+                      // 資料夾少到不滿一頁時也要能下拉。
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.only(top: 4, bottom: 16),
+                      itemCount: folders.length,
+                      itemBuilder: (context, index) {
+                        final folder = folders[index];
+                        return FolderCard(
+                          key: ValueKey(folder.path),
+                          folder: folder,
+                          previewTitles:
+                              titlesByFolder[folder.path] ?? const [],
+                          onTap: () => _open(folder),
+                        );
+                      },
+                    ),
                   ),
           ),
         ],

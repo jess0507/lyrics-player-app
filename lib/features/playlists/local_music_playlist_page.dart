@@ -20,13 +20,13 @@ import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
 import 'package:seek_player/shared/widgets/empty_state_view.dart';
-import 'package:seek_player/shared/widgets/more_menu_button.dart';
+import 'package:seek_player/shared/widgets/rescan_button.dart';
 import 'package:seek_player/shared/widgets/svg_icon.dart';
 import 'package:seek_player/shared/widgets/track_list_tile.dart';
 
 /// 「媒體庫」分頁的本地音樂區塊:內容即裝置音樂庫全部曲目,不落地 Isar、不參與
 /// 同步,直接由 music library 衍生。唯讀 — 不可新增 / 移除 / 手動調整順序,
-/// 僅能重新掃描、搜尋、排序、逐首播放與開啟曲目
+/// 僅能下拉重新掃描、搜尋、排序、逐首播放與開啟曲目
 /// 操作選單(加入清單、檢視資訊)。
 ///
 /// 帶 [folderPath] 時為「媒體庫 › 資料夾」點進來的單一資料夾頁:只列該目錄的
@@ -100,10 +100,11 @@ class _LocalMusicPlaylistPageState
     }
   }
 
-  /// 使用者手動重新掃描(工具列 / 空狀態按鈕);自動重掃不經這裡、不記事件。
-  void _onRescanPressed() {
+  /// 使用者手動重新掃描(下拉清單 / 空狀態按鈕);自動重掃不經這裡、不記事件。
+  /// 回傳的 Future 在掃描結束時完成,下拉的 RefreshIndicator 據此收起。
+  Future<void> _onRescanPressed() {
     logAnalyticsAction(LibraryAction.rescan);
-    _rescan();
+    return _rescan();
   }
 
   Future<void> _editSort() async {
@@ -164,13 +165,6 @@ class _LocalMusicPlaylistPageState
       stats,
       plays,
     );
-    final scheme = Theme.of(context).colorScheme;
-
-    final systemButtonStyle = TextButton.styleFrom(
-      backgroundColor: scheme.primaryContainer,
-      foregroundColor: scheme.onPrimaryContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    );
 
     // 搜尋中按返回只關閉搜尋、回到原本的頂欄。本頁是分頁根頁,
     // go_router 在分頁 navigator 無頁可退時直接交給 root navigator,
@@ -202,8 +196,8 @@ class _LocalMusicPlaylistPageState
           // 搜尋欄右側留白,不貼齊螢幕邊緣。
           const SizedBox(width: 16)
         else ...[
-          // 清單為空時沒有東西可搜尋 / 排序。常用的搜尋、排序直接放在頂欄,
-          // 較少用的重新掃描收進更多選單。
+          // 清單為空時沒有東西可搜尋 / 排序。重新掃描改由下拉清單觸發,
+          // 頂欄不再放更多選單。
           if (tracks.isNotEmpty) ...[
             IconButton(
               tooltip: l10n.music_search,
@@ -216,16 +210,6 @@ class _LocalMusicPlaylistPageState
               onPressed: _editSort,
             ),
           ],
-          MoreMenuButton(
-            entries: [
-              MoreMenuEntry(
-                icon: const Icon(Icons.refresh_rounded),
-                label: l10n.music_rescan,
-                enabled: !_scanning,
-                onSelected: _onRescanPressed,
-              ),
-            ],
-          ),
         ],
       ],
     );
@@ -241,17 +225,13 @@ class _LocalMusicPlaylistPageState
           body: Column(
             children: [
               if (!_searching && widget.header != null) widget.header!,
-              // 手動重新掃描且已有曲目時,以細進度條提示掃描中(清單為空時
-              // 中央改顯示 loading)。
-              if (_scanning && tracks.isNotEmpty)
-                const LinearProgressIndicator(minHeight: 2),
               Expanded(
                 child: tracks.isEmpty && scanning
                     ? const Center(child: CircularProgressIndicator())
                     : tracks.isEmpty
                     ? EmptyStateView(
                         message: l10n.music_empty,
-                        action: _rescanButton(systemButtonStyle, l10n),
+                        action: RescanButton(onPressed: _onRescanPressed),
                       )
                     : visibleTracks.isEmpty
                     ? Center(child: Text(l10n.playlist_search_no_result))
@@ -268,17 +248,6 @@ class _LocalMusicPlaylistPageState
   static String _folderName(String path) =>
       path.isEmpty ? '/' : path.substring(path.lastIndexOf('/') + 1);
 
-  /// 空狀態的重新掃描按鈕;掃描中整個空狀態會換成中央 loading,
-  /// 因此這裡不需處理掃描中的狀態。
-  Widget _rescanButton(ButtonStyle style, AppLocalizations l10n) {
-    return TextButton.icon(
-      style: style,
-      onPressed: _onRescanPressed,
-      icon: const Icon(Icons.refresh_rounded),
-      label: Text(l10n.music_rescan),
-    );
-  }
-
   Widget _buildTrackList(List<Track> tracks) {
     final audio = ref.watch(audioPlayerServiceProvider);
     return StreamBuilder<SequenceState?>(
@@ -286,28 +255,34 @@ class _LocalMusicPlaylistPageState
       builder: (context, snapshot) {
         final tag = snapshot.data?.currentSource?.tag;
         final currentId = tag is MediaItem ? tag.id : null;
-        return ListView.builder(
-          padding: const EdgeInsets.only(top: 4, bottom: 16),
-          itemCount: tracks.length,
-          itemBuilder: (context, index) {
-            final track = tracks[index];
-            return TrackListTile(
-              key: ValueKey(track.trackId),
-              track: track,
-              audio: audio,
-              isCurrent: track.trackId == currentId,
-              onTap: () {
-                logAnalyticsAction(
-                  LibraryAction.playTrack,
-                  source: AnalyticsSource.local,
-                );
-                ref
-                    .read(playbackControllerProvider)
-                    .playTracksAt(tracks, index);
-              },
-              onLongPress: () => showTrackActionsSheet(context, ref, track),
-            );
-          },
+        // 下拉清單重新掃描;掃描期間由 RefreshIndicator 的轉圈提示進度。
+        return RefreshIndicator(
+          onRefresh: _onRescanPressed,
+          child: ListView.builder(
+            // 曲目少到不滿一頁時也要能下拉。
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(top: 4, bottom: 16),
+            itemCount: tracks.length,
+            itemBuilder: (context, index) {
+              final track = tracks[index];
+              return TrackListTile(
+                key: ValueKey(track.trackId),
+                track: track,
+                audio: audio,
+                isCurrent: track.trackId == currentId,
+                onTap: () {
+                  logAnalyticsAction(
+                    LibraryAction.playTrack,
+                    source: AnalyticsSource.local,
+                  );
+                  ref
+                      .read(playbackControllerProvider)
+                      .playTracksAt(tracks, index);
+                },
+                onLongPress: () => showTrackActionsSheet(context, ref, track),
+              );
+            },
+          ),
         );
       },
     );
