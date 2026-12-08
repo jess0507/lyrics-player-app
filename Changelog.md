@@ -9,6 +9,7 @@
   - swipe tab
   - lyrics playlist
   - bookmark, bookmark playlist
+  - scroll 隱藏top bar
 - bug
   - 先上搜尋關鍵字不要省略標點符號, 可能會影響原文, ex. Don't
   - 修復通知播放器"關閉"按鈕

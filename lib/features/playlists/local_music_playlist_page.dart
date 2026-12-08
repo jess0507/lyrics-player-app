@@ -223,24 +223,29 @@ class _LocalMusicPlaylistPageState
       onBackButtonPressed: _onBackButtonPressed,
       child: GestureDetector(
         onHorizontalDragUpdate: swipeLocked ? (_) {} : null,
-        child: Scaffold(
-          appBar: widget.appBarBuilder?.call(appBar) ?? appBar,
-          body: Column(
-            children: [
-              if (!_searching && widget.header != null) widget.header!,
-              Expanded(
-                child: tracks.isEmpty && scanning
-                    ? const Center(child: CircularProgressIndicator())
-                    : tracks.isEmpty
-                    ? EmptyStateView(
-                        message: l10n.music_empty,
-                        action: RescanButton(onPressed: _onRescanPressed),
-                      )
-                    : visibleTracks.isEmpty
-                    ? Center(child: Text(l10n.playlist_search_no_result))
-                    : _buildTrackList(visibleTracks),
-              ),
-            ],
+        // 搜尋中頂欄就是搜尋欄,捲動結果時不讓它收起:攔下捲動通知,
+        // 不往上傳給 LibraryPage。
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (_) => swipeLocked,
+          child: Scaffold(
+            appBar: widget.appBarBuilder?.call(appBar) ?? appBar,
+            body: Column(
+              children: [
+                if (!_searching && widget.header != null) widget.header!,
+                Expanded(
+                  child: tracks.isEmpty && scanning
+                      ? const Center(child: CircularProgressIndicator())
+                      : tracks.isEmpty
+                      ? EmptyStateView(
+                          message: l10n.music_empty,
+                          action: RescanButton(onPressed: _onRescanPressed),
+                        )
+                      : visibleTracks.isEmpty
+                      ? Center(child: Text(l10n.playlist_search_no_result))
+                      : _buildTrackList(visibleTracks),
+                ),
+              ],
+            ),
           ),
         ),
       ),
