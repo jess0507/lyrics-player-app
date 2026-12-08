@@ -886,6 +886,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get playlist_recently_played => 'سجل التشغيل';
 
   @override
+  String get playlist_with_lyrics => 'مع كلمات الأغاني';
+
+  @override
   String get library_songs => 'الأغاني';
 
   @override

@@ -903,6 +903,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playlist_recently_played => 'Historique';
 
   @override
+  String get playlist_with_lyrics => 'Avec paroles';
+
+  @override
   String get library_songs => 'Titres';
 
   @override

@@ -339,6 +339,7 @@
   "tab_library": "Audio",
   "playlist_favorites": "Favorites",
   "playlist_recently_played": "History",
+  "playlist_with_lyrics": "With lyrics",
   "library_songs": "Songs",
   "library_folders": "Folders",
   "playlist_clear_recently_played": "Clear history",

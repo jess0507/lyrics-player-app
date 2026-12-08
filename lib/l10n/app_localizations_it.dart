@@ -896,6 +896,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get playlist_recently_played => 'Cronologia';
 
   @override
+  String get playlist_with_lyrics => 'Con testo';
+
+  @override
   String get library_songs => 'Brani';
 
   @override

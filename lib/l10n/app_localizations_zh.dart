@@ -839,6 +839,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlist_recently_played => '播放紀錄';
 
   @override
+  String get playlist_with_lyrics => '有歌詞';
+
+  @override
   String get library_songs => '歌曲';
 
   @override
@@ -1847,6 +1850,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get tab_playlists => '播放列表';
 
   @override
+  String get playlist_with_lyrics => '有歌词';
+
+  @override
   String get tab_library => '音频';
 
   @override
@@ -2853,6 +2859,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get lyrics_job_error_internal => '發生未預期的錯誤,請稍後再試。';
+
+  @override
+  String get playlist_with_lyrics => '有歌詞';
 
   @override
   String get lyrics_job_error_firestore_write_failed => '歌詞已處理完成,但儲存失敗,請重新嘗試。';

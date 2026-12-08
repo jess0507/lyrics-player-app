@@ -848,6 +848,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playlist_recently_played => '再生履歴';
 
   @override
+  String get playlist_with_lyrics => '歌詞あり';
+
+  @override
   String get library_songs => '曲';
 
   @override

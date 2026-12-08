@@ -1749,6 +1749,12 @@ abstract class AppLocalizations {
   /// **'History'**
   String get playlist_recently_played;
 
+  /// No description provided for @playlist_with_lyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'With lyrics'**
+  String get playlist_with_lyrics;
+
   /// No description provided for @library_songs.
   ///
   /// In en, this message translates to:

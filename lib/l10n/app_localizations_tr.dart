@@ -894,6 +894,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playlist_recently_played => 'Geçmiş';
 
   @override
+  String get playlist_with_lyrics => 'Şarkı sözlü';
+
+  @override
   String get library_songs => 'Şarkılar';
 
   @override

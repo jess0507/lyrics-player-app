@@ -894,6 +894,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playlist_recently_played => 'Lịch sử phát';
 
   @override
+  String get playlist_with_lyrics => 'Có lời bài hát';
+
+  @override
   String get library_songs => 'Bài hát';
 
   @override

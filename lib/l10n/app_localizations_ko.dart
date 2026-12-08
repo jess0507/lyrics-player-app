@@ -853,6 +853,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playlist_recently_played => '재생 기록';
 
   @override
+  String get playlist_with_lyrics => '가사 있음';
+
+  @override
   String get library_songs => '노래';
 
   @override

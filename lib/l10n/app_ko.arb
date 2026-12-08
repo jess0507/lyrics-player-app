@@ -270,6 +270,7 @@
   "tab_library": "오디오",
   "playlist_favorites": "즐겨찾기",
   "playlist_recently_played": "재생 기록",
+  "playlist_with_lyrics": "가사 있음",
   "library_songs": "노래",
   "library_folders": "폴더",
   "playlist_clear_recently_played": "기록 지우기",
