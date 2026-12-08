@@ -53,11 +53,7 @@ class StoreUpdateController extends Notifier<StoreUpdateState> {
           ? StoreUpdateState.updateAvailable
           : StoreUpdateState.upToDate;
     } on PlatformException catch (e, s) {
-      reportError(
-        e,
-        s,
-        reason: 'Google Play 版本檢查失敗:${_describeFailure(e)}',
-      );
+      reportError(e, s, reason: 'Google Play 版本檢查失敗:${_describeFailure(e)}');
       state = StoreUpdateState.error;
     } catch (e, s) {
       reportError(e, s, reason: 'Google Play 版本檢查失敗');

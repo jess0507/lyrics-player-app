@@ -17,6 +17,7 @@ import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart
 import 'package:seek_player/features/playlists/widgets/playlist_type_icon.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
+import 'package:seek_player/shared/widgets/app_name_title.dart';
 
 /// 「媒體庫」分頁的播放清單區塊:使用者清單在前,我的最愛、最近播放等系統清單在後,
 /// 可新增 / 重新命名 / 刪除其他使用者清單。
@@ -112,7 +113,7 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
     final appBar = AppBar(
       // 分頁根頁沒有返回鍵,左側改放 app 圖示。
       leading: const AppLogoLeading(),
-      title: Text(l10n.tab_library),
+      title: const AppNameTitle(),
     );
     return Scaffold(
       appBar: widget.appBarBuilder?.call(appBar) ?? appBar,

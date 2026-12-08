@@ -39,8 +39,6 @@ void reportError(
 /// 須在 Firebase 初始化成功後呼叫。
 void bindCrashUserIdentifier() {
   FirebaseAuth.instance.authStateChanges().listen((user) {
-    unawaited(
-      FirebaseCrashlytics.instance.setUserIdentifier(user?.uid ?? ''),
-    );
+    unawaited(FirebaseCrashlytics.instance.setUserIdentifier(user?.uid ?? ''));
   });
 }

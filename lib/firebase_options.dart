@@ -16,9 +16,7 @@ class DefaultFirebaseOptions {
         // android/app/build.gradle.kts),需對應 Firebase 上的 dev app。
         return kDebugMode ? androidDev : android;
       default:
-        throw UnsupportedError(
-          '僅支援 Android，其他平台請重新設定 Firebase。',
-        );
+        throw UnsupportedError('僅支援 Android，其他平台請重新設定 Firebase。');
     }
   }
 

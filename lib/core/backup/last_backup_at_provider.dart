@@ -14,6 +14,7 @@ class LastBackupAtController extends Notifier<DateTime?> {
   void refresh() => state = ref.read(backupStateStoreProvider).lastBackupAt;
 }
 
-final lastBackupAtProvider = NotifierProvider<LastBackupAtController, DateTime?>(
-  LastBackupAtController.new,
-);
+final lastBackupAtProvider =
+    NotifierProvider<LastBackupAtController, DateTime?>(
+      LastBackupAtController.new,
+    );

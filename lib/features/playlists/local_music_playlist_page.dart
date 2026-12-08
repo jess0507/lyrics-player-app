@@ -20,6 +20,7 @@ import 'package:seek_player/features/tools/widgets/track_sort_sheet.dart';
 import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
+import 'package:seek_player/shared/widgets/app_name_title.dart';
 import 'package:seek_player/shared/widgets/empty_state_view.dart';
 import 'package:seek_player/shared/widgets/rescan_button.dart';
 import 'package:seek_player/shared/widgets/svg_icon.dart';
@@ -141,11 +142,14 @@ class _LocalMusicPlaylistPageState
     final appBar = AppBar(
       // 分頁根頁沒有返回鍵,左側改放 app 圖示。
       leading: folderPath != null ? null : const AppLogoLeading(),
-      title: Text(
-        folderPath == null ? l10n.tab_library : _folderName(folderPath),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      // 根頁顯示 app 名稱;資料夾頁顯示資料夾名稱。
+      title: folderPath == null
+          ? const AppNameTitle()
+          : Text(
+              _folderName(folderPath),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
       actions: [
         // 清單為空時沒有東西可搜尋 / 排序。重新掃描改由下拉清單觸發,
         // 頂欄不再放更多選單。

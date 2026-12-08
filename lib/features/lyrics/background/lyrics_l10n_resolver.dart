@@ -10,7 +10,8 @@ import 'package:seek_player/shared/providers/settings_controller.dart';
 /// widget,無法用 `AppLocalizations.of(context)`。
 AppLocalizations resolveLyricsL10n(Ref ref) {
   final locale =
-      ref.read(settingsControllerProvider).locale ?? PlatformDispatcher.instance.locale;
+      ref.read(settingsControllerProvider).locale ??
+      PlatformDispatcher.instance.locale;
   try {
     return lookupAppLocalizations(locale);
   } catch (_) {

@@ -24,17 +24,16 @@ class PlayerPageController extends Notifier<bool> {
           reverseTransitionDuration: const Duration(milliseconds: 250),
           pageBuilder: (context, animation, secondaryAnimation) =>
               const PlayerPage(),
-          transitionsBuilder:
-              (context, animation, secondaryAnimation, child) =>
-                  SlideTransition(
-                    position: animation.drive(
-                      Tween(
-                        begin: const Offset(0, 1),
-                        end: Offset.zero,
-                      ).chain(CurveTween(curve: Curves.easeOutCubic)),
-                    ),
-                    child: child,
-                  ),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+              SlideTransition(
+                position: animation.drive(
+                  Tween(
+                    begin: const Offset(0, 1),
+                    end: Offset.zero,
+                  ).chain(CurveTween(curve: Curves.easeOutCubic)),
+                ),
+                child: child,
+              ),
         ),
       );
     } finally {

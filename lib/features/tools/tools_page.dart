@@ -8,6 +8,7 @@ import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/action_card.dart';
 import 'package:seek_player/shared/widgets/action_card_grid.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
+import 'package:seek_player/shared/widgets/app_name_title.dart';
 
 /// 「工具」分頁:集中針對單首曲目加工的功能(製作歌詞、更改封面 …),
 /// 不必先播放、進播放頁才找得到。點工具後進選曲頁。
@@ -23,7 +24,7 @@ class ToolsPage extends StatelessWidget {
       appBar: AppBar(
         // 分頁根頁沒有返回鍵,左側改放 app 圖示。
         leading: const AppLogoLeading(),
-        title: Text(l10n.tab_tools),
+        title: const AppNameTitle(),
       ),
       body: ListView(
         children: [

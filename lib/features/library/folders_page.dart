@@ -11,6 +11,7 @@ import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/playlists/models/track_folder.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
+import 'package:seek_player/shared/widgets/app_name_title.dart';
 import 'package:seek_player/shared/widgets/empty_state_view.dart';
 import 'package:seek_player/shared/widgets/rescan_button.dart';
 
@@ -78,11 +79,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
 
     final appBar = AppBar(
       leading: const AppLogoLeading(),
-      title: Text(
-        l10n.tab_library,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: const AppNameTitle(),
     );
     return Scaffold(
       appBar: widget.appBarBuilder?.call(appBar) ?? appBar,

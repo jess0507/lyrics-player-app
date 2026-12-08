@@ -40,11 +40,7 @@ class ProfileEntryTile extends ConsumerWidget {
         final user = auth.value;
         if (user == null) return l10n.account_sign_in;
         if (user.isAnonymous) return l10n.account_anonymous;
-        return _firstNonEmpty([
-          user.displayName,
-          user.email,
-          user.phoneNumber,
-        ]);
+        return _firstNonEmpty([user.displayName, user.email, user.phoneNumber]);
       case ProfileEntry.statistics:
         final total = ref.watch(
           statisticsControllerProvider.select((s) => s.totalListenTime),

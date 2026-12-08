@@ -7,6 +7,7 @@ import 'package:seek_player/l10n/app_localizations.dart';
 /// 宣告順序即工具頁的顯示順序。
 enum ToolKind {
   lyrics(Icons.lyrics_outlined, Color(0xFF8B5CF6)),
+
   /// 「編輯歌詞」的圖示也是播放頁選單編輯歌詞項目的唯一來源。
   lyricsEdit(Icons.edit_outlined, Color(0xFFF59E0B)),
   cover(Icons.image_outlined, Color(0xFFEC4899));

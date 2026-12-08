@@ -28,5 +28,5 @@ class LyricsFontScaleController extends Notifier<double> {
 
 final lyricsFontScaleProvider =
     NotifierProvider<LyricsFontScaleController, double>(
-  LyricsFontScaleController.new,
-);
+      LyricsFontScaleController.new,
+    );
