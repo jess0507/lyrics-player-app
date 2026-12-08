@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
+import 'package:seek_player/shared/widgets/highlighted_text.dart';
 import 'package:seek_player/shared/widgets/track_leading.dart';
 
 /// 每列的最小高度:縮圖上下各留 8,列與列之間的縮圖不會貼在一起。
@@ -17,6 +18,7 @@ class TrackListTile extends StatelessWidget {
     required this.audio,
     this.isCurrent = false,
     this.contentPadding = const EdgeInsets.symmetric(horizontal: 16.0),
+    this.highlight,
     this.trailing,
     this.onTap,
     this.onLongPress,
@@ -26,6 +28,9 @@ class TrackListTile extends StatelessWidget {
   final AudioPlayerService audio;
   final bool isCurrent;
   final EdgeInsetsGeometry contentPadding;
+
+  /// 搜尋關鍵字:標題與歌手名中符合的片段標成主題色;null 不標示。
+  final String? highlight;
   final Widget? trailing;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -56,10 +61,9 @@ class TrackListTile extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    HighlightedText(
                       track.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      query: highlight,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: isCurrent ? scheme.primary : null,
@@ -67,10 +71,9 @@ class TrackListTile extends StatelessWidget {
                     ),
                     if (artist != null) ...[
                       const SizedBox(height: 2),
-                      Text(
+                      HighlightedText(
                         artist,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        query: highlight,
                         // 淡色文字字重拉到 w500,避免看起來單薄。
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.outline,

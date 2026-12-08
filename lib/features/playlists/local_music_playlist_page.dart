@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
@@ -12,9 +13,9 @@ import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/music_list/widgets/track_actions_sheet.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
 import 'package:seek_player/features/playlists/models/track_folder.dart';
+import 'package:seek_player/features/playlists/playlist_search_page.dart';
 import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
 import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
-import 'package:seek_player/features/tools/widgets/track_search_field.dart';
 import 'package:seek_player/features/tools/widgets/track_sort_sheet.dart';
 import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
@@ -26,7 +27,7 @@ import 'package:seek_player/shared/widgets/track_list_tile.dart';
 
 /// 「媒體庫」分頁的本地音樂區塊:內容即裝置音樂庫全部曲目,不落地 Isar、不參與
 /// 同步,直接由 music library 衍生。唯讀 — 不可新增 / 移除 / 手動調整順序,
-/// 僅能下拉重新掃描、搜尋、排序、逐首播放與開啟曲目
+/// 僅能下拉重新掃描、搜尋(開啟搜尋頁)、排序、逐首播放與開啟曲目
 /// 操作選單(加入清單、檢視資訊)。排序會記在本機,全部曲目與每個資料夾
 /// 各記各的(見 localMusicSortProvider)。
 ///
@@ -40,7 +41,7 @@ class LocalMusicPlaylistPage extends ConsumerStatefulWidget {
     this.folderPath,
   });
 
-  /// 頂欄下方的區塊切換列(見 LibraryPage);搜尋中隱藏。
+  /// 頂欄下方的區塊切換列(見 LibraryPage)。
   final Widget? header;
 
   /// 包住頂欄的包裝(見 LibraryPage):左右滑動切換區塊時讓頂欄留在原位。
@@ -57,9 +58,6 @@ class LocalMusicPlaylistPage extends ConsumerStatefulWidget {
 class _LocalMusicPlaylistPageState
     extends ConsumerState<LocalMusicPlaylistPage> {
   bool _scanning = false;
-
-  var _searching = false;
-  final _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -79,12 +77,6 @@ class _LocalMusicPlaylistPageState
       return;
     }
     if (tracks.isEmpty && mounted && !_scanning) await _rescan();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   /// 確保權限後重新掃描裝置音樂庫。
@@ -116,26 +108,14 @@ class _LocalMusicPlaylistPageState
     ref.read(provider.notifier).set(sort);
   }
 
-  void _toggleSearch() => setState(() {
-    _searching = !_searching;
-    if (!_searching) {
-      // 離開搜尋時才記(不送搜尋字),避免每次輸入都記一筆。
-      if (_searchController.text.trim().isNotEmpty) {
-        logAnalyticsAction(LibraryAction.search);
-      }
-      _searchController.clear();
-    }
-  });
-
-  /// 僅在本分頁可見(IndexedStack 中非作用分頁的 TickerMode 為關)、
-  /// 本頁在最上層且正在搜尋時處理返回;其餘交回預設行為。
-  Future<bool> _onBackButtonPressed() async {
-    final visible =
-        TickerMode.valuesOf(context).enabled &&
-        (ModalRoute.of(context)?.isCurrent ?? true);
-    if (!_searching || !visible) return false;
-    _toggleSearch();
-    return true;
+  /// 開啟搜尋頁:媒體庫根頁搜尋整個音樂庫,資料夾頁只搜尋該資料夾。
+  void _openSearch() {
+    context.push(
+      Uri(
+        path: '/library/search',
+        queryParameters: {PlaylistSearchPage.folderQuery: ?widget.folderPath},
+      ).toString(),
+    );
   }
 
   @override
@@ -155,99 +135,50 @@ class _LocalMusicPlaylistPageState
     final scanning = _scanning || library.isLoading;
     final stats = ref.watch(trackFileStatsProvider).valueOrNull ?? const {};
     final plays = ref.watch(trackPlayStatsProvider);
-    final query = _searchController.text.trim().toLowerCase();
     final sort = ref.watch(localMusicSortProvider(folderPath));
-    final visibleTracks = sort.apply(
-      [
-        for (final t in tracks)
-          if (query.isEmpty ||
-              t.title.toLowerCase().contains(query) ||
-              (t.artist?.toLowerCase().contains(query) ?? false))
-            t,
-      ],
-      stats,
-      plays,
-    );
+    final visibleTracks = sort.apply(tracks, stats, plays);
 
-    // 搜尋中按返回只關閉搜尋、回到原本的頂欄。本頁是分頁根頁,
-    // go_router 在分頁 navigator 無頁可退時直接交給 root navigator,
-    // 不會經過本頁的 PopScope,因此改由 BackButtonListener 攔截。
     final appBar = AppBar(
-      // 分頁根頁沒有返回鍵,左側改放 app 圖示;搜尋中改為返回,
-      // 按下關閉搜尋。
-      leading: _searching
-          ? BackButton(onPressed: _toggleSearch)
-          : folderPath != null
-          ? null
-          : const AppLogoLeading(),
-      // 搜尋欄緊鄰返回鍵:返回鍵縮到最小點擊尺寸 48(預設 56 會在
-      // 箭頭右側多出空白),並取消標題間距。
-      leadingWidth: _searching ? 48 : null,
-      titleSpacing: _searching ? 0 : null,
-      title: _searching
-          ? TrackSearchField(
-              controller: _searchController,
-              onChanged: (_) => setState(() {}),
-            )
-          : Text(
-              folderPath == null ? l10n.tab_library : _folderName(folderPath),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+      // 分頁根頁沒有返回鍵,左側改放 app 圖示。
+      leading: folderPath != null ? null : const AppLogoLeading(),
+      title: Text(
+        folderPath == null ? l10n.tab_library : _folderName(folderPath),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       actions: [
-        if (_searching)
-          // 搜尋欄右側留白,不貼齊螢幕邊緣。
-          const SizedBox(width: 16)
-        else ...[
-          // 清單為空時沒有東西可搜尋 / 排序。重新掃描改由下拉清單觸發,
-          // 頂欄不再放更多選單。
-          if (tracks.isNotEmpty) ...[
-            IconButton(
-              tooltip: l10n.music_search,
-              icon: SvgIcon(Assets.icon.search),
-              onPressed: _toggleSearch,
-            ),
-            IconButton(
-              tooltip: l10n.tools_sort_by,
-              icon: const Icon(Icons.sort_rounded),
-              onPressed: _editSort,
-            ),
-          ],
+        // 清單為空時沒有東西可搜尋 / 排序。重新掃描改由下拉清單觸發,
+        // 頂欄不再放更多選單。
+        if (tracks.isNotEmpty) ...[
+          IconButton(
+            tooltip: l10n.music_search,
+            icon: SvgIcon(Assets.icon.search),
+            onPressed: _openSearch,
+          ),
+          IconButton(
+            tooltip: l10n.tools_sort_by,
+            icon: const Icon(Icons.sort_rounded),
+            onPressed: _editSort,
+          ),
         ],
       ],
     );
-    // 搜尋中頂欄換成搜尋欄、切換列隱藏,這時不讓頁面左右滑到別的區塊:
-    // 以同方向的拖曳手勢搶先接下,外層的 TabBarView 就收不到。
-    final swipeLocked = _searching && widget.appBarBuilder != null;
-    return BackButtonListener(
-      onBackButtonPressed: _onBackButtonPressed,
-      child: GestureDetector(
-        onHorizontalDragUpdate: swipeLocked ? (_) {} : null,
-        // 搜尋中頂欄就是搜尋欄,捲動結果時不讓它收起:攔下捲動通知,
-        // 不往上傳給 LibraryPage。
-        child: NotificationListener<ScrollUpdateNotification>(
-          onNotification: (_) => swipeLocked,
-          child: Scaffold(
-            appBar: widget.appBarBuilder?.call(appBar) ?? appBar,
-            body: Column(
-              children: [
-                if (!_searching && widget.header != null) widget.header!,
-                Expanded(
-                  child: tracks.isEmpty && scanning
-                      ? const Center(child: CircularProgressIndicator())
-                      : tracks.isEmpty
-                      ? EmptyStateView(
-                          message: l10n.music_empty,
-                          action: RescanButton(onPressed: _onRescanPressed),
-                        )
-                      : visibleTracks.isEmpty
-                      ? Center(child: Text(l10n.playlist_search_no_result))
-                      : _buildTrackList(visibleTracks),
-                ),
-              ],
-            ),
+    return Scaffold(
+      appBar: widget.appBarBuilder?.call(appBar) ?? appBar,
+      body: Column(
+        children: [
+          ?widget.header,
+          Expanded(
+            child: tracks.isEmpty && scanning
+                ? const Center(child: CircularProgressIndicator())
+                : tracks.isEmpty
+                ? EmptyStateView(
+                    message: l10n.music_empty,
+                    action: RescanButton(onPressed: _onRescanPressed),
+                  )
+                : _buildTrackList(visibleTracks),
           ),
-        ),
+        ],
       ),
     );
   }

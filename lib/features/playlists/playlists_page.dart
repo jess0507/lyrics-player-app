@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seek_player/features/bookmarks/providers/output_bookmark_items_provider.dart';
-import 'package:seek_player/shared/widgets/svg_icon.dart';
-import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
@@ -16,6 +14,7 @@ import 'package:seek_player/features/playlists/services/playlist_repository.dart
 import 'package:seek_player/features/playlists/widgets/new_playlist_card.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_card.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
+import 'package:seek_player/features/playlists/widgets/playlist_type_icon.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
 
@@ -181,18 +180,7 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
           emptyLabel: playlist.isBookmarks
               ? null
               : l10n.playlist_track_count(0),
-          icon: playlist.isFavorites
-              ? Icon(
-                  Icons.favorite_rounded,
-                  color: scheme.error.withValues(alpha: 0.6),
-                )
-              : playlist.isRecentlyPlayed
-              ? SvgIcon(Assets.icon.clock)
-              : playlist.isWithLyrics
-              ? SvgIcon(Assets.icon.appLogoSvg)
-              : playlist.isBookmarks
-              ? const Icon(Icons.bookmarks_rounded)
-              : null,
+          icon: playlistTypeIcon(playlist, scheme),
           onRename: playlist.isSystem
               ? null
               : () => _rename(context, ref, playlist),

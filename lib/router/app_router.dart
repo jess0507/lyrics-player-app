@@ -131,8 +131,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'search',
                     pageBuilder: (context, state) => _slideInPage(
                       key: state.pageKey,
-                      // playlistId 為 null 代表「本地音樂」虛擬清單。
-                      child: const PlaylistSearchPage(playlistId: null),
+                      // playlistId 為 null 代表「本地音樂」虛擬清單;
+                      // 帶 folder 時只搜尋該資料夾。
+                      child: PlaylistSearchPage(
+                        playlistId: null,
+                        folderPath: state
+                            .uri
+                            .queryParameters[PlaylistSearchPage.folderQuery],
+                      ),
                     ),
                   ),
                   // 「媒體庫 › 資料夾」點進的單一資料夾曲目清單。
