@@ -61,9 +61,10 @@ class _SwipeTrackAreaState extends State<SwipeTrackArea>
   /// 將 [_offset] 動畫到 [target]，完成後執行 [onCompleted]。
   void _animateTo(double target, {VoidCallback? onCompleted}) {
     if (_tick != null) _controller.removeListener(_tick!);
-    final animation = Tween(begin: _offset, end: target).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    final animation = Tween(
+      begin: _offset,
+      end: target,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
     _tick = () => setState(() => _offset = animation.value);
     _controller
       ..stop()

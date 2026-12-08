@@ -4,9 +4,15 @@ import 'package:just_audio/just_audio.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
+import 'package:seek_player/features/mini_player/widgets/mini_play_pause_icon.dart';
+import 'package:seek_player/features/mini_player/widgets/mini_progress_ring.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 
-/// Mini player 的播放 / 暫停按鈕，載入來源時顯示 spinner。
+/// 進度環的直徑。
+const _ringSize = 36.0;
+
+/// Mini player 的播放 / 暫停按鈕：圓形進度環包著圓角圖示，
+/// 載入來源時外環改為轉圈。
 class MiniPlayPauseButton extends StatelessWidget {
   const MiniPlayPauseButton({super.key, required this.audio});
 
@@ -29,32 +35,39 @@ class MiniPlayPauseButton extends StatelessWidget {
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {},
-            child: const SizedBox(
+            child: SizedBox(
               width: 48,
               height: 48,
               child: Center(
                 child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  width: _ringSize,
+                  height: _ringSize,
+                  child: MiniProgressRing(audio: audio, indeterminate: true),
                 ),
               ),
             ),
           );
         }
-        // 圓框圖示 + 主題色，跟著使用者選的 seed color 變。
+        // 進度環 + 主題色圖示，跟著使用者選的 seed color 變。
         return IconButton(
           tooltip: playing ? l10n.player_pause : l10n.player_play,
-          iconSize: 36,
+          padding: const EdgeInsets.all(4),
+          constraints: const BoxConstraints.tightFor(width: 48, height: 48),
           color: Theme.of(context).colorScheme.primary,
           onPressed: () {
             logAnalyticsAction(MiniPlayerAction.playPause);
             playing ? audio.pause() : audio.play();
           },
-          icon: Icon(
-            playing
-                ? Icons.pause_circle_outline_rounded
-                : Icons.play_circle_outline_rounded,
+          icon: SizedBox(
+            width: _ringSize,
+            height: _ringSize,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(child: MiniProgressRing(audio: audio)),
+                MiniPlayPauseIcon(playing: playing),
+              ],
+            ),
           ),
         );
       },

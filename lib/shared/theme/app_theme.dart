@@ -55,6 +55,12 @@ class AppTheme {
     alpha: scheme.brightness == Brightness.light ? 0.7 : 0.08,
   );
 
+  /// 帶主題色調的不透明底色:把主色淡淡疊在 surface 上
+  /// (淺色為淡彩、深色為帶色相的深色)。給 mini player 這類需要
+  /// 從頁面底色與卡片中跳出來的漂浮元件使用。
+  static Color tintedSurface(ColorScheme scheme) =>
+      Color.alphaBlend(scheme.primary.withValues(alpha: 0.16), scheme.surface);
+
   static ThemeData light(AppColorSeed seed) => _build(Brightness.light, seed);
   static ThemeData dark(AppColorSeed seed) => _build(Brightness.dark, seed);
 
