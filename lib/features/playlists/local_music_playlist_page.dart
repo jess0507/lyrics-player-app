@@ -201,30 +201,32 @@ class _LocalMusicPlaylistPageState
         if (_searching)
           // 搜尋欄右側留白,不貼齊螢幕邊緣。
           const SizedBox(width: 16)
-        else
+        else ...[
+          // 清單為空時沒有東西可搜尋 / 排序。常用的搜尋、排序直接放在頂欄,
+          // 較少用的重新掃描收進更多選單。
+          if (tracks.isNotEmpty) ...[
+            IconButton(
+              tooltip: l10n.music_search,
+              icon: SvgIcon(Assets.icon.search),
+              onPressed: _toggleSearch,
+            ),
+            IconButton(
+              tooltip: l10n.tools_sort_by,
+              icon: const Icon(Icons.sort_rounded),
+              onPressed: _editSort,
+            ),
+          ],
           MoreMenuButton(
             entries: [
-              // 清單為空時沒有東西可搜尋 / 排序;重新掃描一律提供。
-              if (tracks.isNotEmpty) ...[
-                MoreMenuEntry(
-                  icon: SvgIcon(Assets.icon.search),
-                  label: l10n.music_search,
-                  onSelected: _toggleSearch,
-                ),
-                MoreMenuEntry(
-                  icon: const Icon(Icons.sort),
-                  label: l10n.tools_sort_by,
-                  onSelected: _editSort,
-                ),
-              ],
               MoreMenuEntry(
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(Icons.refresh_rounded),
                 label: l10n.music_rescan,
                 enabled: !_scanning,
                 onSelected: _onRescanPressed,
               ),
             ],
           ),
+        ],
       ],
     );
     // 搜尋中頂欄換成搜尋欄、切換列隱藏,這時不讓頁面左右滑到別的區塊:
@@ -272,7 +274,7 @@ class _LocalMusicPlaylistPageState
     return TextButton.icon(
       style: style,
       onPressed: _onRescanPressed,
-      icon: const Icon(Icons.refresh),
+      icon: const Icon(Icons.refresh_rounded),
       label: Text(l10n.music_rescan),
     );
   }
@@ -285,6 +287,7 @@ class _LocalMusicPlaylistPageState
         final tag = snapshot.data?.currentSource?.tag;
         final currentId = tag is MediaItem ? tag.id : null;
         return ListView.builder(
+          padding: const EdgeInsets.only(top: 4, bottom: 16),
           itemCount: tracks.length,
           itemBuilder: (context, index) {
             final track = tracks[index];

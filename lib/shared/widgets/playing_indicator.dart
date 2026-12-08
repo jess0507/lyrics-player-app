@@ -101,17 +101,21 @@ class _PlayingIndicatorState extends State<PlayingIndicator>
   }
 }
 
-/// 清單中目前播放曲目前方的 leading:包好固定寬度與置中,
+/// 清單中目前播放曲目縮圖上的指示器:包好固定寬度與置中,
 /// 並依播放 / 暫停狀態決定指示器是否跳動。供各曲目清單共用。
 class PlayingTrackLeading extends StatelessWidget {
   const PlayingTrackLeading({
     super.key,
     required this.audio,
     required this.color,
+    this.size = 16,
   });
 
   final AudioPlayerService audio;
   final Color color;
+
+  /// 指示器邊長;外框左右各多留 4。
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -120,9 +124,9 @@ class PlayingTrackLeading extends StatelessWidget {
       builder: (context, snapshot) {
         final playing = snapshot.data?.playing ?? false;
         return SizedBox(
-          width: 24,
+          width: size + 8,
           child: Center(
-            child: PlayingIndicator(color: color, playing: playing),
+            child: PlayingIndicator(color: color, playing: playing, size: size),
           ),
         );
       },
