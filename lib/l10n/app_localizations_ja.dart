@@ -973,19 +973,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get update_store_title => 'アップデートがあります';
 
   @override
-  String get output_section => '出力';
-
-  @override
   String get output_tasks => 'タスク';
 
   @override
-  String get output_lyrics => '歌詞';
-
-  @override
   String get output_tasks_empty => '進行中のタスクはありません';
-
-  @override
-  String get output_lyrics_empty => '歌詞のある曲はまだありません';
 
   @override
   String get output_task_generate => '生成中';

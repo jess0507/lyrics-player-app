@@ -1031,19 +1031,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get update_store_title => 'Actualización disponible';
 
   @override
-  String get output_section => 'Resultados';
-
-  @override
   String get output_tasks => 'Tareas';
 
   @override
-  String get output_lyrics => 'Letras';
-
-  @override
   String get output_tasks_empty => 'No hay tareas en curso';
-
-  @override
-  String get output_lyrics_empty => 'Aún no hay canciones con letra';
 
   @override
   String get output_task_generate => 'Generando';

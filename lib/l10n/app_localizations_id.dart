@@ -1018,19 +1018,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get update_store_title => 'Pembaruan tersedia';
 
   @override
-  String get output_section => 'Hasil';
-
-  @override
   String get output_tasks => 'Tugas';
 
   @override
-  String get output_lyrics => 'Lirik';
-
-  @override
   String get output_tasks_empty => 'Tidak ada tugas yang sedang berjalan';
-
-  @override
-  String get output_lyrics_empty => 'Belum ada lagu dengan lirik';
 
   @override
   String get output_task_generate => 'Membuat';

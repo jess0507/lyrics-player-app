@@ -1034,19 +1034,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get update_store_title => 'Mise à jour disponible';
 
   @override
-  String get output_section => 'Résultats';
-
-  @override
   String get output_tasks => 'Tâches';
 
   @override
-  String get output_lyrics => 'Paroles';
-
-  @override
   String get output_tasks_empty => 'Aucune tâche en cours';
-
-  @override
-  String get output_lyrics_empty => 'Aucun titre avec paroles pour l\'instant';
 
   @override
   String get output_task_generate => 'Génération…';

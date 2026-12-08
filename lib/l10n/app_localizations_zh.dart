@@ -964,19 +964,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get update_store_title => '有可用的更新';
 
   @override
-  String get output_section => '產出';
-
-  @override
   String get output_tasks => '任務';
 
   @override
-  String get output_lyrics => '歌詞';
-
-  @override
   String get output_tasks_empty => '目前沒有進行中的任務';
-
-  @override
-  String get output_lyrics_empty => '還沒有含歌詞的曲目';
 
   @override
   String get output_task_generate => '產生中';
@@ -1850,9 +1841,6 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get tab_playlists => '播放列表';
 
   @override
-  String get playlist_with_lyrics => '有歌词';
-
-  @override
   String get tab_library => '音频';
 
   @override
@@ -1860,6 +1848,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get playlist_recently_played => '播放记录';
+
+  @override
+  String get playlist_with_lyrics => '有歌词';
 
   @override
   String get library_songs => '歌曲';
@@ -1984,19 +1975,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get update_store_title => '有可用的更新';
 
   @override
-  String get output_section => '产出';
-
-  @override
   String get output_tasks => '任务';
 
   @override
-  String get output_lyrics => '歌词';
-
-  @override
   String get output_tasks_empty => '当前没有进行中的任务';
-
-  @override
-  String get output_lyrics_empty => '还没有含歌词的曲目';
 
   @override
   String get output_task_generate => '生成中';
@@ -2861,9 +2843,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get lyrics_job_error_internal => '發生未預期的錯誤,請稍後再試。';
 
   @override
-  String get playlist_with_lyrics => '有歌詞';
-
-  @override
   String get lyrics_job_error_firestore_write_failed => '歌詞已處理完成,但儲存失敗,請重新嘗試。';
 
   @override
@@ -2880,6 +2859,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get playlist_recently_played => '播放紀錄';
+
+  @override
+  String get playlist_with_lyrics => '有歌詞';
 
   @override
   String get library_songs => '歌曲';
@@ -3004,19 +2986,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get update_store_title => '有可用的更新';
 
   @override
-  String get output_section => '產出';
-
-  @override
   String get output_tasks => '任務';
 
   @override
-  String get output_lyrics => '歌詞';
-
-  @override
   String get output_tasks_empty => '目前沒有進行中的任務';
-
-  @override
-  String get output_lyrics_empty => '還沒有含歌詞的曲目';
 
   @override
   String get output_task_generate => '產生中';

@@ -1971,35 +1971,17 @@ abstract class AppLocalizations {
   /// **'Update Available'**
   String get update_store_title;
 
-  /// No description provided for @output_section.
-  ///
-  /// In en, this message translates to:
-  /// **'Output'**
-  String get output_section;
-
   /// No description provided for @output_tasks.
   ///
   /// In en, this message translates to:
   /// **'Tasks'**
   String get output_tasks;
 
-  /// No description provided for @output_lyrics.
-  ///
-  /// In en, this message translates to:
-  /// **'Lyrics'**
-  String get output_lyrics;
-
   /// No description provided for @output_tasks_empty.
   ///
   /// In en, this message translates to:
   /// **'No tasks in progress'**
   String get output_tasks_empty;
-
-  /// No description provided for @output_lyrics_empty.
-  ///
-  /// In en, this message translates to:
-  /// **'No tracks with lyrics yet'**
-  String get output_lyrics_empty;
 
   /// No description provided for @output_task_generate.
   ///

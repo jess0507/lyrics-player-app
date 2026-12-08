@@ -1018,19 +1018,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get update_store_title => 'يتوفر تحديث';
 
   @override
-  String get output_section => 'المخرجات';
-
-  @override
   String get output_tasks => 'المهام';
 
   @override
-  String get output_lyrics => 'الكلمات';
-
-  @override
   String get output_tasks_empty => 'لا توجد مهام قيد التنفيذ';
-
-  @override
-  String get output_lyrics_empty => 'لا توجد مقاطع بكلمات بعد';
 
   @override
   String get output_task_generate => 'جارٍ الإنشاء';
