@@ -213,6 +213,15 @@ class PlaylistRepository {
     if (changed) _backupState.markPlaylistModified();
   }
 
+  /// 最近一次播放的曲目 trackId;沒有播放紀錄時為 null。
+  String? lastPlayedTrackIdSync() => _col
+      .filter()
+      .isRecentlyPlayedEqualTo(true)
+      .findFirstSync()
+      ?.recentlyPlayed
+      .firstOrNull
+      ?.trackId;
+
   /// 清空「最近播放」清單。
   Future<void> clearRecentlyPlayed() async {
     final changed = _isar.writeTxnSync(() {

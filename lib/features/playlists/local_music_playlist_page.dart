@@ -32,10 +32,18 @@ import 'package:seek_player/shared/widgets/track_list_tile.dart';
 /// 帶 [folderPath] 時為「媒體庫 › 資料夾」點進來的單一資料夾頁:只列該目錄的
 /// 曲目,頂欄顯示資料夾名稱與返回鍵。
 class LocalMusicPlaylistPage extends ConsumerStatefulWidget {
-  const LocalMusicPlaylistPage({super.key, this.header, this.folderPath});
+  const LocalMusicPlaylistPage({
+    super.key,
+    this.header,
+    this.appBarBuilder,
+    this.folderPath,
+  });
 
   /// 頂欄下方的區塊切換列(見 LibraryPage);搜尋中隱藏。
   final Widget? header;
+
+  /// 包住頂欄的包裝(見 LibraryPage):左右滑動切換區塊時讓頂欄留在原位。
+  final PreferredSizeWidget Function(AppBar appBar)? appBarBuilder;
 
   /// 只顯示此目錄下的曲目;null 為全部曲目(媒體庫分頁根頁)。
   final String? folderPath;
@@ -167,83 +175,88 @@ class _LocalMusicPlaylistPageState
     // 搜尋中按返回只關閉搜尋、回到原本的頂欄。本頁是分頁根頁,
     // go_router 在分頁 navigator 無頁可退時直接交給 root navigator,
     // 不會經過本頁的 PopScope,因此改由 BackButtonListener 攔截。
+    final appBar = AppBar(
+      // 分頁根頁沒有返回鍵,左側改放 app 圖示;搜尋中改為返回,
+      // 按下關閉搜尋。
+      leading: _searching
+          ? BackButton(onPressed: _toggleSearch)
+          : folderPath != null
+          ? null
+          : const AppLogoLeading(),
+      // 搜尋欄緊鄰返回鍵:返回鍵縮到最小點擊尺寸 48(預設 56 會在
+      // 箭頭右側多出空白),並取消標題間距。
+      leadingWidth: _searching ? 48 : null,
+      titleSpacing: _searching ? 0 : null,
+      title: _searching
+          ? TrackSearchField(
+              controller: _searchController,
+              onChanged: (_) => setState(() {}),
+            )
+          : Text(
+              folderPath == null ? l10n.tab_library : _folderName(folderPath),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+      actions: [
+        if (_searching)
+          // 搜尋欄右側留白,不貼齊螢幕邊緣。
+          const SizedBox(width: 16)
+        else
+          MoreMenuButton(
+            entries: [
+              // 清單為空時沒有東西可搜尋 / 排序;重新掃描一律提供。
+              if (tracks.isNotEmpty) ...[
+                MoreMenuEntry(
+                  icon: SvgIcon(Assets.icon.search),
+                  label: l10n.music_search,
+                  onSelected: _toggleSearch,
+                ),
+                MoreMenuEntry(
+                  icon: const Icon(Icons.sort),
+                  label: l10n.tools_sort_by,
+                  onSelected: _editSort,
+                ),
+              ],
+              MoreMenuEntry(
+                icon: const Icon(Icons.refresh),
+                label: l10n.music_rescan,
+                enabled: !_scanning,
+                onSelected: _onRescanPressed,
+              ),
+            ],
+          ),
+      ],
+    );
+    // 搜尋中頂欄換成搜尋欄、切換列隱藏,這時不讓頁面左右滑到別的區塊:
+    // 以同方向的拖曳手勢搶先接下,外層的 TabBarView 就收不到。
+    final swipeLocked = _searching && widget.appBarBuilder != null;
     return BackButtonListener(
       onBackButtonPressed: _onBackButtonPressed,
-      child: Scaffold(
-        appBar: AppBar(
-          // 分頁根頁沒有返回鍵,左側改放 app 圖示;搜尋中改為返回,
-          // 按下關閉搜尋。
-          leading: _searching
-              ? BackButton(onPressed: _toggleSearch)
-              : folderPath != null
-              ? null
-              : const AppLogoLeading(),
-          // 搜尋欄緊鄰返回鍵:返回鍵縮到最小點擊尺寸 48(預設 56 會在
-          // 箭頭右側多出空白),並取消標題間距。
-          leadingWidth: _searching ? 48 : null,
-          titleSpacing: _searching ? 0 : null,
-          title: _searching
-              ? TrackSearchField(
-                  controller: _searchController,
-                  onChanged: (_) => setState(() {}),
-                )
-              : Text(
-                  folderPath == null
-                      ? l10n.tab_library
-                      : _folderName(folderPath),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-          actions: [
-            if (_searching)
-              // 搜尋欄右側留白,不貼齊螢幕邊緣。
-              const SizedBox(width: 16)
-            else
-              MoreMenuButton(
-                entries: [
-                  // 清單為空時沒有東西可搜尋 / 排序;重新掃描一律提供。
-                  if (tracks.isNotEmpty) ...[
-                    MoreMenuEntry(
-                      icon: SvgIcon(Assets.icon.search),
-                      label: l10n.music_search,
-                      onSelected: _toggleSearch,
-                    ),
-                    MoreMenuEntry(
-                      icon: const Icon(Icons.sort),
-                      label: l10n.tools_sort_by,
-                      onSelected: _editSort,
-                    ),
-                  ],
-                  MoreMenuEntry(
-                    icon: const Icon(Icons.refresh),
-                    label: l10n.music_rescan,
-                    enabled: !_scanning,
-                    onSelected: _onRescanPressed,
-                  ),
-                ],
+      child: GestureDetector(
+        onHorizontalDragUpdate: swipeLocked ? (_) {} : null,
+        child: Scaffold(
+          appBar: widget.appBarBuilder?.call(appBar) ?? appBar,
+          body: Column(
+            children: [
+              if (!_searching && widget.header != null) widget.header!,
+              // 手動重新掃描且已有曲目時,以細進度條提示掃描中(清單為空時
+              // 中央改顯示 loading)。
+              if (_scanning && tracks.isNotEmpty)
+                const LinearProgressIndicator(minHeight: 2),
+              Expanded(
+                child: tracks.isEmpty && scanning
+                    ? const Center(child: CircularProgressIndicator())
+                    : tracks.isEmpty
+                    ? EmptyStateView(
+                        message: l10n.music_empty,
+                        action: _rescanButton(systemButtonStyle, l10n),
+                      )
+                    : visibleTracks.isEmpty
+                    ? Center(child: Text(l10n.playlist_search_no_result))
+                    : _buildTrackList(visibleTracks),
               ),
-          ],
-        ),
-        body: Column(
-          children: [
-            if (!_searching && widget.header != null) widget.header!,
-            // 手動重新掃描且已有曲目時,以細進度條提示掃描中(清單為空時
-            // 中央改顯示 loading)。
-            if (_scanning && tracks.isNotEmpty)
-              const LinearProgressIndicator(minHeight: 2),
-            Expanded(
-              child: tracks.isEmpty && scanning
-                  ? const Center(child: CircularProgressIndicator())
-                  : tracks.isEmpty
-                  ? EmptyStateView(
-                      message: l10n.music_empty,
-                      action: _rescanButton(systemButtonStyle, l10n),
-                    )
-                  : visibleTracks.isEmpty
-                  ? Center(child: Text(l10n.playlist_search_no_result))
-                  : _buildTrackList(visibleTracks),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

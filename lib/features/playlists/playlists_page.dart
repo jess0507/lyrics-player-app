@@ -18,10 +18,13 @@ import 'package:seek_player/shared/widgets/app_logo_leading.dart';
 /// 「媒體庫」分頁的播放清單區塊:使用者清單在前,我的最愛、最近播放等系統清單在後,
 /// 可新增 / 重新命名 / 刪除其他使用者清單。
 class PlaylistsPage extends ConsumerStatefulWidget {
-  const PlaylistsPage({super.key, this.header});
+  const PlaylistsPage({super.key, this.header, this.appBarBuilder});
 
   /// 頂欄下方的區塊切換列(見 LibraryPage)。
   final Widget? header;
+
+  /// 包住頂欄的包裝(見 LibraryPage):左右滑動切換區塊時讓頂欄留在原位。
+  final PreferredSizeWidget Function(AppBar appBar)? appBarBuilder;
 
   @override
   ConsumerState<PlaylistsPage> createState() => _PlaylistsPageState();
@@ -111,12 +114,13 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
       ...all.where(isSystem),
     ];
 
+    final appBar = AppBar(
+      // 分頁根頁沒有返回鍵,左側改放 app 圖示。
+      leading: const AppLogoLeading(),
+      title: Text(l10n.tab_library),
+    );
     return Scaffold(
-      appBar: AppBar(
-        // 分頁根頁沒有返回鍵,左側改放 app 圖示。
-        leading: const AppLogoLeading(),
-        title: Text(l10n.tab_library),
-      ),
+      appBar: widget.appBarBuilder?.call(appBar) ?? appBar,
       body: Column(
         children: [
           ?widget.header,

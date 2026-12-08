@@ -17,10 +17,13 @@ import 'package:seek_player/shared/widgets/more_menu_button.dart';
 /// (名稱、曲目數、前幾首曲名),點選進入該資料夾的曲目清單
 /// (`/library/folder?path=...`,沿用本地音樂頁並只列該資料夾)。
 class FoldersPage extends ConsumerStatefulWidget {
-  const FoldersPage({super.key, this.header});
+  const FoldersPage({super.key, this.header, this.appBarBuilder});
 
   /// 頂欄下方的區塊切換列(見 LibraryPage)。
   final Widget? header;
+
+  /// 包住頂欄的包裝(見 LibraryPage):左右滑動切換區塊時讓頂欄留在原位。
+  final PreferredSizeWidget Function(AppBar appBar)? appBarBuilder;
 
   /// 進入資料夾曲目清單的路由。
   static String folderLocation(String path) =>
@@ -71,27 +74,28 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
       titles.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: const AppLogoLeading(),
-        title: Text(
-          l10n.tab_library,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          MoreMenuButton(
-            entries: [
-              MoreMenuEntry(
-                icon: const Icon(Icons.refresh),
-                label: l10n.music_rescan,
-                enabled: !_scanning,
-                onSelected: _rescan,
-              ),
-            ],
-          ),
-        ],
+    final appBar = AppBar(
+      leading: const AppLogoLeading(),
+      title: Text(
+        l10n.tab_library,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
+      actions: [
+        MoreMenuButton(
+          entries: [
+            MoreMenuEntry(
+              icon: const Icon(Icons.refresh),
+              label: l10n.music_rescan,
+              enabled: !_scanning,
+              onSelected: _rescan,
+            ),
+          ],
+        ),
+      ],
+    );
+    return Scaffold(
+      appBar: widget.appBarBuilder?.call(appBar) ?? appBar,
       body: Column(
         children: [
           ?widget.header,

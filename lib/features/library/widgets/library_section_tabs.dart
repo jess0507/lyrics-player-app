@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:seek_player/features/library/models/library_section.dart';
+import 'package:seek_player/features/library/widgets/library_section_tab_pill.dart';
+import 'package:seek_player/l10n/app_localizations.dart';
+
+/// 「媒體庫」頂欄下方的區塊切換列:每個 [LibrarySection] 一個膠囊形 tag,
+/// 未選中是淡底色、選中是主題色實心底,左右滑動頁面時主題色底跟著滑到相鄰的 tag。
+class LibrarySectionTabs extends StatelessWidget {
+  const LibrarySectionTabs({super.key, required this.controller});
+
+  /// 與 LibraryPage 的 TabBarView 共用,底色位置跟著滑動進度走。
+  final TabController controller;
+
+  static const _height = 32.0;
+
+  /// 相鄰兩個 tag 膠囊之間的間距。
+  static const _gap = 8.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final radius = BorderRadius.circular(_height / 2);
+    final animation = controller.animation!;
+    final labelStyle = theme.textTheme.labelLarge?.copyWith(
+      fontWeight: FontWeight.w500,
+    );
+    // 外層 Column 預設置中,可捲動的 TabBar 會縮成內容寬而跑到中間;
+    // 撐滿整列寬,tag 才會靠起始側(左)排列。
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: TabBar(
+        controller: controller,
+        // 區塊多、語系字長時可能超出螢幕寬,改為可水平捲動並靠起始側排列。
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        // 每個 tag 左右各留半個間距(labelPadding),整列再補到距邊 16。
+        padding: const EdgeInsets.symmetric(horizontal: 16 - _gap / 2),
+        labelPadding: const EdgeInsets.symmetric(horizontal: _gap / 2),
+        // 不要預設的底線與分隔線,改以整個 tag 大小的膠囊底色標示選中;
+        // indicator 內縮掉 tag 間距,大小才會與未選中的膠囊一致。
+        dividerHeight: 0,
+        indicatorWeight: 0,
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicatorPadding: const EdgeInsets.symmetric(horizontal: _gap / 2),
+        indicator: BoxDecoration(color: scheme.primary, borderRadius: radius),
+        splashBorderRadius: radius,
+        labelColor: scheme.onPrimary,
+        unselectedLabelColor: scheme.onSurfaceVariant,
+        labelStyle: labelStyle,
+        unselectedLabelStyle: labelStyle,
+        tabs: [
+          for (final section in LibrarySection.values)
+            Tab(
+              height: _height,
+              child: LibrarySectionTabPill(
+                animation: animation,
+                index: section.index,
+                label: section.label(l10n),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
