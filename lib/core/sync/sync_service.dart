@@ -10,6 +10,7 @@ import 'package:seek_player/core/backup/backup_state_store.dart';
 import 'package:seek_player/core/backup/last_backup_at_provider.dart';
 import 'package:seek_player/core/crash_reporter.dart';
 import 'package:seek_player/core/firebase_available_provider.dart';
+import 'package:seek_player/core/sync/bookmarks_sync.dart';
 import 'package:seek_player/core/sync/lyrics_sync.dart';
 import 'package:seek_player/core/sync/playlists_sync.dart';
 import 'package:seek_player/core/sync/settings_sync.dart';
@@ -19,7 +20,7 @@ import 'package:seek_player/core/sync/sync_domain.dart';
 import 'package:seek_player/core/update/current_patch_number_provider.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
 
-/// 設定 / 播放清單 / 統計 / 歌詞四個領域與 Firestore `user/{uid}` 之間的
+/// 設定 / 播放清單 / 統計 / 歌詞 / 書籤五個領域與 Firestore `user/{uid}` 之間的
 /// 同步調度。
 ///
 /// 同步時機只有:登入、App 啟動、App 回前景、帳戶頁「立即同步」、統計重設。
@@ -28,7 +29,7 @@ import 'package:seek_player/features/music_list/providers/music_library.dart';
 ///   本機 / 雲端有沒有資料——本機空就拉、雲端空就推、兩邊都有就把雲端
 ///   併進本機(以雲端為主,見各領域的 merge)。合併當下不推,改把該領域
 ///   標為本機已變更,之後的 [_maybeUpload] 自然推上去;新帳號雲端全空 →
-///   四個領域整份推上去。接著呼叫 [applySignInSync] 套用。
+///   五個領域整份推上去。接著呼叫 [applySignInSync] 套用。
 ///   [prepareSignInSync] 到 [applySignInSync] 之間其他上傳一律跳過,
 ///   避免判斷途中被回前景的上傳蓋掉。手機 OTP 自動驗證不經登入頁,
 ///   走 [syncAfterSignIn]。
@@ -61,10 +62,12 @@ class SyncService {
 
   LyricsSync get _lyricsSync => ref.read(lyricsSyncProvider);
 
+  BookmarksSync get _bookmarksSync => ref.read(bookmarksSyncProvider);
+
   DocumentReference<Map<String, dynamic>> _userDoc(String uid) =>
       FirebaseFirestore.instance.collection('user').doc(uid);
 
-  /// 四個領域各自 *UpdatedAt 時戳的存放處(與 SettingsSync 的設定內容共用
+  /// 五個領域各自 *UpdatedAt 時戳的存放處(與 SettingsSync 的設定內容共用
   /// 同一份文件,見 settings_sync.dart)。
   DocumentReference<Map<String, dynamic>> _settingDoc(String uid) =>
       _userDoc(uid).collection('setting').doc('0');
@@ -75,6 +78,7 @@ class SyncService {
       return;
     }
     _lyricsSync.markExistingPending();
+    _bookmarksSync.markExistingPending();
 
     final lifecycle = AppLifecycleListener(
       onResume: () {
@@ -143,6 +147,7 @@ class SyncService {
           return ref.read(statisticsSyncProvider).hasLocalData();
         }(),
         SyncDomain.lyrics: _lyricsSync.hasLocalData(),
+        SyncDomain.bookmarks: _bookmarksSync.hasLocalData(),
       };
       final remote = {
         SyncDomain.settings: await ref
@@ -155,13 +160,14 @@ class SyncService {
             .read(statisticsSyncProvider)
             .hasRemoteData(userDoc),
         SyncDomain.lyrics: await _lyricsSync.hasRemoteData(userDoc),
+        SyncDomain.bookmarks: await _bookmarksSync.hasRemoteData(userDoc),
       };
 
       final pull = <SyncDomain>{};
       final push = <SyncDomain>{};
       final merge = <SyncDomain>{};
       if (!remote.values.any((v) => v)) {
-        // 新帳號(雲端全空):四個領域整份推上去,建立快照與時戳。
+        // 新帳號(雲端全空):五個領域整份推上去,建立快照與時戳。
         debugPrint('[Sync] 雲端無資料(新帳號),全部上傳');
         push.addAll(SyncDomain.values);
       } else {
@@ -249,6 +255,7 @@ class SyncService {
     SyncDomain.playlists => ref.read(playlistsSyncProvider).restore(userDoc),
     SyncDomain.statistics => ref.read(statisticsSyncProvider).restore(userDoc),
     SyncDomain.lyrics => _lyricsSync.restore(userDoc),
+    SyncDomain.bookmarks => _bookmarksSync.restore(userDoc),
   };
 
   /// 把 [domain] 的雲端資料併進本機(以雲端為主),不推送。合併結果可能
@@ -271,6 +278,9 @@ class SyncService {
       case SyncDomain.lyrics:
         await _lyricsSync.merge(userDoc);
         _store.markLyricsModified();
+      case SyncDomain.bookmarks:
+        await _bookmarksSync.merge(userDoc);
+        _store.markBookmarkModified();
     }
   }
 
@@ -302,16 +312,22 @@ class SyncService {
       remote: _remoteAt(timestamps, 'lyricsUpdatedAt'),
       local: _store.lyricsModifiedAt,
     );
+    final bookmarkChanged = _shouldPush(
+      remote: _remoteAt(timestamps, 'bookmarkUpdatedAt'),
+      local: _store.bookmarkModifiedAt,
+    );
     if (!settingChanged &&
         !playlistChanged &&
         !statsChanged &&
-        !lyricsChanged) {
+        !lyricsChanged &&
+        !bookmarkChanged) {
       debugPrint('[Sync] 雲端已是最新,跳過上傳');
       return;
     }
     debugPrint(
       '[Sync] 開始上傳(setting=$settingChanged, playlist=$playlistChanged, '
-      'stats=$statsChanged, lyrics=$lyricsChanged)',
+      'stats=$statsChanged, lyrics=$lyricsChanged, '
+      'bookmark=$bookmarkChanged)',
     );
     await _upload(uid);
   }
@@ -331,7 +347,7 @@ class SyncService {
     await _upload(uid);
   }
 
-  /// 帳戶頁面「立即同步」手動觸發:直接跑一次上傳(四個領域仍各自依
+  /// 帳戶頁面「立即同步」手動觸發:直接跑一次上傳(五個領域仍各自依
   /// [_shouldPush] 判斷是否真的要推,見 _upload)。
   /// 未登入 / Firebase 不可用時回傳 false(no-op)。
   Future<bool> syncNow() async {
@@ -393,6 +409,11 @@ class SyncService {
         'lyricsUpdatedAt',
         _store.lyricsModifiedAt,
       );
+      final pushBookmark = shouldPush(
+        SyncDomain.bookmarks,
+        'bookmarkUpdatedAt',
+        _store.bookmarkModifiedAt,
+      );
 
       await userDoc.set(await _userDocData(), SetOptions(merge: true));
       // 更新本機顯示用的「上次同步時間」(帳戶頁面),不影響推 / 拉判斷
@@ -400,7 +421,7 @@ class SyncService {
       _markSynced();
       debugPrint('[Sync] 已上傳主文件');
 
-      // 四個領域各自獨立推送:推完各自把對應的 *UpdatedAt 寫回 setting/0
+      // 五個領域各自獨立推送:推完各自把對應的 *UpdatedAt 寫回 setting/0
       // (merge),失敗不影響其他領域,下個班次重試即可(子集合推送整批
       // 重寫,冪等)。
       if (pushSetting) {
@@ -425,6 +446,12 @@ class SyncService {
         await _lyricsSync.push(userDoc);
         await settingDoc.set({
           'lyricsUpdatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+      if (pushBookmark) {
+        await _bookmarksSync.push(userDoc);
+        await settingDoc.set({
+          'bookmarkUpdatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
       }
       return true;

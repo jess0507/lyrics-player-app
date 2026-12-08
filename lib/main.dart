@@ -15,6 +15,7 @@ import 'package:seek_player/core/crash_reporter.dart';
 import 'package:seek_player/core/firebase_available_provider.dart';
 import 'package:seek_player/core/storage/isar_service.dart';
 import 'package:seek_player/core/storage/preferences_service.dart';
+import 'package:seek_player/features/bookmarks/services/bookmark_repository.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/firebase_options.dart';
 
@@ -88,6 +89,9 @@ Future<void> main() async {
   await playlistRepository.ensureDefaultFavorites();
   await playlistRepository.ensureDefaultRecentlyPlayed();
   await playlistRepository.ensureDefaultReservedPlaylists();
+
+  // 替加入 uuid 欄位之前建立的舊書籤補上 uuid。
+  BookmarkRepository(isar, backupState).ensureUuids();
 
   runApp(
     ProviderScope(

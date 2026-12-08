@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:seek_player/core/storage/preferences_service.dart';
 
-/// Google Drive 備份的本機狀態：設定 / 播放清單 / 統計 / 歌詞各自最後一次本機
+/// Google Drive 備份的本機狀態：設定 / 播放清單 / 統計 / 歌詞 / 書籤各自最後一次本機
 /// 變更的時間，供推 / 拉判斷用；另存一份「上次同步時間」純供帳戶
 /// 頁面顯示。
 ///
@@ -19,6 +19,7 @@ class BackupStateStore {
   static const _kPlaylistModifiedAt = 'backup.playlistModifiedAt';
   static const _kStatsModifiedAt = 'backup.statsModifiedAt';
   static const _kLyricsModifiedAt = 'backup.lyricsModifiedAt';
+  static const _kBookmarkModifiedAt = 'backup.bookmarkModifiedAt';
 
   final PreferencesService _prefs;
 
@@ -52,6 +53,12 @@ class BackupStateStore {
 
   /// 歌詞每次寫入 / 刪除時呼叫。
   void markLyricsModified() => _write(_kLyricsModifiedAt, DateTime.now());
+
+  /// 書籤最後一次本機變更的時間；null 表示從未變更。
+  DateTime? get bookmarkModifiedAt => _read(_kBookmarkModifiedAt);
+
+  /// 書籤每次新增 / 刪除時呼叫。
+  void markBookmarkModified() => _write(_kBookmarkModifiedAt, DateTime.now());
 
   DateTime? _read(String key) {
     final ms = _prefs.getInt(key);

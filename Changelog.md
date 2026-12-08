@@ -7,6 +7,8 @@
     - 工具:工具與產出(任務、歌詞)改為卡片
   - folder tab
   - swipe tab
+  - lyrics playlist
+  - bookmark, bookmark playlist
 - bug
   - 先上搜尋關鍵字不要省略標點符號, 可能會影響原文, ex. Don't
   - 修復通知播放器"關閉"按鈕
