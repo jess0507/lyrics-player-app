@@ -72,9 +72,13 @@ class TrackSortSheet extends StatelessWidget {
                   ),
                 ),
               TrackSortOptionTile(
-                field: field,
+                label: field.label(l10n),
                 selected: field == current.field,
                 descending: current.descending,
+                // 清單順序不分方向。
+                orderLabel: field == TrackSortField.custom
+                    ? null
+                    : field.orderLabel(l10n, descending: current.descending),
                 onTap: () => Navigator.of(context).pop(
                   // 清單順序沒有方向可切,再點一次維持原樣。
                   field == TrackSortField.custom

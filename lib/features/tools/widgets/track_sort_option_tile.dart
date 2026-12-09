@@ -1,37 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:seek_player/features/tools/models/track_sort.dart';
-import 'package:seek_player/l10n/app_localizations.dart';
 
-/// 排序表單的一列選項。選中時文字用主題色,列尾以上下箭頭標示目前方向
-/// (亮的那支為目前方向);[TrackSortField.custom] 不分方向、不顯示箭頭。
+/// 排序表單的一列選項(曲目清單、播放清單 / 資料夾清單的排序表單共用)。
+/// 選中時文字用主題色,列尾以上下箭頭標示目前方向(亮的那支為目前方向);
+/// 不分方向的欄位(清單順序)[orderLabel] 給 null,不顯示箭頭。
 class TrackSortOptionTile extends StatelessWidget {
   const TrackSortOptionTile({
     super.key,
-    required this.field,
+    required this.label,
     required this.selected,
     required this.descending,
+    required this.orderLabel,
     required this.onTap,
   });
 
-  final TrackSortField field;
+  /// 欄位名稱。
+  final String label;
   final bool selected;
 
   /// 目前的排序方向;只在 [selected] 時有意義。
   final bool descending;
+
+  /// 目前方向的說明文字(例如「由新到舊」),供螢幕閱讀器朗讀;
+  /// null 代表這個欄位不分方向。
+  final String? orderLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final showDirection = selected && field != TrackSortField.custom;
+    final showDirection = selected && orderLabel != null;
     return Semantics(
       selected: selected,
       button: true,
-      value: showDirection
-          ? field.orderLabel(l10n, descending: descending)
-          : null,
+      value: showDirection ? orderLabel : null,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
@@ -41,7 +43,7 @@ class TrackSortOptionTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  field.label(l10n),
+                  label,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w500,
                     color: selected ? scheme.primary : scheme.outline,
