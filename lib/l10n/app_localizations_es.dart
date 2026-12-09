@@ -911,6 +911,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get library_folders => 'Carpetas';
 
   @override
+  String get library_sort_playlists_title => 'Ordenar listas';
+
+  @override
+  String get library_sort_folders_title => 'Ordenar carpetas';
+
+  @override
+  String get library_sort_name => 'Nombre';
+
+  @override
+  String get library_sort_track_count => 'Número de canciones';
+
+  @override
   String get playlist_clear_recently_played => 'Borrar historial';
 
   @override

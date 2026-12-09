@@ -903,6 +903,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get library_folders => 'फ़ोल्डर';
 
   @override
+  String get library_sort_playlists_title => 'प्लेलिस्ट क्रमबद्ध करें';
+
+  @override
+  String get library_sort_folders_title => 'फ़ोल्डर क्रमबद्ध करें';
+
+  @override
+  String get library_sort_name => 'नाम';
+
+  @override
+  String get library_sort_track_count => 'गानों की संख्या';
+
+  @override
   String get playlist_clear_recently_played => 'इतिहास साफ़ करें';
 
   @override

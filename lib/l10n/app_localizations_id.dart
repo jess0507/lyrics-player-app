@@ -900,6 +900,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get library_folders => 'Folder';
 
   @override
+  String get library_sort_playlists_title => 'Urutkan playlist';
+
+  @override
+  String get library_sort_folders_title => 'Urutkan folder';
+
+  @override
+  String get library_sort_name => 'Nama';
+
+  @override
+  String get library_sort_track_count => 'Jumlah lagu';
+
+  @override
   String get playlist_clear_recently_played => 'Hapus riwayat';
 
   @override

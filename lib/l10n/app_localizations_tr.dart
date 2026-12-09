@@ -903,6 +903,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get library_folders => 'Klasörler';
 
   @override
+  String get library_sort_playlists_title => 'Çalma listelerini sırala';
+
+  @override
+  String get library_sort_folders_title => 'Klasörleri sırala';
+
+  @override
+  String get library_sort_name => 'Ad';
+
+  @override
+  String get library_sort_track_count => 'Şarkı sayısı';
+
+  @override
   String get playlist_clear_recently_played => 'Geçmişi temizle';
 
   @override

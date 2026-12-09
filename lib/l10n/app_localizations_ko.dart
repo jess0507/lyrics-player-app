@@ -862,6 +862,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get library_folders => '폴더';
 
   @override
+  String get library_sort_playlists_title => '재생목록 정렬';
+
+  @override
+  String get library_sort_folders_title => '폴더 정렬';
+
+  @override
+  String get library_sort_name => '이름';
+
+  @override
+  String get library_sort_track_count => '곡 수';
+
+  @override
   String get playlist_clear_recently_played => '기록 지우기';
 
   @override

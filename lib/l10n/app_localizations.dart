@@ -1767,6 +1767,30 @@ abstract class AppLocalizations {
   /// **'Folders'**
   String get library_folders;
 
+  /// No description provided for @library_sort_playlists_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort playlists'**
+  String get library_sort_playlists_title;
+
+  /// No description provided for @library_sort_folders_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort folders'**
+  String get library_sort_folders_title;
+
+  /// No description provided for @library_sort_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get library_sort_name;
+
+  /// No description provided for @library_sort_track_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Song count'**
+  String get library_sort_track_count;
+
   /// No description provided for @playlist_clear_recently_played.
   ///
   /// In en, this message translates to:

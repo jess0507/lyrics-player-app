@@ -857,6 +857,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get library_folders => 'フォルダ';
 
   @override
+  String get library_sort_playlists_title => 'プレイリストの並べ替え';
+
+  @override
+  String get library_sort_folders_title => 'フォルダの並べ替え';
+
+  @override
+  String get library_sort_name => '名前';
+
+  @override
+  String get library_sort_track_count => '曲数';
+
+  @override
   String get playlist_clear_recently_played => '履歴を消去';
 
   @override

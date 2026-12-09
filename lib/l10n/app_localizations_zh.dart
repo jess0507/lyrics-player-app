@@ -848,6 +848,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get library_folders => '資料夾';
 
   @override
+  String get library_sort_playlists_title => '播放清單排序';
+
+  @override
+  String get library_sort_folders_title => '資料夾排序';
+
+  @override
+  String get library_sort_name => '名稱';
+
+  @override
+  String get library_sort_track_count => '歌曲數量';
+
+  @override
   String get playlist_clear_recently_played => '清除播放紀錄';
 
   @override
@@ -1879,6 +1891,18 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get library_folders => '文件夹';
 
   @override
+  String get library_sort_playlists_title => '播放列表排序';
+
+  @override
+  String get library_sort_folders_title => '文件夹排序';
+
+  @override
+  String get library_sort_name => '名称';
+
+  @override
+  String get library_sort_track_count => '歌曲数量';
+
+  @override
   String get playlist_clear_recently_played => '清除播放记录';
 
   @override
@@ -2908,6 +2932,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get library_folders => '資料夾';
+
+  @override
+  String get library_sort_playlists_title => '播放清單排序';
+
+  @override
+  String get library_sort_folders_title => '資料夾排序';
+
+  @override
+  String get library_sort_name => '名稱';
+
+  @override
+  String get library_sort_track_count => '歌曲數量';
 
   @override
   String get playlist_clear_recently_played => '清除播放紀錄';

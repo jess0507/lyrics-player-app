@@ -903,6 +903,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get library_folders => 'Thư mục';
 
   @override
+  String get library_sort_playlists_title => 'Sắp xếp danh sách phát';
+
+  @override
+  String get library_sort_folders_title => 'Sắp xếp thư mục';
+
+  @override
+  String get library_sort_name => 'Tên';
+
+  @override
+  String get library_sort_track_count => 'Số bài hát';
+
+  @override
   String get playlist_clear_recently_played => 'Xóa lịch sử';
 
   @override

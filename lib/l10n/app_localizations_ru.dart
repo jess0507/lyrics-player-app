@@ -901,6 +901,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get library_folders => 'Папки';
 
   @override
+  String get library_sort_playlists_title => 'Сортировка плейлистов';
+
+  @override
+  String get library_sort_folders_title => 'Сортировка папок';
+
+  @override
+  String get library_sort_name => 'Название';
+
+  @override
+  String get library_sort_track_count => 'Число песен';
+
+  @override
   String get playlist_clear_recently_played => 'Очистить историю';
 
   @override

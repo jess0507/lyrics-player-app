@@ -895,6 +895,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get library_folders => 'المجلدات';
 
   @override
+  String get library_sort_playlists_title => 'ترتيب قوائم التشغيل';
+
+  @override
+  String get library_sort_folders_title => 'ترتيب المجلدات';
+
+  @override
+  String get library_sort_name => 'الاسم';
+
+  @override
+  String get library_sort_track_count => 'عدد الأغاني';
+
+  @override
   String get playlist_clear_recently_played => 'مسح السجل';
 
   @override
