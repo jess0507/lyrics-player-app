@@ -127,11 +127,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage>
                     controller: _controller,
                     trailing: trailing == null
                         ? null
-                        : LibrarySectionTabsTrailing(
-                            animation: animation,
-                            index: section.index,
-                            child: trailing,
-                          ),
+                        : LibrarySectionTabsTrailing(child: trailing),
                   ),
                 ),
                 appBarBuilder: (appBar) => PreferredSize(
@@ -154,7 +150,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage>
 
   Widget _buildSection(
     LibrarySection section, {
-    // tag 列;區塊可帶 trailing 把自己的動作按鈕放在 tag 列最右側。
+    // tag 列;區塊帶 trailing 把自己的排序按鈕放在 tag 列最右側。每個區塊都要
+    // 帶(不論清單是否為空),切換區塊時按鈕才會固定不動。
     required Widget Function({Widget? trailing}) headerBuilder,
     required PreferredSizeWidget Function(AppBar appBar) appBarBuilder,
   }) => switch (section) {
@@ -163,11 +160,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage>
       appBarBuilder: appBarBuilder,
     ),
     LibrarySection.playlists => PlaylistsPage(
-      header: headerBuilder(),
+      headerBuilder: headerBuilder,
       appBarBuilder: appBarBuilder,
     ),
     LibrarySection.folders => FoldersPage(
-      header: headerBuilder(),
+      headerBuilder: headerBuilder,
       appBarBuilder: appBarBuilder,
     ),
   };

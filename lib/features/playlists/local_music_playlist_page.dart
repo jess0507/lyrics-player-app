@@ -8,6 +8,7 @@ import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/core/permissions/permission_service.dart';
 import 'package:seek_player/features/library/providers/local_music_sort_controller.dart';
+import 'package:seek_player/features/library/widgets/library_sort_button.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/music_list/widgets/track_actions_sheet.dart';
@@ -141,14 +142,7 @@ class _LocalMusicPlaylistPageState
     final sort = ref.watch(localMusicSortProvider(folderPath));
     final visibleTracks = sort.apply(tracks, stats, plays);
     final headerBuilder = widget.headerBuilder;
-    // 清單為空時沒有東西可排序。
-    final sortButton = tracks.isEmpty
-        ? null
-        : IconButton(
-            tooltip: l10n.tools_sort_by,
-            icon: const Icon(Icons.sort_rounded),
-            onPressed: _editSort,
-          );
+    final sortButton = LibrarySortButton(onPressed: _editSort);
 
     final appBar = AppBar(
       // 分頁根頁沒有返回鍵,左側改放 app 圖示。
@@ -171,8 +165,9 @@ class _LocalMusicPlaylistPageState
             icon: SvgIcon(Assets.icon.search),
             onPressed: () => _openFolderSearch(folderPath),
           ),
-        // 有區塊切換列時排序按鈕放在該列最右側,否則留在頂欄。
-        if (headerBuilder == null) ?sortButton,
+        // 有區塊切換列時排序按鈕放在該列最右側(固定顯示,切換區塊時不變動),
+        // 否則留在頂欄,清單為空時沒有東西可排序就不放。
+        if (headerBuilder == null && tracks.isNotEmpty) sortButton,
       ],
     );
     return Scaffold(
