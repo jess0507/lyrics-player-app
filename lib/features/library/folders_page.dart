@@ -100,7 +100,11 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
                     child: ListView.builder(
                       // 資料夾少到不滿一頁時也要能下拉。
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.only(top: 4, bottom: 16),
+                      // 內容會延伸到半透明的底部導覽列後方,底部補上其高度,最後一列才不會被蓋住。
+                      padding: EdgeInsets.only(
+                        top: 4,
+                        bottom: 16 + MediaQuery.paddingOf(context).bottom,
+                      ),
                       itemCount: folders.length,
                       itemBuilder: (context, index) {
                         final folder = folders[index];

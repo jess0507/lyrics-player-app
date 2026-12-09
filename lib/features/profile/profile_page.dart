@@ -19,7 +19,11 @@ class ProfilePage extends StatelessWidget {
         title: const AppNameTitle(),
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        // 內容會延伸到半透明的底部導覽列後方,底部補上其高度,最後一列才不會被蓋住。
+        padding: EdgeInsets.only(
+          top: 16,
+          bottom: 16 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           for (final group in ProfileEntry.groups) ...[
             ProfileCard(

@@ -129,7 +129,11 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
   Widget _buildList(AppLocalizations l10n, List<PlaylistEntity> playlists) {
     // 第一列固定是「新增播放清單」卡片,其後才是各清單。
     return ListView.builder(
-      padding: const EdgeInsets.only(top: 4, bottom: 16),
+      // 內容會延伸到半透明的底部導覽列後方,底部補上其高度,最後一列才不會被蓋住。
+      padding: EdgeInsets.only(
+        top: 4,
+        bottom: 16 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: playlists.length + 1,
       itemBuilder: (context, index) {
         if (index == 0) {

@@ -242,7 +242,12 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
                 },
               ),
             ],
-            const SliverPadding(padding: EdgeInsets.only(bottom: 16)),
+            // 內容會延伸到半透明的底部導覽列後方,底部補上其高度,最後一列才不會被蓋住。
+            SliverPadding(
+              padding: EdgeInsets.only(
+                bottom: 16 + MediaQuery.paddingOf(context).bottom,
+              ),
+            ),
           ],
         );
       },
