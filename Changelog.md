@@ -30,6 +30,7 @@
   - mini player ui
   - hide rescan
   - show app name in app bar
+  - app launcher logo
 - analysis
   - `library_action` 新增 `switch_section`(音訊頁區塊切換)
   - crash:回報可附加資訊、可標為 fatal

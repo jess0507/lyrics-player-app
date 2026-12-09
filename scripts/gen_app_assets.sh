@@ -5,7 +5,9 @@
 #
 # 流程：
 #   1. 用 Chrome headless 把 SVG 渲染成透明背景 PNG
-#        - assets/icon/app_logo.png            (1024x1024，給 launcher icon / splash)
+#        - assets/icon/app_logo.png            (1024x1024，給 splash)
+#        - assets/icon/app_logo_adaptive.png   (1024x1024，透明底，給 Android adaptive icon 前景)
+#        - assets/icon/app_logo_icon.png       (1024x1024，白底，給 iOS / 舊版 Android 圖示)
 #        - assets/icon/app_logo_android12.png  (1152x1152，留白多，避開 Android 12 圓形遮罩裁切)
 #   2. dart run flutter_launcher_icons      產生各平台 App 圖示
 #   3. dart run flutter_native_splash:create 產生啟動畫面資源
@@ -22,9 +24,12 @@ set -euo pipefail
 ICON_BG="${ICON_BG:-#FFFFFF}"
 
 # logo 在畫布中的繪製尺寸（px）。數字越大、留白越少，圖示看起來越大。
-#   LOGO_SIZE          → 主圖示 / splash（畫布固定 1024）
+#   LOGO_SIZE          → splash（畫布固定 1024）
+#   LOGO_SIZE_LAUNCHER → launcher icon（畫布固定 1024）。圖形本身約佔 SVG 寬度的 83.7%，
+#       所以圖形寬佔畫布的比例 ≈ LOGO_SIZE_LAUNCHER / 1024 × 83.7%：700 → 57%，796 → 65%。
 #   LOGO_SIZE_ANDROID12 → Android 12 splash（畫布固定 1152，會被圓形遮罩裁切，故留白多）
 LOGO_SIZE="${LOGO_SIZE:-880}"
+LOGO_SIZE_LAUNCHER="${LOGO_SIZE_LAUNCHER:-796}"
 LOGO_SIZE_ANDROID12="${LOGO_SIZE_ANDROID12:-600}"
 
 # --- 路徑設定 -------------------------------------------------------------
@@ -54,9 +59,9 @@ if [[ -z "$CHROME" ]]; then
   exit 1
 fi
 
-# --- 渲染函式：$1=輸出png  $2=畫布尺寸  $3=logo尺寸 ----------------------
+# --- 渲染函式：$1=輸出png  $2=畫布尺寸  $3=logo尺寸  $4=背景色(RRGGBBAA，預設透明) ---
 render() {
-  local out="$1" canvas="$2" logo="$3"
+  local out="$1" canvas="$2" logo="$3" bg="${4:-00000000}"
   local tmp_html
   tmp_html="$(mktemp -t app_logo_render).html"
   # SVG 與 HTML 放同目錄，img 才能以相對路徑載入
@@ -69,7 +74,7 @@ img{width:${logo}px;height:${logo}px}
 </style></head><body><div class="box"><img src="app_logo.svg"></div></body></html>
 EOF
   "$CHROME" --headless --disable-gpu --no-sandbox \
-    --default-background-color=00000000 \
+    --default-background-color="$bg" \
     --hide-scrollbars \
     --screenshot="$out" --window-size="${canvas},${canvas}" \
     "$tmp_html" >/dev/null 2>&1
@@ -79,6 +84,8 @@ EOF
 
 echo "🎨 由 SVG 渲染 PNG..."
 render "$ICON_DIR/app_logo.png"           1024 "$LOGO_SIZE"
+render "$ICON_DIR/app_logo_adaptive.png"  1024 "$LOGO_SIZE_LAUNCHER"
+render "$ICON_DIR/app_logo_icon.png"      1024 "$LOGO_SIZE_LAUNCHER" FFFFFFFF
 render "$ICON_DIR/app_logo_android12.png" 1152 "$LOGO_SIZE_ANDROID12"
 
 # 將背景色寫入 pubspec.yaml 的 adaptive_icon_background（供 flutter_launcher_icons 讀取）

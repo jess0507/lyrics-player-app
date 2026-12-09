@@ -137,7 +137,8 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   # Android 8.0+ 自適應圖示:背景白色圖層 + 透明 logo 前景
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/icon/app_logo.png"
+  # 前景用 launcher 專用圖(與 app_logo_icon.png 同大小,比 splash 用的 app_logo.png 大)
+  adaptive_icon_foreground: "assets/icon/app_logo_adaptive.png"
 
 # App 啟動畫面設定：淺色=白底、深色=黑底，logo 置中
 # 產生指令：dart run flutter_native_splash:create

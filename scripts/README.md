@@ -104,13 +104,16 @@ script 參數**只接受帶 `v` 的版本號**，`1.4.0` 會被拒絕。唯一�
 ICON_BG="#000000" ./scripts/gen_app_assets.sh
 
 # 調整 logo 在畫布中的大小（數字越大留白越少）
-LOGO_SIZE=900 LOGO_SIZE_ANDROID12=640 ./scripts/gen_app_assets.sh
+LOGO_SIZE=900 LOGO_SIZE_LAUNCHER=796 LOGO_SIZE_ANDROID12=640 ./scripts/gen_app_assets.sh
 ```
 
 流程：
 
 1. 用 Chrome headless 把 SVG 渲染成透明背景 PNG：
-   - `assets/icon/app_logo.png`（1024×1024，給 launcher icon 與 splash）
+   - `assets/icon/app_logo.png`（1024×1024，給 splash）
+   - `assets/icon/app_logo_adaptive.png`（1024×1024，透明底，給 Android adaptive icon 前景）
+   - `assets/icon/app_logo_icon.png`（1024×1024，白底，給 iOS 與舊版 Android 圖示）
+   - 後兩張的大小由 `LOGO_SIZE_LAUNCHER` 控制（預設 796，圖形寬約佔畫布 65%）
    - `assets/icon/app_logo_android12.png`（1152×1152，留白較多，避開 Android 12 圓形遮罩裁切）
 2. 把 `ICON_BG` 寫入 `pubspec.yaml` 的 `adaptive_icon_background`。
 3. `dart run flutter_launcher_icons` 產生各平台 App 圖示。
