@@ -92,6 +92,7 @@ enum AnalyticsSource {
   lyricsMenu,
   local,
   playlists,
+  folders,
   playlistDetail,
   recentlyPlayed,
   addTracks,
