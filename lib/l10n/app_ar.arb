@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "app_title": "مشغّل الكلمات Lyrics Player",
+  "app_title": "مشغّل الكلمات",
   "migration_loading_message": "يحدث هذا مرة واحدة فقط بعد التحديث. يُرجى إبقاء التطبيق مفتوحًا.",
   "music_library_refresh_title": "تحديث مكتبة الموسيقى",
   "music_library_refresh_progress": "{done} / {total}",

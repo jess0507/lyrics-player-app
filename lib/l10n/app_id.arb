@@ -1,6 +1,6 @@
 {
   "@@locale": "id",
-  "app_title": "Pemutar Lirik Lyrics Player",
+  "app_title": "Pemutar Lirik",
   "migration_loading_message": "Ini hanya terjadi sekali setelah pembaruan. Jangan tutup aplikasi.",
   "music_library_refresh_title": "Segarkan pustaka musik",
   "music_library_refresh_progress": "{done} / {total}",

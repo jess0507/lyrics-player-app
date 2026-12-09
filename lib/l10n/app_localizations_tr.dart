@@ -9,7 +9,7 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get app_title => 'Şarkı Sözü Oynatıcı Lyrics Player';
+  String get app_title => 'Şarkı Sözü Oynatıcı';
 
   @override
   String get migration_loading_message =>

@@ -9,7 +9,7 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get app_title => 'लिरिक्स प्लेयर Lyrics Player';
+  String get app_title => 'लिरिक्स प्लेयर';
 
   @override
   String get migration_loading_message =>

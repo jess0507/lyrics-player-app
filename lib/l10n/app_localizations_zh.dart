@@ -9,7 +9,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get app_title => '歌詞播放器 Lyrics Player';
+  String get app_title => '歌詞播放器';
 
   @override
   String get migration_loading_message => '更新後只會執行一次，請勿關閉 App。';
@@ -1020,7 +1020,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   AppLocalizationsZhCn() : super('zh_CN');
 
   @override
-  String get app_title => '歌词播放器 Lyrics Player';
+  String get app_title => '歌词播放器';
 
   @override
   String get migration_loading_message => '更新后只会执行一次，请勿关闭 App。';
@@ -2031,7 +2031,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   AppLocalizationsZhTw() : super('zh_TW');
 
   @override
-  String get app_title => '歌詞播放器 Lyrics Player';
+  String get app_title => '歌詞播放器';
 
   @override
   String get migration_loading_message => '更新後只會執行一次，請勿關閉 App。';

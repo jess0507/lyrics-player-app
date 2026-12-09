@@ -9,7 +9,7 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get app_title => 'Плеер текстов Lyrics Player';
+  String get app_title => 'Плеер текстов';
 
   @override
   String get migration_loading_message =>

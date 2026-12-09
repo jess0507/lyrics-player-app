@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "app_title": "Lecteur de paroles Lyrics Player",
+  "app_title": "Lecteur de paroles",
   "migration_loading_message": "Cela n’a lieu qu’une fois après la mise à jour. Veuillez garder l’app ouverte.",
   "music_library_refresh_title": "Actualiser la bibliothèque musicale",
   "music_library_refresh_progress": "{done} / {total}",

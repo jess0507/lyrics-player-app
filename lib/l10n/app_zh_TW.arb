@@ -1,6 +1,6 @@
 {
   "@@locale": "zh_TW",
-  "app_title": "歌詞播放器 Lyrics Player",
+  "app_title": "歌詞播放器",
   "migration_loading_message": "更新後只會執行一次，請勿關閉 App。",
   "music_library_refresh_title": "更新音樂庫",
   "music_library_refresh_progress": "{done} / {total}",

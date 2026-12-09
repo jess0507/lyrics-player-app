@@ -1,6 +1,6 @@
 {
   "@@locale": "hi",
-  "app_title": "लिरिक्स प्लेयर Lyrics Player",
+  "app_title": "लिरिक्स प्लेयर",
   "migration_loading_message": "यह अपडेट के बाद केवल एक बार होता है। कृपया ऐप खुला रखें।",
   "music_library_refresh_title": "संगीत लाइब्रेरी रीफ़्रेश करें",
   "music_library_refresh_progress": "{done} / {total}",

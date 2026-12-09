@@ -1,6 +1,6 @@
 {
   "@@locale": "vi",
-  "app_title": "Trình phát lời bài hát Lyrics Player",
+  "app_title": "Trình phát lời bài hát",
   "migration_loading_message": "Việc này chỉ diễn ra một lần sau khi cập nhật. Vui lòng không đóng ứng dụng.",
   "music_library_refresh_title": "Làm mới thư viện nhạc",
   "music_library_refresh_progress": "{done} / {total}",

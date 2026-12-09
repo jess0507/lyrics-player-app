@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get app_title => 'مشغّل الكلمات Lyrics Player';
+  String get app_title => 'مشغّل الكلمات';
 
   @override
   String get migration_loading_message =>

@@ -9,7 +9,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get app_title => 'Liedtext-Player Lyrics Player';
+  String get app_title => 'Liedtext-Player';
 
   @override
   String get migration_loading_message =>

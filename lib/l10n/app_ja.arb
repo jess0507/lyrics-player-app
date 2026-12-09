@@ -1,6 +1,6 @@
 {
   "@@locale": "ja",
-  "app_title": "歌詞プレーヤー Lyrics Player",
+  "app_title": "歌詞プレーヤー",
   "migration_loading_message": "アップデート後に一度だけ実行されます。アプリを閉じないでください。",
   "music_library_refresh_title": "音楽ライブラリを更新",
   "music_library_refresh_progress": "{done} / {total}",

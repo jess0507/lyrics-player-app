@@ -1,6 +1,6 @@
 {
   "@@locale": "ko",
-  "app_title": "가사 플레이어 Lyrics Player",
+  "app_title": "가사 플레이어",
   "migration_loading_message": "업데이트 후 한 번만 진행됩니다. 앱을 닫지 마세요.",
   "music_library_refresh_title": "음악 라이브러리 새로 고침",
   "music_library_refresh_progress": "{done} / {total}",

@@ -1,6 +1,6 @@
 {
   "@@locale": "it",
-  "app_title": "Lettore di testi Lyrics Player",
+  "app_title": "Lettore di testi",
   "migration_loading_message": "Avviene solo una volta dopo l’aggiornamento. Tieni l’app aperta.",
   "music_library_refresh_title": "Aggiorna libreria musicale",
   "music_library_refresh_progress": "{done} / {total}",

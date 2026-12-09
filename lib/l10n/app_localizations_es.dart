@@ -9,7 +9,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get app_title => 'Reproductor de letras Lyrics Player';
+  String get app_title => 'Reproductor de letras';
 
   @override
   String get migration_loading_message =>

@@ -9,7 +9,7 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get app_title => '가사 플레이어 Lyrics Player';
+  String get app_title => '가사 플레이어';
 
   @override
   String get migration_loading_message => '업데이트 후 한 번만 진행됩니다. 앱을 닫지 마세요.';

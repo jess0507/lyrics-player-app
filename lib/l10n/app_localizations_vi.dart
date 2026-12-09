@@ -9,7 +9,7 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get app_title => 'Trình phát lời bài hát Lyrics Player';
+  String get app_title => 'Trình phát lời bài hát';
 
   @override
   String get migration_loading_message =>

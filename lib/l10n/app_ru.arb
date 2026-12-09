@@ -1,6 +1,6 @@
 {
   "@@locale": "ru",
-  "app_title": "Плеер текстов Lyrics Player",
+  "app_title": "Плеер текстов",
   "migration_loading_message": "Это происходит только один раз после обновления. Не закрывайте приложение.",
   "music_library_refresh_title": "Обновление медиатеки",
   "music_library_refresh_progress": "{done} / {total}",

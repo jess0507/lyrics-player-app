@@ -9,7 +9,7 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get app_title => 'Lettore di testi Lyrics Player';
+  String get app_title => 'Lettore di testi';
 
   @override
   String get migration_loading_message =>

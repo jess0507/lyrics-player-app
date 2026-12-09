@@ -1,6 +1,6 @@
 {
   "@@locale": "tr",
-  "app_title": "Şarkı Sözü Oynatıcı Lyrics Player",
+  "app_title": "Şarkı Sözü Oynatıcı",
   "migration_loading_message": "Bu, güncellemeden sonra yalnızca bir kez yapılır. Lütfen uygulamayı kapatma.",
   "music_library_refresh_title": "Müzik kitaplığını yenile",
   "music_library_refresh_progress": "{done} / {total}",

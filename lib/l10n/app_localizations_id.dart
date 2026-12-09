@@ -9,7 +9,7 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
-  String get app_title => 'Pemutar Lirik Lyrics Player';
+  String get app_title => 'Pemutar Lirik';
 
   @override
   String get migration_loading_message =>

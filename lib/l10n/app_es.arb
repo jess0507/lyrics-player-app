@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "app_title": "Reproductor de letras Lyrics Player",
+  "app_title": "Reproductor de letras",
   "migration_loading_message": "Solo ocurre una vez tras la actualización. Mantén la app abierta.",
   "music_library_refresh_title": "Actualizar biblioteca musical",
   "music_library_refresh_progress": "{done} / {total}",

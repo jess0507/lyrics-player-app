@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "app_title": "Liedtext-Player Lyrics Player",
+  "app_title": "Liedtext-Player",
   "migration_loading_message": "Dies geschieht nur einmal nach dem Update. Bitte lass die App geöffnet.",
   "music_library_refresh_title": "Musikbibliothek aktualisieren",
   "music_library_refresh_progress": "{done} / {total}",

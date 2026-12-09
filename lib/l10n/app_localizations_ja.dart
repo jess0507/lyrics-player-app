@@ -9,7 +9,7 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get app_title => '歌詞プレーヤー Lyrics Player';
+  String get app_title => '歌詞プレーヤー';
 
   @override
   String get migration_loading_message => 'アップデート後に一度だけ実行されます。アプリを閉じないでください。';
