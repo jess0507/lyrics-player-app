@@ -301,6 +301,7 @@
   "search_history": "История поиска",
   "search_history_clear": "Очистить историю поиска",
   "search_history_clear_confirm": "Удалить всю историю поиска?",
+  "search_lyrics_for": "Искать текст песни «{keyword}»",
   "playlist_search_no_result": "Нет подходящих песен",
   "playlist_play_all": "Воспроизвести все",
   "music_folder_all": "Все",

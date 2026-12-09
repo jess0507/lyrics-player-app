@@ -301,6 +301,7 @@
   "search_history": "Historial de búsqueda",
   "search_history_clear": "Borrar historial de búsqueda",
   "search_history_clear_confirm": "¿Seguro que quieres eliminar todo el historial de búsqueda?",
+  "search_lyrics_for": "Buscar la letra de «{keyword}»",
   "playlist_search_no_result": "No hay canciones coincidentes",
   "playlist_play_all": "Reproducir todo",
   "music_folder_all": "Todo",

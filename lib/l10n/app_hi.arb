@@ -301,6 +301,7 @@
   "search_history": "खोज इतिहास",
   "search_history_clear": "खोज इतिहास मिटाएँ",
   "search_history_clear_confirm": "क्या आप वाकई पूरा खोज इतिहास हटाना चाहते हैं?",
+  "search_lyrics_for": "“{keyword}” के लिरिक्स खोजें",
   "playlist_search_no_result": "कोई मेल खाता गाना नहीं मिला",
   "playlist_play_all": "सभी चलाएं",
   "music_folder_all": "सभी",

@@ -990,6 +990,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'هل تريد بالتأكيد حذف سجل البحث بالكامل؟';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return 'ابحث عن كلمات «$keyword»';
+  }
+
+  @override
   String get playlist_search_no_result => 'لا توجد أغانٍ مطابقة';
 
   @override

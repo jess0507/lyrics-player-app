@@ -947,6 +947,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get search_history_clear_confirm => 'すべての検索履歴を削除しますか?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return '「$keyword」の歌詞を検索';
+  }
+
+  @override
   String get playlist_search_no_result => '一致する曲が見つかりません';
 
   @override

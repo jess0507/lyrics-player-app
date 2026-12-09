@@ -1005,6 +1005,11 @@ class AppLocalizationsEs extends AppLocalizations {
       '¿Seguro que quieres eliminar todo el historial de búsqueda?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return 'Buscar la letra de «$keyword»';
+  }
+
+  @override
   String get playlist_search_no_result => 'No hay canciones coincidentes';
 
   @override

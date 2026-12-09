@@ -301,6 +301,7 @@
   "search_history": "Arama geçmişi",
   "search_history_clear": "Arama geçmişini temizle",
   "search_history_clear_confirm": "Tüm arama geçmişini silmek istediğinizden emin misiniz?",
+  "search_lyrics_for": "“{keyword}” için şarkı sözü ara",
   "playlist_search_no_result": "Eşleşen şarkı bulunamadı",
   "playlist_play_all": "Tümünü çal",
   "music_folder_all": "Tümü",

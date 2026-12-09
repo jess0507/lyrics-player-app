@@ -301,6 +301,7 @@
   "search_history": "Cronologia ricerche",
   "search_history_clear": "Cancella cronologia ricerche",
   "search_history_clear_confirm": "Vuoi davvero eliminare tutta la cronologia delle ricerche?",
+  "search_lyrics_for": "Cerca il testo di «{keyword}»",
   "playlist_search_no_result": "Nessun brano corrispondente",
   "playlist_play_all": "Riproduci tutto",
   "music_folder_all": "Tutti",

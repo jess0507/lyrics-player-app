@@ -998,6 +998,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Vuoi davvero eliminare tutta la cronologia delle ricerche?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return 'Cerca il testo di «$keyword»';
+  }
+
+  @override
   String get playlist_search_no_result => 'Nessun brano corrispondente';
 
   @override

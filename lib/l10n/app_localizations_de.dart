@@ -1006,6 +1006,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Möchtest du den gesamten Suchverlauf löschen?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return 'Liedtext zu „$keyword“ suchen';
+  }
+
+  @override
   String get playlist_search_no_result => 'Keine passenden Songs';
 
   @override

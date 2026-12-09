@@ -24,6 +24,8 @@ import 'package:seek_player/features/playlists/widgets/playlist_search_section_h
 import 'package:seek_player/features/playlists/widgets/playlist_type_icon.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_track_actions_sheet.dart';
 import 'package:seek_player/features/playlists/widgets/search_history_section.dart';
+import 'package:seek_player/features/playlists/widgets/search_lyrics_online_card.dart';
+import 'package:seek_player/features/playlists/widgets/search_lyrics_online_results.dart';
 import 'package:seek_player/features/tools/widgets/track_search_field.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/track_list_tile.dart';
@@ -63,6 +65,14 @@ class PlaylistSearchPage extends ConsumerStatefulWidget {
 class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
+
+  /// 已送出線上歌詞搜尋的關鍵字;與目前輸入相同時顯示線上結果,
+  /// 使用者改了關鍵字就回到本機搜尋。
+  String? _onlineKeyword;
+
+  /// 目前的關鍵字在本機是否找不到歌曲與播放清單(每次 build 更新),
+  /// 用來決定按搜尋鍵時要不要到線上找歌詞。
+  var _noLocalResults = false;
 
   /// 搜尋分頁用來偵測「切回這個分頁」的路由監聽(只有分頁根頁會掛)。
   GoRouterDelegate? _routerDelegate;
@@ -122,6 +132,24 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
     _rememberQuery();
   }
 
+  /// 拿目前的關鍵字到線上找歌詞(搜尋分頁輸入關鍵字後最上面那一列)。
+  void _searchLyricsOnline() {
+    final keyword = _searchController.text.trim();
+    if (keyword.isEmpty) return;
+    // 只記有送出查詢,不送關鍵字(隱私)。
+    logAnalyticsAction(LyricsAction.onlineSearchQuery);
+    _rememberQuery();
+    // 收起鍵盤,讓搜尋狀態 / 結果列表有完整空間可看。
+    _searchFocusNode.unfocus();
+    setState(() => _onlineKeyword = keyword);
+  }
+
+  /// 按下鍵盤的搜尋鍵:記進搜尋紀錄;本機沒有結果時直接到線上找歌詞。
+  void _onSubmitted() {
+    _rememberQuery();
+    if (widget.isTabRoot && _noLocalResults) _searchLyricsOnline();
+  }
+
   Future<void> _play(Track track) async {
     _rememberQuery();
     await ref.read(playbackControllerProvider).playTrack(track);
@@ -150,7 +178,7 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
           focusNode: _searchFocusNode,
           // 搜尋分頁的提示講清楚能搜什麼;清單 / 資料夾內搜尋用通用的「搜尋」。
           hintText: widget.isTabRoot ? l10n.search_tab_field_hint : null,
-          onSubmitted: (_) => _rememberQuery(),
+          onSubmitted: (_) => _onSubmitted(),
           onChanged: (value) =>
               ref.read(playlistSearchQueryProvider(_scope).notifier).state =
                   value,
@@ -215,8 +243,25 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
     final playlistMatches = _searchesPlaylists
         ? _matchPlaylists(l10n, query.toLowerCase())
         : const <_PlaylistMatch>[];
-    if (results.isEmpty && playlistMatches.isEmpty) {
-      return PlaylistSearchHint(message: l10n.playlist_search_no_result);
+    _noLocalResults = results.isEmpty && playlistMatches.isEmpty;
+    // 搜尋分頁:已用這個關鍵字送出線上歌詞搜尋時顯示線上結果
+    // (不論本機有沒有符合的歌曲)。
+    if (widget.isTabRoot && _onlineKeyword == query) {
+      return SearchLyricsOnlineResults(keyword: query);
+    }
+    if (_noLocalResults) {
+      final noResult = PlaylistSearchHint(
+        message: l10n.playlist_search_no_result,
+      );
+      if (!widget.isTabRoot) return noResult;
+      return ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        children: [
+          const SizedBox(height: 6),
+          SearchLyricsOnlineCard(keyword: query, onTap: _searchLyricsOnline),
+          noResult,
+        ],
+      );
     }
 
     // 「最近播放」「有歌詞」「本地音樂」是唯讀系統清單,動作選單不提供「從清單移除」。
@@ -240,6 +285,18 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
           // 捲動結果時收起鍵盤,讓出畫面。
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
+            // 搜尋分頁:打字階段還不確定要找本機歌曲還是線上歌詞,
+            // 最上面固定提供「搜尋『關鍵字』的歌詞」。
+            if (widget.isTabRoot)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: SearchLyricsOnlineCard(
+                    keyword: query,
+                    onTap: _searchLyricsOnline,
+                  ),
+                ),
+              ),
             // 歌曲在前、播放清單在後。
             if (results.isNotEmpty) ...[
               SliverToBoxAdapter(

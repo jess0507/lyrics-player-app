@@ -995,6 +995,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Tem certeza de que deseja excluir todo o histórico de pesquisa?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return 'Pesquisar a letra de “$keyword”';
+  }
+
+  @override
   String get playlist_search_no_result => 'Nenhuma música correspondente';
 
   @override

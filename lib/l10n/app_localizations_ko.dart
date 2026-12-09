@@ -952,6 +952,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get search_history_clear_confirm => '모든 검색 기록을 삭제할까요?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return '‘$keyword’ 가사 검색';
+  }
+
+  @override
   String get playlist_search_no_result => '일치하는 곡이 없습니다';
 
   @override

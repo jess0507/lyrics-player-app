@@ -1935,6 +1935,12 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete all search history?'**
   String get search_history_clear_confirm;
 
+  /// Row shown on the search tab when no local song or playlist matches; tapping it searches lyrics online for the typed keyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Search lyrics for “{keyword}”'**
+  String search_lyrics_for(String keyword);
+
   /// No description provided for @playlist_search_no_result.
   ///
   /// In en, this message translates to:

@@ -993,6 +993,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Yakin ingin menghapus semua riwayat pencarian?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return 'Cari lirik untuk “$keyword”';
+  }
+
+  @override
   String get playlist_search_no_result => 'Tidak ada lagu yang cocok';
 
   @override

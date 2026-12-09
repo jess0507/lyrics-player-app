@@ -255,6 +255,7 @@
   "search_history": "搜尋紀錄",
   "search_history_clear": "清除搜尋紀錄",
   "search_history_clear_confirm": "確定要刪除所有搜尋紀錄嗎?",
+  "search_lyrics_for": "搜尋「{keyword}」的歌詞",
   "playlist_search_no_result": "沒有符合的歌曲",
   "playlist_play_all": "全部播放",
   "music_folder_all": "全部",

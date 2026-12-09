@@ -39,12 +39,15 @@ Future<void> runLyricsEdit(
 /// (儲存後回到預覽),底部列為字體大小、分享,皆為純圖示。
 /// 格式(LRC / SRT / VTT / 純文字)由 [LyricsImportService.importFromText]
 /// 依內文判定;失敗時留在頁面提示原因。
+/// [readOnly] 為 true 時只能看(搜尋分頁的線上歌詞結果):點文字不會進入編輯,
+/// 右上仍可調字體大小、分享與匯出。
 class LyricsEditPage extends ConsumerStatefulWidget {
   const LyricsEditPage({
     super.key,
     required this.trackId,
     required this.title,
     this.initialContent,
+    this.readOnly = false,
   });
 
   /// 歌詞所屬曲目;null 為獨立歌詞檔(工具「編輯歌詞」直接開檔),
@@ -56,6 +59,9 @@ class LyricsEditPage extends ConsumerStatefulWidget {
 
   /// 初始內容;null 時讀 [trackId] 現有的歌詞。
   final String? initialContent;
+
+  /// 只供檢視:永遠停在預覽,點文字不進入編輯。
+  final bool readOnly;
 
   @override
   ConsumerState<LyricsEditPage> createState() => _LyricsEditPageState();
@@ -83,7 +89,7 @@ class _LyricsEditPageState extends ConsumerState<LyricsEditPage> {
                   .findByTrackId(trackId)
                   ?.content);
     _controller = TextEditingController(text: content ?? '');
-    _editing = _controller.text.trim().isEmpty;
+    _editing = !widget.readOnly && _controller.text.trim().isEmpty;
   }
 
   @override
@@ -135,7 +141,7 @@ class _LyricsEditPageState extends ConsumerState<LyricsEditPage> {
   /// 預覽中點文字:切成可編輯。點擊已讓文字框取得焦點,唯讀解除時
   /// EditableText 會建立輸入連線並叫出鍵盤,游標停在點擊位置。
   void _startEditing() {
-    if (_editing) return;
+    if (_editing || widget.readOnly) return;
     logAnalyticsAction(LyricsAction.editStart);
     setState(() => _editing = true);
   }

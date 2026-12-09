@@ -391,6 +391,15 @@
   "search_history": "Search history",
   "search_history_clear": "Clear search history",
   "search_history_clear_confirm": "Are you sure you want to delete all search history?",
+  "search_lyrics_for": "Search lyrics for “{keyword}”",
+  "@search_lyrics_for": {
+    "description": "Row shown on the search tab when no local song or playlist matches; tapping it searches lyrics online for the typed keyword.",
+    "placeholders": {
+      "keyword": {
+        "type": "String"
+      }
+    }
+  },
   "playlist_search_no_result": "No matching songs",
   "playlist_play_all": "Play all",
   "music_folder_all": "All",

@@ -301,6 +301,7 @@
   "search_history": "Histórico de pesquisa",
   "search_history_clear": "Limpar histórico de pesquisa",
   "search_history_clear_confirm": "Tem certeza de que deseja excluir todo o histórico de pesquisa?",
+  "search_lyrics_for": "Pesquisar a letra de “{keyword}”",
   "playlist_search_no_result": "Nenhuma música correspondente",
   "playlist_play_all": "Reproduzir tudo",
   "music_folder_all": "Tudo",

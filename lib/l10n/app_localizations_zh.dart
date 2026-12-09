@@ -938,6 +938,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get search_history_clear_confirm => '確定要刪除所有搜尋紀錄嗎?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return '搜尋「$keyword」的歌詞';
+  }
+
+  @override
   String get playlist_search_no_result => '沒有符合的歌曲';
 
   @override
@@ -1964,6 +1969,11 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get search_history_clear_confirm => '确定要删除所有搜索记录吗?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return '搜索“$keyword”的歌词';
+  }
+
+  @override
   String get playlist_search_no_result => '没有符合的歌曲';
 
   @override
@@ -2988,6 +2998,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get search_history_clear_confirm => '確定要刪除所有搜尋紀錄嗎?';
+
+  @override
+  String search_lyrics_for(String keyword) {
+    return '搜尋「$keyword」的歌詞';
+  }
 
   @override
   String get playlist_search_no_result => '沒有符合的歌曲';

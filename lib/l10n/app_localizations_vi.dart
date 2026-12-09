@@ -998,6 +998,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn có chắc muốn xóa toàn bộ lịch sử tìm kiếm không?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return 'Tìm lời bài hát cho “$keyword”';
+  }
+
+  @override
   String get playlist_search_no_result => 'Không có bài hát phù hợp';
 
   @override

@@ -997,6 +997,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Tüm arama geçmişini silmek istediğinizden emin misiniz?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return '“$keyword” için şarkı sözü ara';
+  }
+
+  @override
   String get playlist_search_no_result => 'Eşleşen şarkı bulunamadı';
 
   @override

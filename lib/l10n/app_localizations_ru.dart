@@ -994,6 +994,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get search_history_clear_confirm => 'Удалить всю историю поиска?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return 'Искать текст песни «$keyword»';
+  }
+
+  @override
   String get playlist_search_no_result => 'Нет подходящих песен';
 
   @override

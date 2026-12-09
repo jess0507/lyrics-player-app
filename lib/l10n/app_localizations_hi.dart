@@ -996,6 +996,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'क्या आप वाकई पूरा खोज इतिहास हटाना चाहते हैं?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return '“$keyword” के लिरिक्स खोजें';
+  }
+
+  @override
   String get playlist_search_no_result => 'कोई मेल खाता गाना नहीं मिला';
 
   @override

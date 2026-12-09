@@ -988,6 +988,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Are you sure you want to delete all search history?';
 
   @override
+  String search_lyrics_for(String keyword) {
+    return 'Search lyrics for “$keyword”';
+  }
+
+  @override
   String get playlist_search_no_result => 'No matching songs';
 
   @override
