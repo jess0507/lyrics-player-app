@@ -5,7 +5,6 @@ import 'package:seek_player/shared/widgets/highlighted_text.dart';
 const _kThumbnailSize = 56.0;
 
 /// 搜尋結果中的播放清單卡片:縮圖、名稱(符合關鍵字的片段標色)、右側項目數。
-/// 清單是因為裡面的曲目符合而列出時,名稱下方顯示那首曲名。
 class PlaylistSearchResultCard extends StatelessWidget {
   const PlaylistSearchResultCard({
     super.key,
@@ -14,7 +13,6 @@ class PlaylistSearchResultCard extends StatelessWidget {
     required this.query,
     required this.onTap,
     this.icon,
-    this.matchedTitle,
   });
 
   final String name;
@@ -30,9 +28,6 @@ class PlaylistSearchResultCard extends StatelessWidget {
   /// 系統清單的類型圖示;null 用預設的清單圖示。
   final Widget? icon;
 
-  /// 清單內第一首符合關鍵字的曲名;清單內沒有符合的曲目時為 null。
-  final String? matchedTitle;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -42,7 +37,6 @@ class PlaylistSearchResultCard extends StatelessWidget {
       color: scheme.outline,
       fontWeight: FontWeight.w500,
     );
-    final matchedTitle = this.matchedTitle;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       clipBehavior: Clip.antiAlias,
@@ -84,26 +78,6 @@ class PlaylistSearchResultCard extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    if (matchedTitle != null) ...[
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.music_note_outlined,
-                            size: 16,
-                            color: scheme.outline,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: HighlightedText(
-                              matchedTitle,
-                              query: query,
-                              style: secondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
                   ],
                 ),
               ),

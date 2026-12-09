@@ -978,6 +978,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playlist_search_hint => 'Что хотите послушать?';
 
   @override
+  String get search_tab_field_hint => 'Поиск песен или текстов';
+
+  @override
+  String get search_tab_hint =>
+      'Ищите песни на устройстве или тексты в интернете';
+
+  @override
+  String get search_history => 'История поиска';
+
+  @override
+  String get search_history_clear => 'Очистить историю поиска';
+
+  @override
+  String get search_history_clear_confirm => 'Удалить всю историю поиска?';
+
+  @override
   String get playlist_search_no_result => 'Нет подходящих песен';
 
   @override

@@ -173,6 +173,16 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // 「搜尋」分頁:搜尋整個音樂庫(曲目與播放清單)。
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: PlaylistSearchPage.searchTabPath,
+                builder: (context, state) =>
+                    const PlaylistSearchPage(playlistId: null, isTabRoot: true),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(

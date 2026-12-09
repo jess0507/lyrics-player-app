@@ -980,6 +980,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playlist_search_hint => 'Ne dinlemek istersiniz?';
 
   @override
+  String get search_tab_field_hint => 'Şarkı veya söz ara';
+
+  @override
+  String get search_tab_hint =>
+      'Cihazdaki şarkıları veya çevrimiçi sözleri arayın';
+
+  @override
+  String get search_history => 'Arama geçmişi';
+
+  @override
+  String get search_history_clear => 'Arama geçmişini temizle';
+
+  @override
+  String get search_history_clear_confirm =>
+      'Tüm arama geçmişini silmek istediğinizden emin misiniz?';
+
+  @override
   String get playlist_search_no_result => 'Eşleşen şarkı bulunamadı';
 
   @override

@@ -937,6 +937,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playlist_search_hint => '무엇을 듣고 싶나요?';
 
   @override
+  String get search_tab_field_hint => '노래 또는 가사 검색';
+
+  @override
+  String get search_tab_hint => '기기의 노래 또는 온라인 가사 검색';
+
+  @override
+  String get search_history => '검색 기록';
+
+  @override
+  String get search_history_clear => '검색 기록 삭제';
+
+  @override
+  String get search_history_clear_confirm => '모든 검색 기록을 삭제할까요?';
+
+  @override
   String get playlist_search_no_result => '일치하는 곡이 없습니다';
 
   @override

@@ -982,6 +982,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get playlist_search_hint => 'Cosa vuoi ascoltare?';
 
   @override
+  String get search_tab_field_hint => 'Cerca brani o testi';
+
+  @override
+  String get search_tab_hint => 'Cerca brani sul dispositivo o testi online';
+
+  @override
+  String get search_history => 'Cronologia ricerche';
+
+  @override
+  String get search_history_clear => 'Cancella cronologia ricerche';
+
+  @override
+  String get search_history_clear_confirm =>
+      'Vuoi davvero eliminare tutta la cronologia delle ricerche?';
+
+  @override
   String get playlist_search_no_result => 'Nessun brano corrispondente';
 
   @override

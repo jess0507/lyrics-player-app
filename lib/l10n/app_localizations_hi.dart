@@ -980,6 +980,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get playlist_search_hint => 'आप क्या सुनना चाहते हैं?';
 
   @override
+  String get search_tab_field_hint => 'गाने या लिरिक्स खोजें';
+
+  @override
+  String get search_tab_hint => 'डिवाइस के गाने या ऑनलाइन लिरिक्स खोजें';
+
+  @override
+  String get search_history => 'खोज इतिहास';
+
+  @override
+  String get search_history_clear => 'खोज इतिहास मिटाएँ';
+
+  @override
+  String get search_history_clear_confirm =>
+      'क्या आप वाकई पूरा खोज इतिहास हटाना चाहते हैं?';
+
+  @override
   String get playlist_search_no_result => 'कोई मेल खाता गाना नहीं मिला';
 
   @override

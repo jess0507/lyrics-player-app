@@ -977,6 +977,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get playlist_search_hint => 'Apa yang ingin Anda dengarkan?';
 
   @override
+  String get search_tab_field_hint => 'Cari lagu atau lirik';
+
+  @override
+  String get search_tab_hint => 'Cari lagu di perangkat atau lirik online';
+
+  @override
+  String get search_history => 'Riwayat pencarian';
+
+  @override
+  String get search_history_clear => 'Hapus riwayat pencarian';
+
+  @override
+  String get search_history_clear_confirm =>
+      'Yakin ingin menghapus semua riwayat pencarian?';
+
+  @override
   String get playlist_search_no_result => 'Tidak ada lagu yang cocok';
 
   @override

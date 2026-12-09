@@ -989,6 +989,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playlist_search_hint => 'Was möchtest du hören?';
 
   @override
+  String get search_tab_field_hint => 'Songs oder Liedtexte suchen';
+
+  @override
+  String get search_tab_hint =>
+      'Songs auf dem Gerät oder Liedtexte online suchen';
+
+  @override
+  String get search_history => 'Suchverlauf';
+
+  @override
+  String get search_history_clear => 'Suchverlauf löschen';
+
+  @override
+  String get search_history_clear_confirm =>
+      'Möchtest du den gesamten Suchverlauf löschen?';
+
+  @override
   String get playlist_search_no_result => 'Keine passenden Songs';
 
   @override

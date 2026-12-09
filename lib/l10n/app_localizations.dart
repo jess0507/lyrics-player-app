@@ -1905,6 +1905,36 @@ abstract class AppLocalizations {
   /// **'What do you want to listen to?'**
   String get playlist_search_hint;
 
+  /// No description provided for @search_tab_field_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search songs or lyrics'**
+  String get search_tab_field_hint;
+
+  /// No description provided for @search_tab_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search songs on your device or lyrics online'**
+  String get search_tab_hint;
+
+  /// No description provided for @search_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Search history'**
+  String get search_history;
+
+  /// No description provided for @search_history_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search history'**
+  String get search_history_clear;
+
+  /// No description provided for @search_history_clear_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete all search history?'**
+  String get search_history_clear_confirm;
+
   /// No description provided for @playlist_search_no_result.
   ///
   /// In en, this message translates to:

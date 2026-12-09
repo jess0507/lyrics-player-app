@@ -932,6 +932,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playlist_search_hint => '何を聴きたいですか?';
 
   @override
+  String get search_tab_field_hint => '曲や歌詞を検索';
+
+  @override
+  String get search_tab_hint => '端末内の曲やオンラインの歌詞を検索';
+
+  @override
+  String get search_history => '検索履歴';
+
+  @override
+  String get search_history_clear => '検索履歴を削除';
+
+  @override
+  String get search_history_clear_confirm => 'すべての検索履歴を削除しますか?';
+
+  @override
   String get playlist_search_no_result => '一致する曲が見つかりません';
 
   @override

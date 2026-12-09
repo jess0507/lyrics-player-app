@@ -41,8 +41,12 @@ class ScaffoldWithNav extends StatelessWidget {
                 height: 48,
                 selectedIndex: navigationShell.currentIndex,
                 // 點擊任一 tab 都回到該分支根頁(不還原上次停留的子頁)。
-                onDestinationSelected: (index) =>
-                    navigationShell.goBranch(index, initialLocation: true),
+                onDestinationSelected: (index) {
+                  // 分頁都留在 IndexedStack 裡,切走時收起鍵盤
+                  // (例如搜尋分頁的輸入框還聚焦著)。
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  navigationShell.goBranch(index, initialLocation: true);
+                },
                 destinations: [
                   NavigationDestination(
                     icon: const Icon(Icons.auto_fix_high_outlined),
@@ -53,6 +57,10 @@ class ScaffoldWithNav extends StatelessWidget {
                   NavigationDestination(
                     icon: SvgIcon(Assets.icon.music),
                     label: l10n.tab_library,
+                  ),
+                  NavigationDestination(
+                    icon: SvgIcon(Assets.icon.search),
+                    label: l10n.music_search,
                   ),
                   NavigationDestination(
                     icon: const Icon(Icons.person_outline),

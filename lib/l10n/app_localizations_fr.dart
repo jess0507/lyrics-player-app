@@ -991,6 +991,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playlist_search_hint => 'Que voulez-vous écouter ?';
 
   @override
+  String get search_tab_field_hint => 'Rechercher des titres ou des paroles';
+
+  @override
+  String get search_tab_hint =>
+      'Rechercher des titres sur l\'appareil ou des paroles en ligne';
+
+  @override
+  String get search_history => 'Historique de recherche';
+
+  @override
+  String get search_history_clear => 'Effacer l\'historique de recherche';
+
+  @override
+  String get search_history_clear_confirm =>
+      'Voulez-vous vraiment supprimer tout l\'historique de recherche ?';
+
+  @override
   String get playlist_search_no_result => 'Aucune chanson correspondante';
 
   @override

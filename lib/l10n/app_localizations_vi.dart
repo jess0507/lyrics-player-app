@@ -981,6 +981,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playlist_search_hint => 'Bạn muốn nghe gì?';
 
   @override
+  String get search_tab_field_hint => 'Tìm bài hát hoặc lời bài hát';
+
+  @override
+  String get search_tab_hint =>
+      'Tìm bài hát trên thiết bị hoặc lời bài hát trực tuyến';
+
+  @override
+  String get search_history => 'Lịch sử tìm kiếm';
+
+  @override
+  String get search_history_clear => 'Xóa lịch sử tìm kiếm';
+
+  @override
+  String get search_history_clear_confirm =>
+      'Bạn có chắc muốn xóa toàn bộ lịch sử tìm kiếm không?';
+
+  @override
   String get playlist_search_no_result => 'Không có bài hát phù hợp';
 
   @override

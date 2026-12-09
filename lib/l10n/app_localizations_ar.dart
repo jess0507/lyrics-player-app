@@ -973,6 +973,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get playlist_search_hint => 'ماذا تريد أن تسمع؟';
 
   @override
+  String get search_tab_field_hint => 'ابحث عن أغانٍ أو كلمات';
+
+  @override
+  String get search_tab_hint =>
+      'ابحث عن الأغاني على جهازك أو عن الكلمات عبر الإنترنت';
+
+  @override
+  String get search_history => 'سجل البحث';
+
+  @override
+  String get search_history_clear => 'مسح سجل البحث';
+
+  @override
+  String get search_history_clear_confirm =>
+      'هل تريد بالتأكيد حذف سجل البحث بالكامل؟';
+
+  @override
   String get playlist_search_no_result => 'لا توجد أغانٍ مطابقة';
 
   @override

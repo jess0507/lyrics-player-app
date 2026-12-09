@@ -923,6 +923,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlist_search_hint => '想聽什麼?';
 
   @override
+  String get search_tab_field_hint => '搜尋歌曲或歌詞';
+
+  @override
+  String get search_tab_hint => '搜尋本機歌曲或線上歌詞';
+
+  @override
+  String get search_history => '搜尋紀錄';
+
+  @override
+  String get search_history_clear => '清除搜尋紀錄';
+
+  @override
+  String get search_history_clear_confirm => '確定要刪除所有搜尋紀錄嗎?';
+
+  @override
   String get playlist_search_no_result => '沒有符合的歌曲';
 
   @override
@@ -1934,6 +1949,21 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get playlist_search_hint => '想听什么?';
 
   @override
+  String get search_tab_field_hint => '搜索歌曲或歌词';
+
+  @override
+  String get search_tab_hint => '搜索本机歌曲或在线歌词';
+
+  @override
+  String get search_history => '搜索记录';
+
+  @override
+  String get search_history_clear => '清除搜索记录';
+
+  @override
+  String get search_history_clear_confirm => '确定要删除所有搜索记录吗?';
+
+  @override
   String get playlist_search_no_result => '没有符合的歌曲';
 
   @override
@@ -2943,6 +2973,21 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get playlist_search_hint => '想聽什麼?';
+
+  @override
+  String get search_tab_field_hint => '搜尋歌曲或歌詞';
+
+  @override
+  String get search_tab_hint => '搜尋本機歌曲或線上歌詞';
+
+  @override
+  String get search_history => '搜尋紀錄';
+
+  @override
+  String get search_history_clear => '清除搜尋紀錄';
+
+  @override
+  String get search_history_clear_confirm => '確定要刪除所有搜尋紀錄嗎?';
 
   @override
   String get playlist_search_no_result => '沒有符合的歌曲';
