@@ -28,22 +28,24 @@ import 'package:seek_player/shared/widgets/track_list_tile.dart';
 
 /// 「媒體庫」分頁的本地音樂區塊:內容即裝置音樂庫全部曲目,不落地 Isar、不參與
 /// 同步,直接由 music library 衍生。唯讀 — 不可新增 / 移除 / 手動調整順序,
-/// 僅能下拉重新掃描、搜尋(開啟搜尋頁)、排序、逐首播放與開啟曲目
-/// 操作選單(加入清單、檢視資訊)。排序會記在本機,全部曲目與每個資料夾
-/// 各記各的(見 localMusicSortProvider)。
+/// 僅能下拉重新掃描、排序、逐首播放與開啟曲目操作選單(加入清單、檢視資訊)。
+/// 排序會記在本機,全部曲目與每個資料夾各記各的(見 localMusicSortProvider)。
+/// 根頁不放搜尋:搜尋整個音樂庫由底部導覽的「搜尋」分頁負責;
+/// 排序按鈕放在區塊切換列(tag 列)的最右側。
 ///
 /// 帶 [folderPath] 時為「媒體庫 › 資料夾」點進來的單一資料夾頁:只列該目錄的
-/// 曲目,頂欄顯示資料夾名稱與返回鍵。
+/// 曲目,頂欄顯示資料夾名稱與返回鍵,並可搜尋該資料夾(開啟搜尋頁)、排序。
 class LocalMusicPlaylistPage extends ConsumerStatefulWidget {
   const LocalMusicPlaylistPage({
     super.key,
-    this.header,
+    this.headerBuilder,
     this.appBarBuilder,
     this.folderPath,
   });
 
-  /// 頂欄下方的區塊切換列(見 LibraryPage)。
-  final Widget? header;
+  /// 頂欄下方的區塊切換列(見 LibraryPage);trailing 是要放在該列最右側的
+  /// 動作按鈕。有切換列時排序按鈕放在那裡,不放頂欄。
+  final Widget Function({Widget? trailing})? headerBuilder;
 
   /// 包住頂欄的包裝(見 LibraryPage):左右滑動切換區塊時讓頂欄留在原位。
   final PreferredSizeWidget Function(AppBar appBar)? appBarBuilder;
@@ -109,12 +111,12 @@ class _LocalMusicPlaylistPageState
     ref.read(provider.notifier).set(sort);
   }
 
-  /// 開啟搜尋頁:媒體庫根頁搜尋整個音樂庫,資料夾頁只搜尋該資料夾。
-  void _openSearch() {
+  /// 開啟搜尋頁,只搜尋 [folderPath] 這個資料夾。
+  void _openFolderSearch(String folderPath) {
     context.push(
       Uri(
         path: '/library/search',
-        queryParameters: {PlaylistSearchPage.folderQuery: ?widget.folderPath},
+        queryParameters: {PlaylistSearchPage.folderQuery: folderPath},
       ).toString(),
     );
   }
@@ -138,6 +140,15 @@ class _LocalMusicPlaylistPageState
     final plays = ref.watch(trackPlayStatsProvider);
     final sort = ref.watch(localMusicSortProvider(folderPath));
     final visibleTracks = sort.apply(tracks, stats, plays);
+    final headerBuilder = widget.headerBuilder;
+    // 清單為空時沒有東西可排序。
+    final sortButton = tracks.isEmpty
+        ? null
+        : IconButton(
+            tooltip: l10n.tools_sort_by,
+            icon: const Icon(Icons.sort_rounded),
+            onPressed: _editSort,
+          );
 
     final appBar = AppBar(
       // 分頁根頁沒有返回鍵,左側改放 app 圖示。
@@ -151,27 +162,24 @@ class _LocalMusicPlaylistPageState
               overflow: TextOverflow.ellipsis,
             ),
       actions: [
-        // 清單為空時沒有東西可搜尋 / 排序。重新掃描改由下拉清單觸發,
+        // 清單為空時沒有東西可搜尋。重新掃描改由下拉清單觸發,
         // 頂欄不再放更多選單。
-        if (tracks.isNotEmpty) ...[
+        // 根頁的搜尋交給底部導覽的「搜尋」分頁,只有資料夾頁保留資料夾內搜尋。
+        if (tracks.isNotEmpty && folderPath != null)
           IconButton(
             tooltip: l10n.music_search,
             icon: SvgIcon(Assets.icon.search),
-            onPressed: _openSearch,
+            onPressed: () => _openFolderSearch(folderPath),
           ),
-          IconButton(
-            tooltip: l10n.tools_sort_by,
-            icon: const Icon(Icons.sort_rounded),
-            onPressed: _editSort,
-          ),
-        ],
+        // 有區塊切換列時排序按鈕放在該列最右側,否則留在頂欄。
+        if (headerBuilder == null) ?sortButton,
       ],
     );
     return Scaffold(
       appBar: widget.appBarBuilder?.call(appBar) ?? appBar,
       body: Column(
         children: [
-          ?widget.header,
+          ?headerBuilder?.call(trailing: sortButton),
           Expanded(
             child: tracks.isEmpty && scanning
                 ? const Center(child: CircularProgressIndicator())

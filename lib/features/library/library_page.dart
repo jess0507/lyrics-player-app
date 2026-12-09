@@ -7,6 +7,7 @@ import 'package:seek_player/features/library/providers/library_section_controlle
 import 'package:seek_player/features/library/widgets/library_collapsing_app_bar.dart';
 import 'package:seek_player/features/library/widgets/library_section_keep_alive.dart';
 import 'package:seek_player/features/library/widgets/library_section_tabs.dart';
+import 'package:seek_player/features/library/widgets/library_section_tabs_trailing.dart';
 import 'package:seek_player/features/library/widgets/library_swipe_pin.dart';
 import 'package:seek_player/features/playlists/local_music_playlist_page.dart';
 import 'package:seek_player/features/playlists/playlists_page.dart';
@@ -119,10 +120,19 @@ class _LibraryPageState extends ConsumerState<LibraryPage>
             LibrarySectionKeepAlive(
               child: _buildSection(
                 section,
-                header: LibrarySwipePin(
+                headerBuilder: ({trailing}) => LibrarySwipePin(
                   animation: animation,
                   index: section.index,
-                  child: LibrarySectionTabs(controller: _controller),
+                  child: LibrarySectionTabs(
+                    controller: _controller,
+                    trailing: trailing == null
+                        ? null
+                        : LibrarySectionTabsTrailing(
+                            animation: animation,
+                            index: section.index,
+                            child: trailing,
+                          ),
+                  ),
                 ),
                 appBarBuilder: (appBar) => PreferredSize(
                   preferredSize: appBar.preferredSize,
@@ -144,19 +154,20 @@ class _LibraryPageState extends ConsumerState<LibraryPage>
 
   Widget _buildSection(
     LibrarySection section, {
-    required Widget header,
+    // tag 列;區塊可帶 trailing 把自己的動作按鈕放在 tag 列最右側。
+    required Widget Function({Widget? trailing}) headerBuilder,
     required PreferredSizeWidget Function(AppBar appBar) appBarBuilder,
   }) => switch (section) {
     LibrarySection.localMusic => LocalMusicPlaylistPage(
-      header: header,
+      headerBuilder: headerBuilder,
       appBarBuilder: appBarBuilder,
     ),
     LibrarySection.playlists => PlaylistsPage(
-      header: header,
+      header: headerBuilder(),
       appBarBuilder: appBarBuilder,
     ),
     LibrarySection.folders => FoldersPage(
-      header: header,
+      header: headerBuilder(),
       appBarBuilder: appBarBuilder,
     ),
   };
