@@ -4,15 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:seek_player/features/bookmarks/providers/output_bookmark_items_provider.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
-import 'package:seek_player/features/library/models/collection_sort.dart';
-import 'package:seek_player/features/library/models/library_section.dart';
-import 'package:seek_player/features/library/providers/collection_sort_controller.dart';
 import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/playlist_detail_page.dart';
 import 'package:seek_player/features/playlists/providers/playlist_tracks_provider.dart';
-import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
 import 'package:seek_player/features/playlists/providers/recently_played_provider.dart';
+import 'package:seek_player/features/playlists/providers/sorted_playlists_provider.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/new_playlist_card.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_actions_sheet.dart';
@@ -25,7 +22,8 @@ import 'package:seek_player/l10n/app_localizations.dart';
 /// 可新增 / 重新命名 / 刪除其他使用者清單。
 /// 可依建立時間 / 最近播放 / 名稱排序,排序會記在本機
 /// (見 collectionSortProvider)。依建立時間排序時系統清單固定排在後面、
-/// 順序不變;依最近播放 / 名稱排序則和使用者清單一起排。
+/// 順序不變;依最近播放 / 名稱排序則和使用者清單一起排
+/// (由 sortedPlaylistsProvider 算好)。
 ///
 /// 只有清單內容:頂欄、區塊切換列與排序按鈕由 LibraryPage 提供、各區塊共用。
 class PlaylistsPage extends ConsumerStatefulWidget {
@@ -103,36 +101,10 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final all = ref.watch(playlistsProvider).valueOrNull ?? const [];
-    // 依建立時間排序(含預設的新到舊)時,使用者清單在前、系統清單(我的最愛、
-    // 最近播放、有歌詞、書籤)依固定順序在後 — 系統清單的建立時間沒有意義;
-    // playlistsProvider 本身的順序(系統清單在前)留給「加入播放清單」等處用。
-    // 依最近播放 / 名稱排序時,系統清單就和使用者清單一起排。
-    final sort = ref.watch(collectionSortProvider(LibrarySection.playlists));
-    final pinSystem = sort.field == CollectionSortField.timeAdded;
-    List<PlaylistEntity> applySort(
-      CollectionSort sort,
-      Iterable<PlaylistEntity> items,
-    ) => sort.apply(
-      [...items],
-      timeAdded: (p) => p.createdAt,
-      lastPlayed: (p) => p.lastPlayedAt,
-      name: (p) => playlistDisplayName(p, l10n),
+    // 排序(含系統清單要不要固定在後)在 provider 算好,這裡只負責畫。
+    final playlists = ref.watch(
+      sortedPlaylistsProvider(Localizations.localeOf(context)),
     );
-    final system = all.where((p) => p.isSystem);
-    // 預設順序:使用者清單依建立時間新到舊,系統清單在後。
-    final defaultOrder = [
-      ...applySort(
-        CollectionSort.playlistsDefault,
-        all.where((p) => !p.isSystem),
-      ),
-      ...system,
-    ];
-    // 排序值相同的清單維持預設順序(apply 是穩定排序):還沒從任何清單播放過
-    // 時,依最近播放排序看到的就是預設順序;沒播放過的清單之間也是。
-    final playlists = pinSystem
-        ? [...applySort(sort, all.where((p) => !p.isSystem)), ...system]
-        : applySort(sort, defaultOrder);
 
     return _buildList(l10n, playlists);
   }

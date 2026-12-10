@@ -10,7 +10,8 @@ import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
 import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
 import 'package:seek_player/features/playlists/playlist_add_tracks_page.dart';
-import 'package:seek_player/features/playlists/providers/playlist_tracks_provider.dart';
+import 'package:seek_player/features/playlists/providers/playlist_sorted_tracks_provider.dart';
+import 'package:seek_player/features/playlists/providers/playlist_visible_tracks_provider.dart';
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
 import 'package:seek_player/features/playlists/providers/recently_played_provider.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
@@ -19,8 +20,6 @@ import 'package:seek_player/shared/widgets/more_menu_button.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_track_actions_sheet.dart';
 import 'package:seek_player/features/playlists/widgets/recently_played_track_list.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
-import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
-import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
 import 'package:seek_player/features/tools/widgets/track_search_field.dart';
 import 'package:seek_player/features/tools/widgets/track_sort_sheet.dart';
 import 'package:seek_player/gen/assets.gen.dart';
@@ -186,22 +185,15 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         ? ref.watch(recentlyPlayedProvider)
         : const <RecentlyPlayedItem>[];
 
-    final tracks = isRecentlyPlayed
-        ? [for (final item in recentItems) item.track]
-        : ref.watch(playlistTracksProvider(playlistId));
-    final stats = ref.watch(trackFileStatsProvider).valueOrNull ?? const {};
-    final plays = ref.watch(trackPlayStatsProvider);
-    final query = _searchController.text.trim().toLowerCase();
-    final visibleTracks = _sortOf(playlist).apply(
-      [
-        for (final t in tracks)
-          if (query.isEmpty ||
-              t.title.toLowerCase().contains(query) ||
-              (t.artist?.toLowerCase().contains(query) ?? false))
-            t,
-      ],
-      stats,
-      plays,
+    // 排序與搜尋過濾都在 provider 算好,這裡只負責畫。
+    final hasTracks = ref.watch(
+      playlistSortedTracksProvider(playlistId).select((t) => t.isNotEmpty),
+    );
+    final visibleTracks = ref.watch(
+      playlistVisibleTracksProvider((
+        playlistId: playlistId,
+        query: _searchController.text.trim().toLowerCase(),
+      )),
     );
     return PopScope(
       // 搜尋中按返回只關閉搜尋、回到原本的頂欄,不離開本頁。
@@ -232,7 +224,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
               MoreMenuButton(
                 entries: _menuEntries(
                   l10n,
-                  tracks,
+                  hasTracks: hasTracks,
                   isRecentlyPlayed: isRecentlyPlayed,
                   isWithLyrics: isWithLyrics,
                 ),
@@ -242,7 +234,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         body: Column(
           children: [
             Expanded(
-              child: tracks.isEmpty
+              child: !hasTracks
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(32),
@@ -266,13 +258,13 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
 
   /// 頂欄更多選單的選項。
   List<MoreMenuEntry> _menuEntries(
-    AppLocalizations l10n,
-    List<Track> tracks, {
+    AppLocalizations l10n, {
+    required bool hasTracks,
     required bool isRecentlyPlayed,
     required bool isWithLyrics,
   }) => [
     // 搜尋排第一;清單為空時沒有東西可搜尋。
-    if (tracks.isNotEmpty)
+    if (hasTracks)
       MoreMenuEntry(
         icon: SvgIcon(Assets.icon.search),
         label: l10n.music_search,
@@ -289,7 +281,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         },
       ),
     // 清單為空時沒有東西可編輯 / 排序 / 清空,不顯示。
-    if (tracks.isNotEmpty) ...[
+    if (hasTracks) ...[
       if (isRecentlyPlayed)
         MoreMenuEntry(
           icon: const Icon(Icons.delete_sweep_outlined),
