@@ -30,7 +30,7 @@ class LyricsEditToolPage extends ConsumerWidget {
 
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.lyrics_edit)),
+      appBar: AppBar(title: Text(l10n.tools_lyrics_view_edit)),
       body: Center(
         child: library.isLoading
             ? const CircularProgressIndicator()

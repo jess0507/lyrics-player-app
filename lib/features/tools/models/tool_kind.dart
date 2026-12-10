@@ -21,7 +21,7 @@ enum ToolKind {
 
   String label(AppLocalizations l10n) => switch (this) {
     lyrics => l10n.tools_lyrics,
-    lyricsEdit => l10n.lyrics_edit,
+    lyricsEdit => l10n.tools_lyrics_view_edit,
     cover => l10n.cover_edit,
   };
 
