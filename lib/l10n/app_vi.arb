@@ -284,6 +284,7 @@
   "playlist_name_hint": "Tên danh sách phát",
   "playlist_rename": "Đổi tên",
   "playlist_delete": "Xóa danh sách phát",
+  "playlist_delete_title": "Xóa danh sách phát?",
   "playlist_delete_confirm": "Xóa \"{name}\"?",
   "playlist_add_to": "Thêm vào danh sách phát",
   "playlist_add_to_favorites": "Thêm vào Yêu thích",

@@ -1833,6 +1833,12 @@ abstract class AppLocalizations {
   /// **'Delete playlist'**
   String get playlist_delete;
 
+  /// No description provided for @playlist_delete_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete playlist?'**
+  String get playlist_delete_title;
+
   /// No description provided for @playlist_delete_confirm.
   ///
   /// In en, this message translates to:

@@ -881,6 +881,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlist_delete => '刪除播放清單';
 
   @override
+  String get playlist_delete_title => '刪除播放清單?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return '確定要刪除「$name」嗎?';
   }
@@ -1933,6 +1936,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get playlist_delete => '删除播放列表';
 
   @override
+  String get playlist_delete_title => '删除播放列表?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return '确定要删除“$name”吗?';
   }
@@ -2983,6 +2989,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get playlist_delete => '刪除播放清單';
+
+  @override
+  String get playlist_delete_title => '刪除播放清單?';
 
   @override
   String playlist_delete_confirm(String name) {

@@ -353,6 +353,7 @@
   "playlist_name_hint": "Playlist name",
   "playlist_rename": "Rename",
   "playlist_delete": "Delete playlist",
+  "playlist_delete_title": "Delete playlist?",
   "playlist_delete_confirm": "Delete \"{name}\"?",
   "@playlist_delete_confirm": {
     "placeholders": {

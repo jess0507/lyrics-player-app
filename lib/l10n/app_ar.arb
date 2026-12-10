@@ -284,6 +284,7 @@
   "playlist_name_hint": "اسم قائمة التشغيل",
   "playlist_rename": "إعادة تسمية",
   "playlist_delete": "حذف قائمة التشغيل",
+  "playlist_delete_title": "حذف قائمة التشغيل؟",
   "playlist_delete_confirm": "حذف \"{name}\"؟",
   "playlist_add_to": "إضافة إلى قائمة التشغيل",
   "playlist_add_to_favorites": "إضافة إلى المفضلة",

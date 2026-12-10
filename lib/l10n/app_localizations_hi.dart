@@ -935,6 +935,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get playlist_delete => 'प्लेलिस्ट हटाएं';
 
   @override
+  String get playlist_delete_title => 'प्लेलिस्ट हटाएं?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return '\"$name\" हटाएं?';
   }

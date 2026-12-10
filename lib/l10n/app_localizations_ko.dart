@@ -895,6 +895,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playlist_delete => '재생목록 삭제';
 
   @override
+  String get playlist_delete_title => '재생목록을 삭제할까요?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return '\"$name\"을(를) 삭제할까요?';
   }

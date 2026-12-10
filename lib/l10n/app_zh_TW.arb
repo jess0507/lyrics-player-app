@@ -284,6 +284,7 @@
   "playlist_name_hint": "播放清單名稱",
   "playlist_rename": "重新命名",
   "playlist_delete": "刪除播放清單",
+  "playlist_delete_title": "刪除播放清單?",
   "playlist_delete_confirm": "確定要刪除「{name}」嗎?",
   "playlist_add_to": "加入播放清單",
   "playlist_add_to_favorites": "加入我的最愛",

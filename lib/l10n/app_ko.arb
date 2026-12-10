@@ -284,6 +284,7 @@
   "playlist_name_hint": "재생목록 이름",
   "playlist_rename": "이름 변경",
   "playlist_delete": "재생목록 삭제",
+  "playlist_delete_title": "재생목록을 삭제할까요?",
   "playlist_delete_confirm": "\"{name}\"을(를) 삭제할까요?",
   "playlist_add_to": "재생목록에 추가",
   "playlist_add_to_favorites": "즐겨찾기에 추가",

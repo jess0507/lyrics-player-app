@@ -284,6 +284,7 @@
   "playlist_name_hint": "प्लेलिस्ट का नाम",
   "playlist_rename": "नाम बदलें",
   "playlist_delete": "प्लेलिस्ट हटाएं",
+  "playlist_delete_title": "प्लेलिस्ट हटाएं?",
   "playlist_delete_confirm": "\"{name}\" हटाएं?",
   "playlist_add_to": "प्लेलिस्ट में जोड़ें",
   "playlist_add_to_favorites": "पसंदीदा में जोड़ें",

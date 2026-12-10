@@ -890,6 +890,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playlist_delete => 'プレイリストを削除';
 
   @override
+  String get playlist_delete_title => 'プレイリストを削除しますか?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return '「$name」を削除しますか?';
   }

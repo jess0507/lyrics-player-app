@@ -932,6 +932,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get playlist_delete => 'Hapus playlist';
 
   @override
+  String get playlist_delete_title => 'Hapus playlist?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return 'Hapus \"$name\"?';
   }

@@ -284,6 +284,7 @@
   "playlist_name_hint": "Nome playlist",
   "playlist_rename": "Rinomina",
   "playlist_delete": "Elimina playlist",
+  "playlist_delete_title": "Eliminare la playlist?",
   "playlist_delete_confirm": "Eliminare «{name}»?",
   "playlist_add_to": "Aggiungi alla playlist",
   "playlist_add_to_favorites": "Aggiungi ai Preferiti",

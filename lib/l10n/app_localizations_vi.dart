@@ -935,6 +935,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playlist_delete => 'Xóa danh sách phát';
 
   @override
+  String get playlist_delete_title => 'Xóa danh sách phát?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return 'Xóa \"$name\"?';
   }

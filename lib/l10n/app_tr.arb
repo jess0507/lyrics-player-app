@@ -284,6 +284,7 @@
   "playlist_name_hint": "Çalma listesi adı",
   "playlist_rename": "Yeniden adlandır",
   "playlist_delete": "Çalma listesini sil",
+  "playlist_delete_title": "Çalma listesi silinsin mi?",
   "playlist_delete_confirm": "\"{name}\" silinsin mi?",
   "playlist_add_to": "Çalma listesine ekle",
   "playlist_add_to_favorites": "Favorilere ekle",
