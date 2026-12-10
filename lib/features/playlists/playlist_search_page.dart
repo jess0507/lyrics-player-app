@@ -26,6 +26,7 @@ import 'package:seek_player/features/playlists/widgets/search_lyrics_online_resu
 import 'package:seek_player/features/tools/widgets/track_search_field.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/track_list_tile.dart';
+import 'package:seek_player/shared/widgets/visible_area_padding.dart';
 
 /// 曲目搜尋頁:輸入關鍵字後列出符合的曲目(標題或歌手),命中的片段標成主題色。
 /// 從媒體庫進入、搜尋整個音樂庫時,另外列出名稱符合的播放清單。
@@ -209,11 +210,19 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
 
     if (query.isEmpty) {
       if (!widget.isTabRoot) {
-        return PlaylistSearchHint(message: l10n.playlist_search_hint);
+        return VisibleAreaPadding(
+          child: PlaylistSearchHint(message: l10n.playlist_search_hint),
+        );
       }
-      // 搜尋分頁尚未輸入時只列搜尋紀錄(沒有紀錄就留白);中央的提示面板先不顯示。
+      // 搜尋分頁尚未輸入時列出搜尋紀錄;連紀錄都沒有就在中央顯示提示面板,
+      // 說明這裡能搜什麼,不留一片空白。
       final history = ref.watch(searchHistoryProvider);
-      if (history.isEmpty) return const SizedBox.shrink();
+      if (history.isEmpty) {
+        // 鍵盤與底部導覽列都蓋在頁面上,扣掉被蓋住的高度才會落在可見範圍正中。
+        return VisibleAreaPadding(
+          child: PlaylistSearchHint(message: l10n.search_tab_hint),
+        );
+      }
       // 用 ListView 讓鍵盤開著、紀錄又多時仍可捲動。
       return ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -240,7 +249,7 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
       final noResult = PlaylistSearchHint(
         message: l10n.playlist_search_no_result,
       );
-      if (!widget.isTabRoot) return noResult;
+      if (!widget.isTabRoot) return VisibleAreaPadding(child: noResult);
       return ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
