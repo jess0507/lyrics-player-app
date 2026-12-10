@@ -30,7 +30,17 @@ class SeekPlayerApp extends ConsumerWidget {
     // 接住從檔案管理員等 App「開啟工具」／分享叫進來的音訊檔，見
     // ExternalFileOpenService。
     ref.watch(externalFileOpenServiceProvider);
-    final settings = ref.watch(settingsControllerProvider);
+    // 只訂閱 MaterialApp 用到的欄位:調快轉秒數等其他設定不必重建整個 app
+    // (也省掉重新產生兩份 ThemeData)。
+    final locale = ref.watch(
+      settingsControllerProvider.select((s) => s.locale),
+    );
+    final seedColor = ref.watch(
+      settingsControllerProvider.select((s) => s.seedColor),
+    );
+    final themeMode = ref.watch(
+      settingsControllerProvider.select((s) => s.themeMode),
+    );
     final router = ref.watch(routerProvider);
     // 不用 routerConfig,改分別傳入以換掉返回鍵 dispatcher,
     // 見 SafeRootBackButtonDispatcher。
@@ -41,10 +51,10 @@ class SeekPlayerApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: settings.locale,
-      theme: AppTheme.light(settings.seedColor),
-      darkTheme: AppTheme.dark(settings.seedColor),
-      themeMode: settings.themeMode,
+      locale: locale,
+      theme: AppTheme.light(seedColor),
+      darkTheme: AppTheme.dark(seedColor),
+      themeMode: themeMode,
       routerDelegate: router.routerDelegate,
       routeInformationParser: router.routeInformationParser,
       routeInformationProvider: router.routeInformationProvider,
