@@ -22,6 +22,7 @@ import 'package:seek_player/features/tools/widgets/track_search_field.dart';
 import 'package:seek_player/features/tools/widgets/folder_menu_button.dart';
 import 'package:seek_player/features/tools/widgets/track_sort_sheet.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/keyboard_overlay_scope.dart';
 
 /// 工具的選曲頁:列出本地音樂,可依資料夾篩選、搜尋、排序,
 /// 或從系統選檔器挑檔(對回曲庫中的曲目);點曲目後進 [tool] 的編輯頁。
@@ -181,94 +182,98 @@ class _ToolTrackPickerPageState extends ConsumerState<ToolTrackPickerPage> {
     // 每列顯示檔案大小用。
     final stats = ref.watch(trackFileStatsProvider).valueOrNull ?? const {};
 
-    return PopScope(
-      // 搜尋中按返回只關閉搜尋、回到原本的頂欄,不離開本頁。
-      canPop: !_searching,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _toggleSearch();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          // 搜尋中的返回只關閉搜尋,不離開本頁。
-          leading: _searching ? BackButton(onPressed: _toggleSearch) : null,
-          // 搜尋欄緊鄰返回鍵:返回鍵縮到最小點擊尺寸 48(預設 56 會在
-          // 箭頭右側多出空白),並取消標題間距。
-          leadingWidth: _searching ? 48 : null,
-          titleSpacing: _searching ? 0 : null,
-          title: _searching
-              ? TrackSearchField(
-                  controller: _searchController,
-                  onChanged: _picker.setQuery,
+    return KeyboardOverlayScope(
+      child: PopScope(
+        // 搜尋中按返回只關閉搜尋、回到原本的頂欄,不離開本頁。
+        canPop: !_searching,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _toggleSearch();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            // 搜尋中的返回只關閉搜尋,不離開本頁。
+            leading: _searching ? BackButton(onPressed: _toggleSearch) : null,
+            // 搜尋欄緊鄰返回鍵:返回鍵縮到最小點擊尺寸 48(預設 56 會在
+            // 箭頭右側多出空白),並取消標題間距。
+            leadingWidth: _searching ? 48 : null,
+            titleSpacing: _searching ? 0 : null,
+            title: _searching
+                ? TrackSearchField(
+                    controller: _searchController,
+                    onChanged: _picker.setQuery,
+                  )
+                : Text(l10n.tools_select_audio),
+            // 搜尋欄右側留白,不貼齊螢幕邊緣。
+            actions: [if (_searching) const SizedBox(width: 16)],
+          ),
+          body: picker.sourceCount == 0
+              ? Center(
+                  // 匯入後重掃時曲庫短暫為空,顯示讀取中而非「尚無音樂」。
+                  child:
+                      ref.watch(musicLibraryProvider.select((l) => l.isLoading))
+                      ? const CircularProgressIndicator()
+                      : Text(l10n.music_empty),
                 )
-              : Text(l10n.tools_select_audio),
-          // 搜尋欄右側留白,不貼齊螢幕邊緣。
-          actions: [if (_searching) const SizedBox(width: 16)],
-        ),
-        body: picker.sourceCount == 0
-            ? Center(
-                // 匯入後重掃時曲庫短暫為空,顯示讀取中而非「尚無音樂」。
-                child:
-                    ref.watch(musicLibraryProvider.select((l) => l.isLoading))
-                    ? const CircularProgressIndicator()
-                    : Text(l10n.music_empty),
-              )
-            : Column(
-                children: [
-                  TrackPickerToolbar(
-                    folderButton: FolderMenuButton(
-                      folders: picker.folders,
-                      totalCount: picker.sourceCount,
-                      selected: picker.folder,
-                      onSelected: (path) {
-                        // option = 是否選「全部」;不送資料夾路徑。
-                        logAnalyticsAction(
-                          ToolsAction.filterFolder,
-                          source: AnalyticsSource.toolPicker,
-                          option: path == null,
-                        );
-                        _picker.setFolder(path);
-                      },
-                    ),
-                    onSearch: _toggleSearch,
-                    onSort: _editSort,
-                    actions: [
-                      // 「編輯歌詞」從檔案選擇的是歌詞檔(直接編輯),
-                      // 其他工具選的是音檔(對回曲庫中的曲目)。
-                      if (widget.tool == ToolKind.lyricsEdit)
-                        IconButton(
-                          icon: const Icon(Icons.folder_outlined),
-                          tooltip: l10n.lyrics_edit_open_file,
-                          onPressed: _openLyricsFile,
-                        )
-                      else
-                        IconButton(
-                          icon: const Icon(Icons.folder_outlined),
-                          tooltip: l10n.tools_pick_from_files,
-                          onPressed: _picking ? null : _pickFromFiles,
-                        ),
-                    ],
-                  ),
-                  if (_picking) const LinearProgressIndicator(),
-                  Expanded(
-                    child: visibleTracks.isEmpty
-                        ? Center(child: Text(l10n.playlist_search_no_result))
-                        : ListView.builder(
-                            itemCount: visibleTracks.length,
-                            itemBuilder: (context, index) {
-                              final track = visibleTracks[index];
-                              return TrackPickerTile(
-                                key: ValueKey(track.trackId),
-                                track: track,
-                                stat: stats[track.filePath],
-                                audio: audio,
-                                onTap: () =>
-                                    _open(track, source: AnalyticsSource.list),
-                              );
-                            },
+              : Column(
+                  children: [
+                    TrackPickerToolbar(
+                      folderButton: FolderMenuButton(
+                        folders: picker.folders,
+                        totalCount: picker.sourceCount,
+                        selected: picker.folder,
+                        onSelected: (path) {
+                          // option = 是否選「全部」;不送資料夾路徑。
+                          logAnalyticsAction(
+                            ToolsAction.filterFolder,
+                            source: AnalyticsSource.toolPicker,
+                            option: path == null,
+                          );
+                          _picker.setFolder(path);
+                        },
+                      ),
+                      onSearch: _toggleSearch,
+                      onSort: _editSort,
+                      actions: [
+                        // 「編輯歌詞」從檔案選擇的是歌詞檔(直接編輯),
+                        // 其他工具選的是音檔(對回曲庫中的曲目)。
+                        if (widget.tool == ToolKind.lyricsEdit)
+                          IconButton(
+                            icon: const Icon(Icons.folder_outlined),
+                            tooltip: l10n.lyrics_edit_open_file,
+                            onPressed: _openLyricsFile,
+                          )
+                        else
+                          IconButton(
+                            icon: const Icon(Icons.folder_outlined),
+                            tooltip: l10n.tools_pick_from_files,
+                            onPressed: _picking ? null : _pickFromFiles,
                           ),
-                  ),
-                ],
-              ),
+                      ],
+                    ),
+                    if (_picking) const LinearProgressIndicator(),
+                    Expanded(
+                      child: visibleTracks.isEmpty
+                          ? Center(child: Text(l10n.playlist_search_no_result))
+                          : ListView.builder(
+                              itemCount: visibleTracks.length,
+                              itemBuilder: (context, index) {
+                                final track = visibleTracks[index];
+                                return TrackPickerTile(
+                                  key: ValueKey(track.trackId),
+                                  track: track,
+                                  stat: stats[track.filePath],
+                                  audio: audio,
+                                  onTap: () => _open(
+                                    track,
+                                    source: AnalyticsSource.list,
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
