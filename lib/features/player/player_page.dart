@@ -17,6 +17,7 @@ import 'package:seek_player/features/player/widgets/seek_bar.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/models/player_default_tab.dart';
 import 'package:seek_player/shared/providers/settings_controller.dart';
+import 'package:seek_player/shared/widgets/keyboard_overlay_scope.dart';
 import 'package:seek_player/shared/widgets/marquee_text.dart';
 
 class PlayerPage extends ConsumerWidget {
@@ -43,7 +44,9 @@ class PlayerPage extends ConsumerWidget {
     final title = mediaItem?.title ?? l10n.player_nothing_playing;
     final artist = mediaItem?.artist ?? '';
 
-    return _FrozenViewInsets(
+    // 鍵盤只服務覆蓋其上的 bottom sheet / dialog(線上搜尋歌詞、新增書籤),
+    // 播放頁本身不隨鍵盤變動。
+    return KeyboardOverlayScope(
       child: PlayerBackground(
         trackId: mediaItem?.id,
         child: Scaffold(
@@ -120,32 +123,6 @@ class PlayerPage extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// 把 viewInsets 凍結為零:鍵盤只服務覆蓋其上的 bottom sheet / dialog(線上
-/// 搜尋歌詞、新增書籤),播放頁子樹用不到鍵盤 inset。底部 padding 也一併固定
-/// 為 viewPadding.bottom:edge-to-edge 下鍵盤升起時 padding.bottom 會縮到零,
-/// 底部的 SafeArea 跟著變矮,整個播放頁會往下跳一截。
-/// 抽成獨立 widget 讓 MediaQuery 依賴
-/// 止於此層——鍵盤動畫期間只有本 widget 重建;[child] 是同一個實例、提供
-/// 的 data 值也不變,整個播放頁子樹(AppBar / 封面 / 控制列)維持靜止,
-/// 不會每 frame 重建。
-class _FrozenViewInsets extends StatelessWidget {
-  const _FrozenViewInsets({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    return MediaQuery(
-      data: mq.copyWith(
-        viewInsets: EdgeInsets.zero,
-        padding: mq.padding.copyWith(bottom: mq.viewPadding.bottom),
-      ),
-      child: child,
     );
   }
 }
