@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// 「媒體庫」在底部導覽的分支索引(見 app_router 的 branches 順序)。
-const int kLibraryBranchIndex = 1;
+const int kLibraryBranchIndex = 0;
 
 /// 把「媒體庫」當成首頁:在工具 / 搜尋 / 個人分頁的根頁按系統返回鍵時,
 /// 先切回媒體庫分頁而不是直接離開 app;在媒體庫根頁再按一次才離開。

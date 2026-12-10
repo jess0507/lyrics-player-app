@@ -62,64 +62,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           //     ),
           //   ],
           // ),
-          // 「工具」分頁:先選工具,再進選曲頁對單首曲目執行。
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/tools',
-                builder: (context, state) => const ToolsPage(),
-                routes: [
-                  // 工具頁「任務」卡片的曲目清單。留在 shell 內,
-                  // 保留底部導覽列;需排在 `:tool` 之前,以免被當成工具名稱。
-                  GoRoute(
-                    path: 'output/tasks',
-                    builder: (context, state) => const OutputTasksPage(),
-                  ),
-                  // 選曲頁與編輯頁全螢幕顯示:掛在 root navigator,
-                  // 蓋過 shell 的底部導覽列。
-                  GoRoute(
-                    path: ':tool',
-                    parentNavigatorKey: rootNavigatorKey,
-                    // 未知的工具名稱退回工具頁。
-                    redirect: (context, state) =>
-                        ToolKind.fromName(state.pathParameters['tool']) == null
-                        ? '/tools'
-                        : null,
-                    builder: (context, state) => ToolTrackPickerPage(
-                      tool: ToolKind.fromName(state.pathParameters['tool'])!,
-                    ),
-                    routes: [
-                      // 選完曲目後依工具進對應的編輯頁(製作歌詞 / 編輯歌詞 / 封面)。
-                      GoRoute(
-                        path: ':trackId',
-                        parentNavigatorKey: rootNavigatorKey,
-                        builder: (context, state) {
-                          final trackId = state.pathParameters['trackId']!;
-                          final track = state.extra as Track?;
-                          return switch (ToolKind.fromName(
-                            state.pathParameters['tool'],
-                          )!) {
-                            ToolKind.lyrics => LyricsEditorPage(
-                              trackId: trackId,
-                              initialTrack: track,
-                            ),
-                            ToolKind.lyricsEdit => LyricsEditToolPage(
-                              trackId: trackId,
-                              initialTrack: track,
-                            ),
-                            ToolKind.cover => CoverEditorPage(
-                              trackId: trackId,
-                              initialTrack: track,
-                            ),
-                          };
-                        },
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
           // 「媒體庫」分頁:本地音樂與播放清單合併,頁內以 tag 切換。
           StatefulShellBranch(
             routes: [
@@ -180,6 +122,64 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: PlaylistSearchPage.searchTabPath,
                 builder: (context, state) =>
                     const PlaylistSearchPage(playlistId: null, isTabRoot: true),
+              ),
+            ],
+          ),
+          // 「工具」分頁:先選工具,再進選曲頁對單首曲目執行。
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/tools',
+                builder: (context, state) => const ToolsPage(),
+                routes: [
+                  // 工具頁「任務」卡片的曲目清單。留在 shell 內,
+                  // 保留底部導覽列;需排在 `:tool` 之前,以免被當成工具名稱。
+                  GoRoute(
+                    path: 'output/tasks',
+                    builder: (context, state) => const OutputTasksPage(),
+                  ),
+                  // 選曲頁與編輯頁全螢幕顯示:掛在 root navigator,
+                  // 蓋過 shell 的底部導覽列。
+                  GoRoute(
+                    path: ':tool',
+                    parentNavigatorKey: rootNavigatorKey,
+                    // 未知的工具名稱退回工具頁。
+                    redirect: (context, state) =>
+                        ToolKind.fromName(state.pathParameters['tool']) == null
+                        ? '/tools'
+                        : null,
+                    builder: (context, state) => ToolTrackPickerPage(
+                      tool: ToolKind.fromName(state.pathParameters['tool'])!,
+                    ),
+                    routes: [
+                      // 選完曲目後依工具進對應的編輯頁(製作歌詞 / 編輯歌詞 / 封面)。
+                      GoRoute(
+                        path: ':trackId',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) {
+                          final trackId = state.pathParameters['trackId']!;
+                          final track = state.extra as Track?;
+                          return switch (ToolKind.fromName(
+                            state.pathParameters['tool'],
+                          )!) {
+                            ToolKind.lyrics => LyricsEditorPage(
+                              trackId: trackId,
+                              initialTrack: track,
+                            ),
+                            ToolKind.lyricsEdit => LyricsEditToolPage(
+                              trackId: trackId,
+                              initialTrack: track,
+                            ),
+                            ToolKind.cover => CoverEditorPage(
+                              trackId: trackId,
+                              initialTrack: track,
+                            ),
+                          };
+                        },
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

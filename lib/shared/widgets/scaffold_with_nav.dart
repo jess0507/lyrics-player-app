@@ -59,14 +59,6 @@ class ScaffoldWithNav extends StatelessWidget {
                 // 未選中:淡灰線條 icon;選中:同一個圖形填滿 + 主題色偏移陰影。
                 // 每個分頁都挑有「線條 / 實心」成對的圖形,選中時才看得出填滿。
                 destinations: [
-                  // 工具:自繪的星芒,尖角改成圓頭(Material 的 auto_awesome 太尖)。
-                  NavigationDestination(
-                    icon: SvgIcon(Assets.icon.sparkleOutline),
-                    selectedIcon: NavSelectedIcon(
-                      child: SvgIcon(Assets.icon.sparkleFilled),
-                    ),
-                    label: l10n.tab_tools,
-                  ),
                   // 媒體庫(本地音樂 + 播放清單):沿用 app logo 的音符,
                   // 未選中為線條版、選中為原本的實心版。
                   NavigationDestination(
@@ -83,6 +75,14 @@ class ScaffoldWithNav extends StatelessWidget {
                       child: SvgIcon(Assets.icon.searchFilled),
                     ),
                     label: l10n.music_search,
+                  ),
+                  // 工具:自繪的星芒,尖角改成圓頭(Material 的 auto_awesome 太尖)。
+                  NavigationDestination(
+                    icon: SvgIcon(Assets.icon.sparkleOutline),
+                    selectedIcon: NavSelectedIcon(
+                      child: SvgIcon(Assets.icon.sparkleFilled),
+                    ),
+                    label: l10n.tab_tools,
                   ),
                   NavigationDestination(
                     icon: const Icon(Icons.person_outline_rounded),

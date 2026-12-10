@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seek_player/shared/widgets/back_to_library_scope.dart';
 
-/// 與 app_router 相同的分支順序:工具(0)、媒體庫(1)、個人(2)。
+/// 與 app_router 相同的分支順序:媒體庫(0)、工具(1)、個人(2)。
 GoRouter _buildRouter() {
   return GoRouter(
     initialLocation: '/library',
@@ -16,6 +16,14 @@ GoRouter _buildRouter() {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/library',
+                builder: (context, state) => const Text('library'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/tools',
                 builder: (context, state) => const Text('tools'),
                 routes: [
@@ -24,14 +32,6 @@ GoRouter _buildRouter() {
                     builder: (context, state) => const Text('tasks'),
                   ),
                 ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/library',
-                builder: (context, state) => const Text('library'),
               ),
             ],
           ),
