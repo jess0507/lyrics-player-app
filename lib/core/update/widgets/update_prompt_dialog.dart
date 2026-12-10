@@ -37,6 +37,8 @@ class UpdatePromptDialog extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     return Dialog(
       clipBehavior: Clip.antiAlias,
+      // 自訂版面,寬度由內容(上限 320)決定,不跟主題的寬版 dialog。
+      constraints: const BoxConstraints(minWidth: 280),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 320),

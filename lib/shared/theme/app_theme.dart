@@ -95,7 +95,39 @@ class AppTheme {
         iconSize: 36,
       ),
     );
-    return theme.copyWith(navigationBarTheme: _navigationBarTheme(scheme));
+    return theme.copyWith(
+      navigationBarTheme: _navigationBarTheme(scheme),
+      // ThemeData.textTheme 本身只有顏色與字型,字級要等 Theme.of(context)
+      // 依語系 localize 後才補上;這裡先併入字級,否則 dialog 文字會退回 14。
+      dialogTheme: _dialogTheme(
+        scheme,
+        theme.typography.englishLike.merge(theme.textTheme),
+      ),
+    );
+  }
+
+  /// 對話框:大圓角、粗體標題、偏淡的內文,寬度撐到接近螢幕寬。
+  /// 全 app 的 AlertDialog 共用,各 dialog 不必再自己指定;
+  /// 底部按鈕用 `DialogActionButton`。
+  static DialogThemeData _dialogTheme(ColorScheme scheme, TextTheme textTheme) {
+    return DialogThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      // 左右只留 36;AlertDialog 預設會縮到內容的最小寬度(280),看起來偏窄,
+      // 這裡把最小寬度拉到上限,實際寬度就是「螢幕寬 − 邊距」,最寬 560。
+      insetPadding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
+      constraints: const BoxConstraints(minWidth: 560, maxWidth: 560),
+      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      // 字級刻意自訂成 20:介於 titleMedium(16)與 titleLarge(22)之間,
+      // 對照參考截圖的比例(標題只比內文、按鈕大一點)。
+      titleTextStyle: textTheme.titleLarge?.copyWith(
+        color: scheme.onSurface,
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+      ),
+      contentTextStyle: textTheme.bodyLarge?.copyWith(
+        color: scheme.onSurfaceVariant,
+      ),
+    );
   }
 
   /// 底部導覽:只顯示 icon,選中項不畫指示器底色。未選中用偏淡的灰
