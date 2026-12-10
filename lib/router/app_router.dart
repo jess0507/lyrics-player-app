@@ -20,6 +20,7 @@ import 'package:seek_player/features/tools/lyrics_editor_page.dart';
 import 'package:seek_player/features/tools/models/tool_kind.dart';
 import 'package:seek_player/features/tools/tool_track_picker_page.dart';
 import 'package:seek_player/features/tools/tools_page.dart';
+import 'package:seek_player/shared/widgets/back_to_library_scope.dart';
 import 'package:seek_player/shared/widgets/scaffold_with_nav.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -67,7 +68,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/tools',
-                builder: (context, state) => const ToolsPage(),
+                builder: (context, state) =>
+                    const BackToLibraryScope(child: ToolsPage()),
                 routes: [
                   // 工具頁「任務」卡片的曲目清單。留在 shell 內,
                   // 保留底部導覽列;需排在 `:tool` 之前,以免被當成工具名稱。
@@ -178,8 +180,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: PlaylistSearchPage.searchTabPath,
-                builder: (context, state) =>
-                    const PlaylistSearchPage(playlistId: null, isTabRoot: true),
+                builder: (context, state) => const BackToLibraryScope(
+                  child: PlaylistSearchPage(playlistId: null, isTabRoot: true),
+                ),
               ),
             ],
           ),
@@ -187,7 +190,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/profile',
-                builder: (context, state) => const ProfilePage(),
+                builder: (context, state) =>
+                    const BackToLibraryScope(child: ProfilePage()),
                 // 子頁全螢幕顯示:掛在 root navigator,蓋過 shell 的底部導覽列。
                 routes: [
                   GoRoute(
