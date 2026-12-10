@@ -124,8 +124,11 @@ class PlayerPage extends ConsumerWidget {
   }
 }
 
-/// 把 viewInsets 凍結為零:鍵盤只服務覆蓋其上的 bottom sheet(線上搜尋
-/// 歌詞),播放頁子樹用不到鍵盤 inset。抽成獨立 widget 讓 MediaQuery 依賴
+/// 把 viewInsets 凍結為零:鍵盤只服務覆蓋其上的 bottom sheet / dialog(線上
+/// 搜尋歌詞、新增書籤),播放頁子樹用不到鍵盤 inset。底部 padding 也一併固定
+/// 為 viewPadding.bottom:edge-to-edge 下鍵盤升起時 padding.bottom 會縮到零,
+/// 底部的 SafeArea 跟著變矮,整個播放頁會往下跳一截。
+/// 抽成獨立 widget 讓 MediaQuery 依賴
 /// 止於此層——鍵盤動畫期間只有本 widget 重建;[child] 是同一個實例、提供
 /// 的 data 值也不變,整個播放頁子樹(AppBar / 封面 / 控制列)維持靜止,
 /// 不會每 frame 重建。
@@ -136,8 +139,12 @@ class _FrozenViewInsets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
     return MediaQuery(
-      data: MediaQuery.of(context).copyWith(viewInsets: EdgeInsets.zero),
+      data: mq.copyWith(
+        viewInsets: EdgeInsets.zero,
+        padding: mq.padding.copyWith(bottom: mq.viewPadding.bottom),
+      ),
       child: child,
     );
   }
