@@ -3,19 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
-import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
-import 'package:seek_player/features/playlists/models/track_folder.dart';
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_add_tracks_list.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_edit_tracks_list.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_remove_all_button.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_select_all_button.dart';
-import 'package:seek_player/features/tools/models/track_file_stat.dart';
+import 'package:seek_player/features/tools/models/track_picker_source.dart';
+import 'package:seek_player/features/tools/models/track_picker_state.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
-import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
-import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
+import 'package:seek_player/features/tools/providers/track_picker_controller.dart';
 import 'package:seek_player/features/tools/widgets/folder_menu_button.dart';
 import 'package:seek_player/features/tools/widgets/track_picker_toolbar.dart';
 import 'package:seek_player/features/tools/widgets/track_search_field.dart';
@@ -76,33 +74,21 @@ class PlaylistAddTracksPage extends ConsumerStatefulWidget {
 }
 
 class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
-  /// 進入「增加項目」頁面當下尚未加入的曲目快照；固定不隨後續加入/移除變動,
-  /// 讓使用者能在同一份清單裡自由切換加入/移除,不會因為狀態改變而消失。
-  late final List<Track> _initialNotAddedTracks;
+  /// 曲目來源:「編輯播放清單」為已加入的曲目(依清單順序),「增加項目」為
+  /// 進頁當下尚未加入的曲目快照(見 playlistAddCandidatesProvider)。
+  /// 資料夾 / 搜尋 / 排序條件與篩選排序後的清單都在 controller。
+  late final TrackPickerSource _source = (
+    kind: widget.reorderable
+        ? TrackPickerSourceKind.playlistTracks
+        : TrackPickerSourceKind.playlistCandidates,
+    playlistId: widget.playlistId,
+  );
 
-  /// 資料夾篩選路徑;null 代表全部。
-  String? _folder;
+  TrackPickerController get _picker =>
+      ref.read(trackPickerControllerProvider(_source).notifier);
 
-  /// 「編輯播放清單」預設依清單順序(可拖曳);「增加項目」依加入時間。
-  late var _sort = widget.reorderable
-      ? const TrackSort(field: TrackSortField.custom)
-      : const TrackSort();
   var _searching = false;
   final _searchController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    final tracks = ref.read(musicLibraryProvider).valueOrNull ?? const [];
-    final playlists = ref.read(playlistsProvider).valueOrNull ?? const [];
-    final playlist = playlists
-        .where((p) => p.id == widget.playlistId)
-        .firstOrNull;
-    final addedIds = playlist?.trackIds.toSet() ?? const <String>{};
-    _initialNotAddedTracks = tracks
-        .where((t) => !addedIds.contains(t.trackId))
-        .toList();
-  }
 
   @override
   void dispose() {
@@ -113,7 +99,7 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
   Future<void> _editSort() async {
     final sort = await showTrackSortSheet(
       context,
-      current: _sort,
+      current: ref.read(trackPickerControllerProvider(_source)).sort,
       // 「編輯播放清單」多提供清單順序(唯一可拖曳排序的排序方式)。
       fields: widget.reorderable ? TrackSortField.forPlaylist : null,
     );
@@ -123,7 +109,7 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
       source: _analyticsSource,
       option: sort.field,
     );
-    if (mounted) setState(() => _sort = sort);
+    if (mounted) _picker.setSort(sort);
   }
 
   /// 事件來源:「編輯播放清單」或「增加項目」版面。
@@ -139,28 +125,24 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
         logAnalyticsAction(PlaylistAction.search, source: _analyticsSource);
       }
       _searchController.clear();
+      _picker.setQuery('');
     }
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final tracks = ref.watch(musicLibraryProvider).valueOrNull ?? const [];
+    final libraryEmpty = ref.watch(
+      musicLibraryProvider.select((l) => l.valueOrNull?.isEmpty ?? true),
+    );
     final playlists = ref.watch(playlistsProvider).valueOrNull ?? const [];
     final playlist = playlists
         .where((p) => p.id == widget.playlistId)
         .firstOrNull;
-    final trackIds = playlist?.trackIds ?? const <String>[];
-    final addedIds = trackIds.toSet();
+    final addedIds = playlist?.trackIds.toSet() ?? const <String>{};
     final audio = ref.watch(audioPlayerServiceProvider);
-
-    // 「編輯播放清單」只列出已加入的曲目，依既有順序排列，供拖曳調整；
-    // 找不到對應曲目（檔案已刪除）者略過，與 playlistTracksProvider 行為一致。
-    final tracksById = {for (final t in tracks) t.trackId: t};
-    final addedTracks = <Track>[
-      for (final id in trackIds)
-        if (tracksById[id] != null) tracksById[id]!,
-    ];
+    // 資料夾分組、篩選、排序都在 controller 算好,這裡只負責畫。
+    final picker = ref.watch(trackPickerControllerProvider(_source));
 
     void toggle(String trackId, bool added) {
       final repo = ref.read(playlistRepositoryProvider);
@@ -195,7 +177,7 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
           title: searching
               ? TrackSearchField(
                   controller: _searchController,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: _picker.setQuery,
                 )
               : Text(
                   widget.reorderable
@@ -207,97 +189,38 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
           // 搜尋欄右側留白,不貼齊螢幕邊緣。
           actions: [if (searching) const SizedBox(width: 16)],
         ),
-        body: tracks.isEmpty
+        body: libraryEmpty
             ? _EmptyMessage(text: l10n.music_empty)
             : SafeArea(
                 top: false,
-                child: widget.reorderable
-                    ? (addedTracks.isEmpty
-                          ? _EmptyMessage(text: l10n.playlist_empty)
-                          : _buildFilteredList(
-                              l10n,
-                              source: addedTracks,
-                              toolbarActions: (visible) => [
-                                PlaylistRemoveAllButton(
-                                  playlistId: widget.playlistId,
-                                  tracks: visible,
-                                  analyticsSource: _analyticsSource,
-                                ),
-                              ],
-                              listBuilder: (visible, reorderable) =>
-                                  PlaylistEditTracksList(
-                                    playlistId: widget.playlistId,
-                                    addedTracks: visible,
-                                    audio: audio,
-                                    reorderable: reorderable,
-                                    onRemove: (trackId) =>
-                                        toggle(trackId, true),
-                                  ),
-                            ))
-                    : (_initialNotAddedTracks.isEmpty
-                          ? _EmptyMessage(text: l10n.playlist_all_added)
-                          : _buildFilteredList(
-                              l10n,
-                              source: _initialNotAddedTracks,
-                              toolbarActions: (visible) => [
-                                PlaylistSelectAllButton(
-                                  playlistId: widget.playlistId,
-                                  tracks: visible,
-                                  addedIds: addedIds,
-                                  analyticsSource: _analyticsSource,
-                                ),
-                              ],
-                              listBuilder: (visible, _) =>
-                                  PlaylistAddTracksList(
-                                    tracks: visible,
-                                    addedIds: addedIds,
-                                    audio: audio,
-                                    onToggle: toggle,
-                                  ),
-                            )),
+                child: picker.sourceCount == 0
+                    ? _EmptyMessage(
+                        text: widget.reorderable
+                            ? l10n.playlist_empty
+                            : l10n.playlist_all_added,
+                      )
+                    : _buildFilteredList(l10n, picker, addedIds, audio, toggle),
               ),
       ),
     );
   }
 
-  /// 工具列(資料夾 / 搜尋 / 排序)+ 由 [source] 篩選、排序後的清單。
-  /// [listBuilder] 的第二個參數為顯示內容是否等於完整清單順序
-  /// (清單順序排序、全部資料夾、未搜尋),只有此時才能拖曳排序。
+  /// 工具列(資料夾 / 搜尋 / 排序)+ [picker] 篩選、排序後的清單。
   Widget _buildFilteredList(
-    AppLocalizations l10n, {
-    required List<Track> source,
-    required Widget Function(List<Track> visible, bool isFullOrder) listBuilder,
-    List<Widget> Function(List<Track> visible)? toolbarActions,
-  }) {
-    final stats = ref.watch(trackFileStatsProvider).valueOrNull ?? const {};
-    final plays = ref.watch(trackPlayStatsProvider);
-    final folders = TrackFolder.groupTracks(source);
-    // 移除曲目後選中的資料夾可能已不存在,視為全部。
-    final folder = folders.any((f) => f.path == _folder) ? _folder : null;
-    final query = _searchController.text.trim().toLowerCase();
-    final visibleTracks = _sort.apply(
-      [
-        for (final t in source)
-          if ((folder == null || TrackFolder.dirOf(t.filePath) == folder) &&
-              (query.isEmpty ||
-                  t.title.toLowerCase().contains(query) ||
-                  (t.artist?.toLowerCase().contains(query) ?? false)))
-            t,
-      ],
-      stats,
-      plays,
-    );
-    final isFullOrder =
-        _sort.field == TrackSortField.custom && folder == null && query.isEmpty;
-
+    AppLocalizations l10n,
+    TrackPickerState picker,
+    Set<String> addedIds,
+    AudioPlayerService audio,
+    void Function(String trackId, bool added) toggle,
+  ) {
+    final visibleTracks = picker.visibleTracks;
     return Column(
       children: [
         TrackPickerToolbar(
           folderButton: FolderMenuButton(
-            folders: folders,
-            totalCount: source.length,
-            latestOf: (path) => latestModifiedIn(source, stats, path),
-            selected: folder,
+            folders: picker.folders,
+            totalCount: picker.sourceCount,
+            selected: picker.folder,
             onSelected: (path) {
               // option = 是否選「全部」;不送資料夾路徑。
               logAnalyticsAction(
@@ -305,17 +228,45 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
                 source: _analyticsSource,
                 option: path == null,
               );
-              setState(() => _folder = path);
+              _picker.setFolder(path);
             },
           ),
           onSearch: _toggleSearch,
           onSort: _editSort,
-          actions: toolbarActions?.call(visibleTracks) ?? const [],
+          actions: [
+            if (widget.reorderable)
+              PlaylistRemoveAllButton(
+                playlistId: widget.playlistId,
+                tracks: visibleTracks,
+                analyticsSource: _analyticsSource,
+              )
+            else
+              PlaylistSelectAllButton(
+                playlistId: widget.playlistId,
+                tracks: visibleTracks,
+                addedIds: addedIds,
+                analyticsSource: _analyticsSource,
+              ),
+          ],
         ),
         Expanded(
           child: visibleTracks.isEmpty
               ? Center(child: Text(l10n.playlist_search_no_result))
-              : listBuilder(visibleTracks, isFullOrder),
+              : widget.reorderable
+              ? PlaylistEditTracksList(
+                  playlistId: widget.playlistId,
+                  addedTracks: visibleTracks,
+                  audio: audio,
+                  // 顯示內容等於完整清單順序時才能拖曳排序。
+                  reorderable: picker.isFullOrder,
+                  onRemove: (trackId) => toggle(trackId, true),
+                )
+              : PlaylistAddTracksList(
+                  tracks: visibleTracks,
+                  addedIds: addedIds,
+                  audio: audio,
+                  onToggle: toggle,
+                ),
         ),
       ],
     );

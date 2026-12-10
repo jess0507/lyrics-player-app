@@ -11,12 +11,10 @@ import 'package:seek_player/features/player/widgets/lyrics_view.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
-import 'package:seek_player/features/playlists/models/track_folder.dart';
 import 'package:seek_player/features/tools/models/tool_kind.dart';
-import 'package:seek_player/features/tools/models/track_file_stat.dart';
-import 'package:seek_player/features/tools/models/track_sort.dart';
+import 'package:seek_player/features/tools/models/track_picker_source.dart';
 import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
-import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
+import 'package:seek_player/features/tools/providers/track_picker_controller.dart';
 import 'package:seek_player/features/tools/services/track_file_matcher.dart';
 import 'package:seek_player/features/tools/widgets/track_picker_tile.dart';
 import 'package:seek_player/features/tools/widgets/track_picker_toolbar.dart';
@@ -39,9 +37,15 @@ class ToolTrackPickerPage extends ConsumerStatefulWidget {
 }
 
 class _ToolTrackPickerPageState extends ConsumerState<ToolTrackPickerPage> {
-  /// 目前篩選的資料夾路徑;null 代表全部。
-  String? _folder;
-  var _sort = const TrackSort();
+  /// 資料夾 / 搜尋 / 排序條件與篩選排序後的清單都在這個 controller。
+  static const TrackPickerSource _source = (
+    kind: TrackPickerSourceKind.library,
+    playlistId: null,
+  );
+
+  TrackPickerController get _picker =>
+      ref.read(trackPickerControllerProvider(_source).notifier);
+
   var _searching = false;
 
   /// 選檔後比對 / 匯入中;顯示進度條並擋住重複觸發。
@@ -139,14 +143,17 @@ class _ToolTrackPickerPageState extends ConsumerState<ToolTrackPickerPage> {
   }
 
   Future<void> _editSort() async {
-    final sort = await showTrackSortSheet(context, current: _sort);
+    final sort = await showTrackSortSheet(
+      context,
+      current: ref.read(trackPickerControllerProvider(_source)).sort,
+    );
     if (sort == null) return;
     logAnalyticsAction(
       ToolsAction.changeSort,
       source: AnalyticsSource.toolPicker,
       option: sort.field,
     );
-    if (mounted) setState(() => _sort = sort);
+    if (mounted) _picker.setSort(sort);
   }
 
   void _toggleSearch() => setState(() {
@@ -160,6 +167,7 @@ class _ToolTrackPickerPageState extends ConsumerState<ToolTrackPickerPage> {
         );
       }
       _searchController.clear();
+      _picker.setQuery('');
     }
   });
 
@@ -167,26 +175,11 @@ class _ToolTrackPickerPageState extends ConsumerState<ToolTrackPickerPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final audio = ref.watch(audioPlayerServiceProvider);
-    final library = ref.watch(musicLibraryProvider);
-    final tracks = library.valueOrNull ?? const [];
+    // 資料夾分組、篩選、排序都在 controller 算好,這裡只負責畫。
+    final picker = ref.watch(trackPickerControllerProvider(_source));
+    final visibleTracks = picker.visibleTracks;
+    // 每列顯示檔案大小用。
     final stats = ref.watch(trackFileStatsProvider).valueOrNull ?? const {};
-    final plays = ref.watch(trackPlayStatsProvider);
-    final folders = TrackFolder.groupTracks(tracks);
-    // 重新掃描後選中的資料夾可能已不存在,視為全部。
-    final folder = folders.any((f) => f.path == _folder) ? _folder : null;
-    final query = _searchController.text.trim().toLowerCase();
-    final visibleTracks = _sort.apply(
-      [
-        for (final t in tracks)
-          if ((folder == null || TrackFolder.dirOf(t.filePath) == folder) &&
-              (query.isEmpty ||
-                  t.title.toLowerCase().contains(query) ||
-                  (t.artist?.toLowerCase().contains(query) ?? false)))
-            t,
-      ],
-      stats,
-      plays,
-    );
 
     return PopScope(
       // 搜尋中按返回只關閉搜尋、回到原本的頂欄,不離開本頁。
@@ -205,16 +198,17 @@ class _ToolTrackPickerPageState extends ConsumerState<ToolTrackPickerPage> {
           title: _searching
               ? TrackSearchField(
                   controller: _searchController,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: _picker.setQuery,
                 )
               : Text(l10n.tools_select_audio),
           // 搜尋欄右側留白,不貼齊螢幕邊緣。
           actions: [if (_searching) const SizedBox(width: 16)],
         ),
-        body: tracks.isEmpty
+        body: picker.sourceCount == 0
             ? Center(
                 // 匯入後重掃時曲庫短暫為空,顯示讀取中而非「尚無音樂」。
-                child: library.isLoading
+                child:
+                    ref.watch(musicLibraryProvider.select((l) => l.isLoading))
                     ? const CircularProgressIndicator()
                     : Text(l10n.music_empty),
               )
@@ -222,10 +216,9 @@ class _ToolTrackPickerPageState extends ConsumerState<ToolTrackPickerPage> {
                 children: [
                   TrackPickerToolbar(
                     folderButton: FolderMenuButton(
-                      folders: folders,
-                      totalCount: tracks.length,
-                      latestOf: (path) => latestModifiedIn(tracks, stats, path),
-                      selected: folder,
+                      folders: picker.folders,
+                      totalCount: picker.sourceCount,
+                      selected: picker.folder,
                       onSelected: (path) {
                         // option = 是否選「全部」;不送資料夾路徑。
                         logAnalyticsAction(
@@ -233,7 +226,7 @@ class _ToolTrackPickerPageState extends ConsumerState<ToolTrackPickerPage> {
                           source: AnalyticsSource.toolPicker,
                           option: path == null,
                         );
-                        setState(() => _folder = path);
+                        _picker.setFolder(path);
                       },
                     ),
                     onSearch: _toggleSearch,

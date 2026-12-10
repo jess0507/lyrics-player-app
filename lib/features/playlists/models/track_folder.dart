@@ -1,6 +1,5 @@
-import 'package:seek_player/features/music_list/models/track.dart';
-
-/// 依 [Track.filePath] 所在目錄分組出的資料夾,供本地音樂快速篩選。
+/// 依 Track.filePath 所在目錄分組出的資料夾,供本地音樂快速篩選。
+/// 分組見 summarizeFolders。
 class TrackFolder {
   const TrackFolder({
     required this.path,
@@ -25,28 +24,4 @@ class TrackFolder {
   /// 目錄路徑的顯示名稱:最後一段;根目錄(空字串)顯示為 `/`。
   static String nameOf(String dirPath) =>
       dirPath.isEmpty ? '/' : dirPath.substring(dirPath.lastIndexOf('/') + 1);
-
-  /// 將曲目依所在目錄分組,依名稱(不分大小寫)排序。
-  static List<TrackFolder> groupTracks(List<Track> tracks) {
-    final counts = <String, int>{};
-    for (final track in tracks) {
-      final dir = dirOf(track.filePath);
-      counts[dir] = (counts[dir] ?? 0) + 1;
-    }
-    final folders = [
-      for (final entry in counts.entries)
-        TrackFolder(
-          path: entry.key,
-          name: entry.key.isEmpty
-              ? '/'
-              : entry.key.substring(entry.key.lastIndexOf('/') + 1),
-          trackCount: entry.value,
-        ),
-    ];
-    folders.sort((a, b) {
-      final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      return byName != 0 ? byName : a.path.compareTo(b.path);
-    });
-    return folders;
-  }
 }

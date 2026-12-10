@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:seek_player/features/playlists/models/track_folder.dart';
+import 'package:seek_player/features/library/models/folder_summary.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 
 /// 工具選曲頁左上的資料夾下拉:顯示目前資料夾名稱 + 箭頭,
@@ -11,16 +11,13 @@ class FolderMenuButton extends StatelessWidget {
     super.key,
     required this.folders,
     required this.totalCount,
-    required this.latestOf,
     required this.selected,
     required this.onSelected,
   });
 
-  final List<TrackFolder> folders;
+  /// 各資料夾的名稱、曲目數與最新檔案時間(呼叫端算好,這裡不再逐一掃曲目)。
+  final List<FolderSummary> folders;
   final int totalCount;
-
-  /// 回傳資料夾(null 為全部)內最新檔案的時間;未知回 null。
-  final DateTime? Function(String? folderPath) latestOf;
   final String? selected;
   final ValueChanged<String?> onSelected;
 
@@ -30,16 +27,25 @@ class FolderMenuButton extends StatelessWidget {
     final theme = Theme.of(context);
     final selectedName = selected == null
         ? l10n.tools_all_audios
-        : folders.firstWhere((f) => f.path == selected).name;
+        : folders.firstWhere((f) => f.folder.path == selected).folder.name;
+    // 「全部」的日期:各資料夾中最新的一個。
+    DateTime? latestOverall;
+    for (final f in folders) {
+      final latest = f.latestAdded;
+      if (latest != null &&
+          (latestOverall == null || latest.isAfter(latestOverall))) {
+        latestOverall = latest;
+      }
+    }
 
     Widget item({
       required String? path,
       required String name,
       required int count,
+      required DateTime? latest,
       required IconData icon,
     }) {
       final isSelected = path == selected;
-      final latest = latestOf(path);
       return MenuItemButton(
         onPressed: () => onSelected(path),
         leadingIcon: Icon(icon, color: Colors.amber, size: 32),
@@ -97,13 +103,15 @@ class FolderMenuButton extends StatelessWidget {
           path: null,
           name: l10n.tools_all_audios,
           count: totalCount,
+          latest: latestOverall,
           icon: Icons.library_music,
         ),
-        for (final folder in folders)
+        for (final summary in folders)
           item(
-            path: folder.path,
-            name: folder.name,
-            count: folder.trackCount,
+            path: summary.folder.path,
+            name: summary.folder.name,
+            count: summary.folder.trackCount,
+            latest: summary.latestAdded,
             icon: Icons.folder,
           ),
       ],
