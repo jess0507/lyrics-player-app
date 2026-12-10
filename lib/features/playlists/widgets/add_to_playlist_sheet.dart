@@ -12,8 +12,8 @@ import 'package:seek_player/features/playlists/services/playlist_repository.dart
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
 
-/// 顯示「加入播放清單」底部表單:列出所有清單,點選即把 [track] 加入,
-/// 並提供「新增播放清單」入口。
+/// 顯示「加入播放清單」底部表單:列出所有清單(含「我的最愛」),點選即把
+/// [track] 加入;已在清單內(打勾)的再點一次則移除。並提供「新增播放清單」入口。
 Future<void> showAddToPlaylistSheet(
   BuildContext context,
   WidgetRef ref,
@@ -42,17 +42,22 @@ class _AddToPlaylistSheet extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context)!;
     final navigator = Navigator.of(context);
-    // option = 是否原本就在清單內(不送清單名稱)。
-    logAnalyticsAction(PlaylistAction.addToPlaylist, option: alreadyIn);
-    if (!alreadyIn) {
-      await ref
-          .read(playlistRepositoryProvider)
-          .addTrack(playlistId, track.trackId);
+    final repository = ref.read(playlistRepositoryProvider);
+    // 已在清單內就移除、不在就加入(不送清單名稱)。
+    if (alreadyIn) {
+      logAnalyticsAction(
+        PlaylistAction.removeTrack,
+        source: AnalyticsSource.addToPlaylistSheet,
+      );
+      await repository.removeTrack(playlistId, track.trackId);
+    } else {
+      logAnalyticsAction(PlaylistAction.addToPlaylist);
+      await repository.addTrack(playlistId, track.trackId);
     }
     navigator.pop();
     showAppToast(
       alreadyIn
-          ? l10n.playlist_already_added(displayName)
+          ? l10n.playlist_removed(displayName)
           : l10n.playlist_added(displayName),
     );
   }
