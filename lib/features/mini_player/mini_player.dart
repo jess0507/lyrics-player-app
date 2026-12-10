@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/shared/widgets/marquee_text.dart';
@@ -11,6 +9,7 @@ import 'package:seek_player/features/cover/providers/track_artwork_provider.dart
 import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/shared/theme/app_theme.dart';
 import 'package:seek_player/shared/widgets/cover_image.dart';
+import 'package:seek_player/features/player/providers/current_media_item_provider.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
 import 'package:seek_player/features/player/providers/player_page_controller.dart';
 import 'package:seek_player/features/mini_player/widgets/mini_play_pause_button.dart';
@@ -31,117 +30,111 @@ class MiniPlayer extends ConsumerWidget {
     final audio = ref.watch(audioPlayerServiceProvider);
     final scheme = Theme.of(context).colorScheme;
 
-    return StreamBuilder<SequenceState?>(
-      stream: audio.player.sequenceStateStream,
-      builder: (context, snapshot) {
-        final currentItem = snapshot.data?.currentSource?.tag;
-        if (currentItem is! MediaItem) return const SizedBox.shrink();
+    // 只在換歌時重建(佇列 / 隨機 / 循環模式變動不重建)。
+    final currentItem = ref.watch(currentMediaItemProvider).valueOrNull;
+    if (currentItem == null) return const SizedBox.shrink();
 
-        final title = currentItem.title;
-        final artist = currentItem.artist ?? '';
-        final cover = ref
-            .watch(trackArtworkProvider(currentItem.id))
-            .valueOrNull;
+    final title = currentItem.title;
+    final artist = currentItem.artist ?? '';
+    final cover = ref.watch(trackArtworkProvider(currentItem.id)).valueOrNull;
 
-        // 佔位圖底色:主題色淡淡疊在 mini player 底色上,與之略有區隔。
-        final placeholder = ColoredBox(
-          color: scheme.primary.withValues(alpha: 0.12),
-          child: Center(
-            child: Assets.icon.music.svg(
-              width: 24,
-              height: 24,
-              colorFilter: ColorFilter.mode(scheme.outline, BlendMode.srcIn),
-            ),
-          ),
-        );
+    // 佔位圖底色:主題色淡淡疊在 mini player 底色上,與之略有區隔。
+    final placeholder = ColoredBox(
+      color: scheme.primary.withValues(alpha: 0.12),
+      child: Center(
+        child: Assets.icon.music.svg(
+          width: 24,
+          height: 24,
+          colorFilter: ColorFilter.mode(scheme.outline, BlendMode.srcIn),
+        ),
+      ),
+    );
 
-        return Padding(
-          // 與左右兩側、下方導覽列保持距離,呈現圓潤的漂浮卡片效果。
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
-          child: Material(
-            // 帶主題色調的底色,與頁面底色 / 卡片拉開對比。
-            color: AppTheme.tintedSurface(scheme),
-            borderRadius: BorderRadius.circular(20),
-            clipBehavior: Clip.antiAlias,
-            // 整個 mini player 點擊都展開全螢幕播放器；
-            // IconButton 會自行攔截點擊，只觸發各自的播放控制事件。
-            child: InkWell(
-              onTap: () {
-                logAnalyticsAction(MiniPlayerAction.openPlayer);
-                ref.read(playerPageControllerProvider.notifier).open(context);
-              },
-              child: SizedBox(
-                height: 68,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 16),
-                    // 沒有封面或封面解不開時,顯示音符佔位圖。
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: cover != null
-                            ? CoverImage(image: cover, fallback: placeholder)
-                            : placeholder,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      // 曲名 / 歌手區左右滑動切換上 / 下一首（帶跟手位移效果）；
-                      // 點擊（無水平位移）仍由外層 InkWell 展開播放器。
-                      child: SwipeTrackArea(
-                        onPrevious: () {
-                          logAnalyticsAction(MiniPlayerAction.swipePrevious);
-                          audio.seekToPrevious();
-                        },
-                        onNext: () {
-                          logAnalyticsAction(MiniPlayerAction.swipeNext);
-                          audio.seekToNext();
-                        },
-                        child: Column(
-                          // SwipeTrackArea 已撐滿列高，文字維持垂直置中。
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            MarqueeText(
-                              title,
-                              textAlign: TextAlign.start,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: scheme.primary,
-                                  ),
-                            ),
-                            if (artist.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                artist,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: scheme.outline,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    MiniPositionText(audio: audio),
-                    const SizedBox(width: 4),
-                    MiniPlayPauseButton(audio: audio),
-                    const SizedBox(width: 10),
-                  ],
+    return Padding(
+      // 與左右兩側、下方導覽列保持距離,呈現圓潤的漂浮卡片效果。
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+      child: Material(
+        // 帶主題色調的底色,與頁面底色 / 卡片拉開對比。
+        color: AppTheme.tintedSurface(scheme),
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        // 整個 mini player 點擊都展開全螢幕播放器；
+        // IconButton 會自行攔截點擊，只觸發各自的播放控制事件。
+        child: InkWell(
+          onTap: () {
+            logAnalyticsAction(MiniPlayerAction.openPlayer);
+            ref.read(playerPageControllerProvider.notifier).open(context);
+          },
+          child: SizedBox(
+            height: 68,
+            child: Row(
+              children: [
+                const SizedBox(width: 16),
+                // 沒有封面或封面解不開時,顯示音符佔位圖。
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: cover != null
+                        ? CoverImage(image: cover, fallback: placeholder)
+                        : placeholder,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 14),
+                Expanded(
+                  // 曲名 / 歌手區左右滑動切換上 / 下一首（帶跟手位移效果）；
+                  // 點擊（無水平位移）仍由外層 InkWell 展開播放器。
+                  child: SwipeTrackArea(
+                    onPrevious: () {
+                      logAnalyticsAction(MiniPlayerAction.swipePrevious);
+                      audio.seekToPrevious();
+                    },
+                    onNext: () {
+                      logAnalyticsAction(MiniPlayerAction.swipeNext);
+                      audio.seekToNext();
+                    },
+                    child: Column(
+                      // SwipeTrackArea 已撐滿列高，文字維持垂直置中。
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MarqueeText(
+                          title,
+                          textAlign: TextAlign.start,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: scheme.primary,
+                              ),
+                        ),
+                        if (artist.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            artist,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: scheme.outline,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                MiniPositionText(audio: audio),
+                const SizedBox(width: 4),
+                MiniPlayPauseButton(audio: audio),
+                const SizedBox(width: 10),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

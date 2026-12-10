@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:seek_player/features/bookmarks/output_bookmarks_page.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
@@ -326,38 +324,29 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
   Widget _buildTrackList(List<Track> tracks, {required bool removable}) {
     final audio = ref.watch(audioPlayerServiceProvider);
 
-    return StreamBuilder<SequenceState?>(
-      stream: audio.player.sequenceStateStream,
-      builder: (context, snapshot) {
-        final tag = snapshot.data?.currentSource?.tag;
-        final currentId = tag is MediaItem ? tag.id : null;
-        return ListView.builder(
-          itemCount: tracks.length,
-          itemBuilder: (context, index) {
-            final track = tracks[index];
-            return TrackListTile(
-              key: ValueKey(track.trackId),
-              track: track,
-              audio: audio,
-              isCurrent: track.trackId == currentId,
-              onTap: () {
-                logAnalyticsAction(
-                  PlaylistAction.playTrack,
-                  source: AnalyticsSource.playlistDetail,
-                );
-                ref.read(playlistRepositoryProvider).markPlayed(playlistId);
-                ref
-                    .read(playbackControllerProvider)
-                    .playTracksAt(tracks, index);
-              },
-              onLongPress: () => showPlaylistTrackActionsSheet(
-                context,
-                ref,
-                track,
-                playlistId: removable ? playlistId : null,
-              ),
+    return ListView.builder(
+      itemCount: tracks.length,
+      itemBuilder: (context, index) {
+        final track = tracks[index];
+        return TrackListTile(
+          key: ValueKey(track.trackId),
+          track: track,
+          audio: audio,
+          highlightCurrent: true,
+          onTap: () {
+            logAnalyticsAction(
+              PlaylistAction.playTrack,
+              source: AnalyticsSource.playlistDetail,
             );
+            ref.read(playlistRepositoryProvider).markPlayed(playlistId);
+            ref.read(playbackControllerProvider).playTracksAt(tracks, index);
           },
+          onLongPress: () => showPlaylistTrackActionsSheet(
+            context,
+            ref,
+            track,
+            playlistId: removable ? playlistId : null,
+          ),
         );
       },
     );

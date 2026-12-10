@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
@@ -40,69 +38,60 @@ class OutputBookmarksPage extends ConsumerWidget {
                 ),
               ),
             )
-          : StreamBuilder<SequenceState?>(
-              stream: audio.player.sequenceStateStream,
-              builder: (context, snapshot) {
-                final tag = snapshot.data?.currentSource?.tag;
-                final currentId = tag is MediaItem ? tag.id : null;
-                return ListView.builder(
-                  itemCount: items.length,
-                  itemBuilder: (context, index) {
-                    final item = items[index];
-                    final note = item.bookmark.note;
-                    return TrackListTile(
-                      key: ValueKey(item.bookmark.id),
-                      track: item.track,
-                      audio: audio,
-                      isCurrent: item.track.trackId == currentId,
-                      trailing: Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 8),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              formatDuration(item.bookmark.position),
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: theme.colorScheme.primary,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+          : ListView.builder(
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final item = items[index];
+                final note = item.bookmark.note;
+                return TrackListTile(
+                  key: ValueKey(item.bookmark.id),
+                  track: item.track,
+                  audio: audio,
+                  highlightCurrent: true,
+                  trailing: Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          formatDuration(item.bookmark.position),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.primary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        if (note != null)
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: _kNoteMaxWidth,
+                            ),
+                            child: Text(
+                              note,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
-                            if (note != null)
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: _kNoteMaxWidth,
-                                ),
-                                child: Text(
-                                  note,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      onTap: () {
-                        logAnalyticsAction(
-                          PlaylistAction.playTrack,
-                          source: AnalyticsSource.outputBookmarks,
-                        );
-                        // 本頁即「書籤」清單的詳細頁。
-                        ref
-                            .read(playlistRepositoryProvider)
-                            .markPlayed(SystemPlaylistIds.bookmarks);
-                        openBookmark(context, ref, items, item);
-                      },
-                      onLongPress: () =>
-                          showBookmarkActionsSheet(context, ref, item),
+                          ),
+                      ],
+                    ),
+                  ),
+                  onTap: () {
+                    logAnalyticsAction(
+                      PlaylistAction.playTrack,
+                      source: AnalyticsSource.outputBookmarks,
                     );
+                    // 本頁即「書籤」清單的詳細頁。
+                    ref
+                        .read(playlistRepositoryProvider)
+                        .markPlayed(SystemPlaylistIds.bookmarks);
+                    openBookmark(context, ref, items, item);
                   },
+                  onLongPress: () =>
+                      showBookmarkActionsSheet(context, ref, item),
                 );
               },
             ),

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
@@ -103,51 +101,40 @@ class _LocalMusicTrackListState extends ConsumerState<LocalMusicTrackList> {
 
   Widget _buildTrackList(List<Track> tracks) {
     final audio = ref.watch(audioPlayerServiceProvider);
-    return StreamBuilder<SequenceState?>(
-      stream: audio.player.sequenceStateStream,
-      builder: (context, snapshot) {
-        final tag = snapshot.data?.currentSource?.tag;
-        final currentId = tag is MediaItem ? tag.id : null;
-        // 下拉清單重新掃描;掃描期間由 RefreshIndicator 的轉圈提示進度。
-        return RefreshIndicator(
-          onRefresh: _onRescanPressed,
-          child: ListView.builder(
-            // 曲目少到不滿一頁時也要能下拉。
-            physics: const AlwaysScrollableScrollPhysics(),
-            // 內容會延伸到半透明的底部導覽列後方,底部補上其高度,最後一列才不會被蓋住。
-            padding: EdgeInsets.only(
-              top: 4,
-              bottom: 16 + MediaQuery.paddingOf(context).bottom,
-            ),
-            itemCount: tracks.length,
-            itemBuilder: (context, index) {
-              final track = tracks[index];
-              return TrackListTile(
-                key: ValueKey(track.trackId),
-                track: track,
-                audio: audio,
-                isCurrent: track.trackId == currentId,
-                onTap: () {
-                  logAnalyticsAction(
-                    LibraryAction.playTrack,
-                    source: AnalyticsSource.local,
-                  );
-                  // 資料夾頁:記下「剛從這個資料夾播放了曲目」。
-                  if (widget.folderPath case final path?) {
-                    ref
-                        .read(folderLastPlayedProvider.notifier)
-                        .markPlayed(path);
-                  }
-                  ref
-                      .read(playbackControllerProvider)
-                      .playTracksAt(tracks, index);
-                },
-                onLongPress: () => showTrackActionsSheet(context, ref, track),
+    // 下拉清單重新掃描;掃描期間由 RefreshIndicator 的轉圈提示進度。
+    return RefreshIndicator(
+      onRefresh: _onRescanPressed,
+      child: ListView.builder(
+        // 曲目少到不滿一頁時也要能下拉。
+        physics: const AlwaysScrollableScrollPhysics(),
+        // 內容會延伸到半透明的底部導覽列後方,底部補上其高度,最後一列才不會被蓋住。
+        padding: EdgeInsets.only(
+          top: 4,
+          bottom: 16 + MediaQuery.paddingOf(context).bottom,
+        ),
+        itemCount: tracks.length,
+        itemBuilder: (context, index) {
+          final track = tracks[index];
+          return TrackListTile(
+            key: ValueKey(track.trackId),
+            track: track,
+            audio: audio,
+            highlightCurrent: true,
+            onTap: () {
+              logAnalyticsAction(
+                LibraryAction.playTrack,
+                source: AnalyticsSource.local,
               );
+              // 資料夾頁:記下「剛從這個資料夾播放了曲目」。
+              if (widget.folderPath case final path?) {
+                ref.read(folderLastPlayedProvider.notifier).markPlayed(path);
+              }
+              ref.read(playbackControllerProvider).playTracksAt(tracks, index);
             },
-          ),
-        );
-      },
+            onLongPress: () => showTrackActionsSheet(context, ref, track),
+          );
+        },
+      ),
     );
   }
 }

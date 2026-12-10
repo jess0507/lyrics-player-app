@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
@@ -290,110 +288,99 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
 
     final scheme = Theme.of(context).colorScheme;
     final audio = ref.watch(audioPlayerServiceProvider);
-    return StreamBuilder<SequenceState?>(
-      stream: audio.player.sequenceStateStream,
-      builder: (context, snapshot) {
-        final tag = snapshot.data?.currentSource?.tag;
-        final currentId = tag is MediaItem ? tag.id : null;
-        return CustomScrollView(
-          // 捲動結果時收起鍵盤,讓出畫面。
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            // 搜尋分頁:打字階段還不確定要找本機歌曲還是線上歌詞,
-            // 最上面固定提供「搜尋『關鍵字』的歌詞」。
-            if (widget.isTabRoot)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: SearchLyricsOnlineCard(
-                    keyword: query,
-                    onTap: _searchLyricsOnline,
-                  ),
-                ),
-              ),
-            // 歌曲在前、播放清單在後。
-            if (results.isNotEmpty) ...[
-              SliverToBoxAdapter(
-                child: PlaylistSearchSectionHeader(
-                  title: l10n.library_songs,
-                  playAllLabel: l10n.playlist_play_all,
-                  onPlayAll: () => _playAll(results),
-                ),
-              ),
-              SliverList.builder(
-                itemCount: results.length,
-                itemBuilder: (context, index) {
-                  final track = results[index];
-                  void showActions() => showPlaylistTrackActionsSheet(
-                    context,
-                    ref,
-                    track,
-                    playlistId: removablePlaylistId,
-                  );
-                  return TrackListTile(
-                    key: ValueKey(track.trackId),
-                    track: track,
-                    audio: audio,
-                    isCurrent: track.trackId == currentId,
-                    highlight: query,
-                    // 右側只留 4:更多鍵本身已有留白。
-                    contentPadding: const EdgeInsetsDirectional.only(
-                      start: 16,
-                      end: 4,
-                    ),
-                    trailing: IconButton(
-                      icon: Icon(
-                        Icons.more_vert_rounded,
-                        color: scheme.outline,
-                      ),
-                      onPressed: showActions,
-                    ),
-                    onTap: () => _play(track),
-                    onLongPress: showActions,
-                  );
-                },
-              ),
-            ],
-            if (playlistMatches.isNotEmpty) ...[
-              SliverToBoxAdapter(
-                child: PlaylistSearchSectionHeader(title: l10n.tab_playlists),
-              ),
-              SliverList.builder(
-                itemCount: playlistMatches.length,
-                itemBuilder: (context, index) {
-                  final match = playlistMatches[index];
-                  return PlaylistSearchResultCard(
-                    key: ValueKey(match.playlist.id),
-                    name: match.name,
-                    count: match.count,
-                    query: query,
-                    icon: playlistTypeIcon(match.playlist, scheme),
-                    // 清單內頁屬於「音訊」分頁:從搜尋分頁點進去時切到該分頁
-                    // 開啟(搜尋分頁的關鍵字與結果會留著);
-                    // 已在音訊分頁內的搜尋頁則直接疊上去。
-                    onTap: () {
-                      _rememberQuery();
-                      final location =
-                          '/library/playlists/${match.playlist.id}';
-                      if (widget.isTabRoot) {
-                        context.go(location);
-                      } else {
-                        context.push(location);
-                      }
-                    },
-                  );
-                },
-              ),
-            ],
-            // 內容會延伸到半透明的底部導覽列後方,底部補上其高度,最後一列才不會被蓋住。
-            SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: 16 + MediaQuery.paddingOf(context).bottom,
+    return CustomScrollView(
+      // 捲動結果時收起鍵盤,讓出畫面。
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        // 搜尋分頁:打字階段還不確定要找本機歌曲還是線上歌詞,
+        // 最上面固定提供「搜尋『關鍵字』的歌詞」。
+        if (widget.isTabRoot)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: SearchLyricsOnlineCard(
+                keyword: query,
+                onTap: _searchLyricsOnline,
               ),
             ),
-          ],
-        );
-      },
+          ),
+        // 歌曲在前、播放清單在後。
+        if (results.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: PlaylistSearchSectionHeader(
+              title: l10n.library_songs,
+              playAllLabel: l10n.playlist_play_all,
+              onPlayAll: () => _playAll(results),
+            ),
+          ),
+          SliverList.builder(
+            itemCount: results.length,
+            itemBuilder: (context, index) {
+              final track = results[index];
+              void showActions() => showPlaylistTrackActionsSheet(
+                context,
+                ref,
+                track,
+                playlistId: removablePlaylistId,
+              );
+              return TrackListTile(
+                key: ValueKey(track.trackId),
+                track: track,
+                audio: audio,
+                highlightCurrent: true,
+                highlight: query,
+                // 右側只留 4:更多鍵本身已有留白。
+                contentPadding: const EdgeInsetsDirectional.only(
+                  start: 16,
+                  end: 4,
+                ),
+                trailing: IconButton(
+                  icon: Icon(Icons.more_vert_rounded, color: scheme.outline),
+                  onPressed: showActions,
+                ),
+                onTap: () => _play(track),
+                onLongPress: showActions,
+              );
+            },
+          ),
+        ],
+        if (playlistMatches.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: PlaylistSearchSectionHeader(title: l10n.tab_playlists),
+          ),
+          SliverList.builder(
+            itemCount: playlistMatches.length,
+            itemBuilder: (context, index) {
+              final match = playlistMatches[index];
+              return PlaylistSearchResultCard(
+                key: ValueKey(match.playlist.id),
+                name: match.name,
+                count: match.count,
+                query: query,
+                icon: playlistTypeIcon(match.playlist, scheme),
+                // 清單內頁屬於「音訊」分頁:從搜尋分頁點進去時切到該分頁
+                // 開啟(搜尋分頁的關鍵字與結果會留著);
+                // 已在音訊分頁內的搜尋頁則直接疊上去。
+                onTap: () {
+                  _rememberQuery();
+                  final location = '/library/playlists/${match.playlist.id}';
+                  if (widget.isTabRoot) {
+                    context.go(location);
+                  } else {
+                    context.push(location);
+                  }
+                },
+              );
+            },
+          ),
+        ],
+        // 內容會延伸到半透明的底部導覽列後方,底部補上其高度,最後一列才不會被蓋住。
+        SliverPadding(
+          padding: EdgeInsets.only(
+            bottom: 16 + MediaQuery.paddingOf(context).bottom,
+          ),
+        ),
+      ],
     );
   }
 }
