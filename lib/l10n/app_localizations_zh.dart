@@ -901,7 +901,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlist_remove_from_favorites => '從我的最愛移除';
 
   @override
-  String get playlist_add_tracks => '新增至這個播放清單';
+  String get playlist_add_tracks => '新增歌曲';
 
   @override
   String get playlist_edit_tracks => '編輯播放清單';
@@ -920,9 +920,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get playlist_remove_all_confirm => '要從這個播放清單移除列出的所有曲目嗎?';
-
-  @override
-  String get playlist_add_item => '新增項目';
 
   @override
   String get playlist_edit => '編輯';
@@ -1959,7 +1956,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get playlist_remove_from_favorites => '从我的收藏移除';
 
   @override
-  String get playlist_add_tracks => '添加到这个播放列表';
+  String get playlist_add_tracks => '添加歌曲';
 
   @override
   String get playlist_edit_tracks => '编辑播放列表';
@@ -1978,9 +1975,6 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get playlist_remove_all_confirm => '要从这个播放列表移除列出的所有曲目吗?';
-
-  @override
-  String get playlist_add_item => '添加项目';
 
   @override
   String get playlist_edit => '编辑';
@@ -3017,7 +3011,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get playlist_remove_from_favorites => '從我的最愛移除';
 
   @override
-  String get playlist_add_tracks => '新增至這個播放清單';
+  String get playlist_add_tracks => '新增歌曲';
 
   @override
   String get playlist_edit_tracks => '編輯播放清單';
@@ -3036,9 +3030,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get playlist_remove_all_confirm => '要從這個播放清單移除列出的所有曲目嗎?';
-
-  @override
-  String get playlist_add_item => '新增項目';
 
   @override
   String get playlist_edit => '編輯';

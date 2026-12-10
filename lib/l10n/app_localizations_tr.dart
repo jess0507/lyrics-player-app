@@ -956,7 +956,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playlist_remove_from_favorites => 'Favorilerden kaldır';
 
   @override
-  String get playlist_add_tracks => 'Bu çalma listesine ekle';
+  String get playlist_add_tracks => 'Şarkı ekle';
 
   @override
   String get playlist_edit_tracks => 'Çalma listesini düzenle';
@@ -976,9 +976,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get playlist_remove_all_confirm =>
       'Listelenen tüm şarkılar bu çalma listesinden kaldırılsın mı?';
-
-  @override
-  String get playlist_add_item => 'Ekle';
 
   @override
   String get playlist_edit => 'Düzenle';

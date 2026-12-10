@@ -910,7 +910,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playlist_remove_from_favorites => 'お気に入りから削除';
 
   @override
-  String get playlist_add_tracks => 'このプレイリストに追加';
+  String get playlist_add_tracks => '曲を追加';
 
   @override
   String get playlist_edit_tracks => 'プレイリストを編集';
@@ -929,9 +929,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get playlist_remove_all_confirm => '表示中のすべての曲をこのプレイリストから削除しますか?';
-
-  @override
-  String get playlist_add_item => '追加';
 
   @override
   String get playlist_edit => '編集';

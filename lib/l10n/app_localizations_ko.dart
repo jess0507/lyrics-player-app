@@ -915,7 +915,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playlist_remove_from_favorites => '즐겨찾기에서 제거';
 
   @override
-  String get playlist_add_tracks => '이 재생목록에 추가';
+  String get playlist_add_tracks => '노래 추가';
 
   @override
   String get playlist_edit_tracks => '재생목록 편집';
@@ -934,9 +934,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get playlist_remove_all_confirm => '표시된 모든 곡을 이 재생목록에서 삭제할까요?';
-
-  @override
-  String get playlist_add_item => '추가';
 
   @override
   String get playlist_edit => '편집';

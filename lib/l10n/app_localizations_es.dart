@@ -963,7 +963,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get playlist_remove_from_favorites => 'Quitar de Favoritos';
 
   @override
-  String get playlist_add_tracks => 'Añadir a esta lista';
+  String get playlist_add_tracks => 'Añadir canciones';
 
   @override
   String get playlist_edit_tracks => 'Editar lista';
@@ -983,9 +983,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get playlist_remove_all_confirm =>
       '¿Quitar todas las canciones mostradas de esta lista?';
-
-  @override
-  String get playlist_add_item => 'Añadir';
 
   @override
   String get playlist_edit => 'Editar';

@@ -956,7 +956,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playlist_remove_from_favorites => 'Xóa khỏi Yêu thích';
 
   @override
-  String get playlist_add_tracks => 'Thêm vào danh sách phát này';
+  String get playlist_add_tracks => 'Thêm bài hát';
 
   @override
   String get playlist_edit_tracks => 'Chỉnh sửa danh sách phát';
@@ -977,9 +977,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get playlist_remove_all_confirm =>
       'Xóa tất cả bài hát đang hiển thị khỏi danh sách phát này?';
-
-  @override
-  String get playlist_add_item => 'Thêm';
 
   @override
   String get playlist_edit => 'Sửa';

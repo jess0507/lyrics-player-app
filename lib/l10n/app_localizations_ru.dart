@@ -954,7 +954,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playlist_remove_from_favorites => 'Удалить из избранного';
 
   @override
-  String get playlist_add_tracks => 'Добавить в этот плейлист';
+  String get playlist_add_tracks => 'Добавить песни';
 
   @override
   String get playlist_edit_tracks => 'Редактировать плейлист';
@@ -974,9 +974,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get playlist_remove_all_confirm =>
       'Удалить все показанные песни из этого плейлиста?';
-
-  @override
-  String get playlist_add_item => 'Добавить';
 
   @override
   String get playlist_edit => 'Изменить';

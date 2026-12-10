@@ -1872,7 +1872,7 @@ abstract class AppLocalizations {
   /// No description provided for @playlist_add_tracks.
   ///
   /// In en, this message translates to:
-  /// **'Add to this playlist'**
+  /// **'Add songs'**
   String get playlist_add_tracks;
 
   /// No description provided for @playlist_edit_tracks.
@@ -1910,12 +1910,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove all listed songs from this playlist?'**
   String get playlist_remove_all_confirm;
-
-  /// No description provided for @playlist_add_item.
-  ///
-  /// In en, this message translates to:
-  /// **'Add item'**
-  String get playlist_add_item;
 
   /// No description provided for @playlist_edit.
   ///

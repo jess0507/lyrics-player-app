@@ -948,7 +948,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get playlist_remove_from_favorites => 'إزالة من المفضلة';
 
   @override
-  String get playlist_add_tracks => 'إضافة إلى قائمة التشغيل هذه';
+  String get playlist_add_tracks => 'إضافة أغانٍ';
 
   @override
   String get playlist_edit_tracks => 'تعديل قائمة التشغيل';
@@ -969,9 +969,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get playlist_remove_all_confirm =>
       'هل تريد إزالة جميع الأغاني المعروضة من قائمة التشغيل هذه؟';
-
-  @override
-  String get playlist_add_item => 'إضافة عنصر';
 
   @override
   String get playlist_edit => 'تعديل';
