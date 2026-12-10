@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
-/// 刪除播放清單前的確認對話框:只有標題與「取消 / 刪除」兩個文字按鈕。
+/// 刪除播放清單前的確認對話框:標題、一句確認敘述與「取消 / 刪除」兩個文字按鈕。
 /// 只刪清單本身,不動清單裡的歌曲。按下刪除回 true,其餘(取消、點外面)回 false。
 Future<bool> showPlaylistDeleteDialog(BuildContext context) async {
   final confirmed = await showDialog<bool>(
@@ -18,40 +19,19 @@ class PlaylistDeleteDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final actionStyle = theme.textTheme.titleMedium?.copyWith(
-      fontWeight: FontWeight.w500,
-    );
-
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      titlePadding: const EdgeInsets.fromLTRB(28, 28, 28, 0),
-      // 沒有內文:標題下方直接留白接按鈕列。
-      contentPadding: const EdgeInsets.only(top: 20),
-      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      title: Text(
-        l10n.playlist_delete_title,
-        style: theme.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+      title: Text(l10n.playlist_delete_title),
+      content: Text(l10n.playlist_delete_message),
       actions: [
-        TextButton(
-          style: TextButton.styleFrom(
-            foregroundColor: scheme.onSurface,
-            textStyle: actionStyle,
-          ),
+        DialogActionButton(
+          label: l10n.common_cancel,
+          tone: DialogActionTone.neutral,
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.common_cancel),
         ),
-        TextButton(
-          style: TextButton.styleFrom(
-            foregroundColor: scheme.error,
-            textStyle: actionStyle,
-          ),
+        DialogActionButton(
+          label: l10n.common_delete,
+          tone: DialogActionTone.destructive,
           onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.common_delete),
         ),
       ],
     );
