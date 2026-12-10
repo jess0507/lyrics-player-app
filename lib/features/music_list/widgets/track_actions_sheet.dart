@@ -8,8 +8,9 @@ import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/features/playlists/widgets/add_to_playlist_sheet.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/widgets/track_info_dialog.dart';
+import 'package:seek_player/shared/widgets/track_sheet_header.dart';
 
-/// 顯示曲目操作底部表單:檢視曲目資訊、加入播放清單。
+/// 顯示曲目操作底部表單:最上方是封面與曲名,下方是加入播放清單、檢視曲目資訊。
 Future<void> showTrackActionsSheet(
   BuildContext context,
   WidgetRef ref,
@@ -37,6 +38,7 @@ class _TrackActionsSheet extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        TrackSheetHeader(track: track),
         ListTile(
           leading: const Icon(Icons.playlist_add),
           title: Text(l10n.playlist_add_to),

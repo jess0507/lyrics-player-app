@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/sheet_header.dart';
 
 /// 長按播放清單卡片的操作底部表單:標題為清單名稱,下方是重新命名 / 刪除。
 /// 點選後先收起表單,再呼叫對應的 callback(由呼叫端開對話框)。
@@ -17,23 +18,12 @@ Future<void> showPlaylistActionsSheet(
     useRootNavigator: true,
     showDragHandle: true,
     builder: (sheetContext) {
-      final theme = Theme.of(sheetContext);
-      final scheme = theme.colorScheme;
+      final scheme = Theme.of(sheetContext).colorScheme;
       return SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              title: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            const Divider(height: 1),
+            SheetHeader(title: name),
             ListTile(
               leading: const Icon(Icons.edit_rounded),
               title: Text(l10n.playlist_rename),
