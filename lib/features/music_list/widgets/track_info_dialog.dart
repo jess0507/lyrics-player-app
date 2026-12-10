@@ -52,19 +52,26 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 欄位名稱:偏淡的灰,字重 w500 補回變淡後的單薄感。
           Text(
             label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.outline,
+              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 2),
-          SelectableText(value, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 4),
+          // 值:比欄位名稱大一階、用主要文字色,一眼先看到內容。
+          SelectableText(
+            value,
+            style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurface),
+          ),
         ],
       ),
     );
