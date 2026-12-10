@@ -197,8 +197,9 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
               ref.read(playlistSearchQueryProvider(_scope).notifier).state =
                   value,
         ),
-        // 搜尋欄右側留白,不貼齊螢幕邊緣。
-        actions: const [SizedBox(width: 16)],
+        // 搜尋欄右側留白 16,不貼齊螢幕邊緣。分頁根頁的 titleSpacing
+        // 左右各已留 16,再加會變成 32、與左側不對齊,所以不補。
+        actions: widget.isTabRoot ? null : const [SizedBox(width: 16)],
       ),
       body: _buildBody(l10n),
     );
