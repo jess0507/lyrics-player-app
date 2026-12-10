@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:seek_player/shared/widgets/track_leading.dart';
 
-/// 播放清單詳細頁曲目清單最後一列的「新增項目」:版面對齊曲目列
+/// 播放清單詳細頁曲目清單最後一列的「新增歌曲」:版面對齊曲目列
 /// (`TrackListTile`)——同尺寸的圓角方塊放加號,右側為標籤;整列用偏淡的灰,
 /// 不搶過上方的曲目。清單為空時也顯示,作為唯一的一列。
 class PlaylistAddTracksTile extends StatelessWidget {
@@ -45,10 +45,10 @@ class PlaylistAddTracksTile extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                // 淡色文字字重拉到 w500,避免看起來單薄。
+                // 字級 / 字重與曲目列的標題一致,只有顏色調淡。
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: color,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
