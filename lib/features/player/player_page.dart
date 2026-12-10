@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
-import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
+import 'package:seek_player/features/player/providers/current_media_item_provider.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
+import 'package:seek_player/features/player/providers/player_full_screen_lyrics_provider.dart';
 import 'package:seek_player/features/player/widgets/lyrics_mode_menu.dart';
 import 'package:seek_player/features/player/widgets/lyrics_view.dart';
 import 'package:seek_player/features/player/widgets/player_artwork_panel.dart';
@@ -29,111 +29,96 @@ class PlayerPage extends ConsumerWidget {
     ref.watch(playbackControllerProvider);
     final audio = ref.watch(audioPlayerServiceProvider);
 
+    // 目前曲目與「是否滿版歌詞」都在 provider 算好:只有換歌、切換分頁或
+    // 歌詞有無改變時才重建,佇列 / 隨機 / 循環模式變動不會重建整個播放頁。
+    final MediaItem? mediaItem = ref
+        .watch(currentMediaItemProvider)
+        .valueOrNull;
+    final hasTrack = mediaItem != null;
+    final defaultTab = ref.watch(
+      settingsControllerProvider.select((s) => s.playerDefaultTab),
+    );
+    final showLyrics = hasTrack && ref.watch(playerFullScreenLyricsProvider);
+
+    final title = mediaItem?.title ?? l10n.player_nothing_playing;
+    final artist = mediaItem?.artist ?? '';
+
     return _FrozenViewInsets(
-      child: StreamBuilder<SequenceState?>(
-        stream: audio.player.sequenceStateStream,
-        builder: (context, snapshot) {
-          final currentItem = snapshot.data?.currentSource?.tag;
-          final mediaItem = currentItem is MediaItem ? currentItem : null;
-          final hasTrack = mediaItem != null;
-
-          final defaultTab = ref.watch(
-            settingsControllerProvider.select((s) => s.playerDefaultTab),
-          );
-          final hasLyrics =
-              hasTrack &&
-              (ref
-                      .watch(trackLyricsProvider(mediaItem.id))
-                      .valueOrNull
-                      ?.isNotEmpty ??
-                  false);
-          final showLyrics =
-              hasTrack &&
-              defaultTab == PlayerDefaultTab.fullScreenLyrics &&
-              hasLyrics;
-
-          final title = mediaItem?.title ?? l10n.player_nothing_playing;
-          final artist = mediaItem?.artist ?? '';
-
-          return PlayerBackground(
-            trackId: mediaItem?.id,
-            child: Scaffold(
-              backgroundColor: Colors.transparent,
-              appBar: AppBar(
-                backgroundColor: Colors.transparent,
-                centerTitle: true,
-                // 置中的跑馬燈標題保留與兩側按鈕的間距(主題已將其歸零)。
-                titleSpacing: NavigationToolbar.kMiddleSpacing,
-                // 左上往下的箭頭：點擊收回成 mini player。
-                leading: IconButton(
-                  icon: const Icon(Icons.keyboard_arrow_down),
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: () {
-                    logAnalyticsAction(PlayerAction.closePlayer);
-                    Navigator.of(context).pop();
-                  },
-                ),
-                // 標題顯示目前曲名 / 檔名與演出者，過長時跑馬燈滾動。
-                title: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    MarqueeText(
-                      title,
-                      // 不沿用主題的頂欄大字級,兩行曲名 / 演出者需較小字。
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    if (artist.isNotEmpty)
-                      Text(
-                        artist,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                  ],
-                ),
-                // 歌詞模式下,操作選單(含次控制列功能與關閉歌詞)移到右上角。
-                actions: [
-                  if (showLyrics)
-                    LyricsModeMenu(
-                      audio: audio,
-                      trackId: mediaItem.id,
-                      title: mediaItem.title,
-                    ),
-                ],
-              ),
-              // 頂部由 AppBar 處理;
-              // 底部 / 左右系統列留白交給 SafeArea(top: false)。
-              body: SafeArea(
-                top: false,
-                child: showLyrics
-                    ? _LyricsLayout(
-                        audio: audio,
-                        trackId: mediaItem.id,
-                        title: mediaItem.title,
-                      )
-                    : _PlayerLayout(
-                        audio: audio,
-                        hasTrack: hasTrack,
-                        trackId: mediaItem?.id,
-                        title: mediaItem?.title,
-                        initialTab: defaultTab,
-                        onShowLyrics: hasTrack
-                            ? () {
-                                logAnalyticsAction(
-                                  PlayerAction.fullScreenLyrics,
-                                );
-                                ref
-                                    .read(settingsControllerProvider.notifier)
-                                    .setPlayerDefaultTab(
-                                      PlayerDefaultTab.fullScreenLyrics,
-                                    );
-                              }
-                            : null,
-                      ),
-              ),
+      child: PlayerBackground(
+        trackId: mediaItem?.id,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            centerTitle: true,
+            // 置中的跑馬燈標題保留與兩側按鈕的間距(主題已將其歸零)。
+            titleSpacing: NavigationToolbar.kMiddleSpacing,
+            // 左上往下的箭頭：點擊收回成 mini player。
+            leading: IconButton(
+              icon: const Icon(Icons.keyboard_arrow_down),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: () {
+                logAnalyticsAction(PlayerAction.closePlayer);
+                Navigator.of(context).pop();
+              },
             ),
-          );
-        },
+            // 標題顯示目前曲名 / 檔名與演出者，過長時跑馬燈滾動。
+            title: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MarqueeText(
+                  title,
+                  // 不沿用主題的頂欄大字級,兩行曲名 / 演出者需較小字。
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+                if (artist.isNotEmpty)
+                  Text(
+                    artist,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                  ),
+              ],
+            ),
+            // 歌詞模式下,操作選單(含次控制列功能與關閉歌詞)移到右上角。
+            actions: [
+              if (showLyrics)
+                LyricsModeMenu(
+                  audio: audio,
+                  trackId: mediaItem.id,
+                  title: mediaItem.title,
+                ),
+            ],
+          ),
+          // 頂部由 AppBar 處理;
+          // 底部 / 左右系統列留白交給 SafeArea(top: false)。
+          body: SafeArea(
+            top: false,
+            child: showLyrics
+                ? _LyricsLayout(
+                    audio: audio,
+                    trackId: mediaItem.id,
+                    title: mediaItem.title,
+                  )
+                : _PlayerLayout(
+                    audio: audio,
+                    hasTrack: hasTrack,
+                    trackId: mediaItem?.id,
+                    title: mediaItem?.title,
+                    initialTab: defaultTab,
+                    onShowLyrics: hasTrack
+                        ? () {
+                            logAnalyticsAction(PlayerAction.fullScreenLyrics);
+                            ref
+                                .read(settingsControllerProvider.notifier)
+                                .setPlayerDefaultTab(
+                                  PlayerDefaultTab.fullScreenLyrics,
+                                );
+                          }
+                        : null,
+                  ),
+          ),
+        ),
       ),
     );
   }

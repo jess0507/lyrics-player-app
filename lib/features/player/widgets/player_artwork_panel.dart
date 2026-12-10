@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/features/cover/providers/track_artwork_provider.dart';
 import 'package:seek_player/shared/widgets/cover_image.dart';
-import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
+import 'package:seek_player/features/lyrics/providers/track_has_lyrics_provider.dart';
 import 'package:seek_player/features/player/widgets/lyrics_view.dart';
 import 'package:seek_player/features/player/widgets/player_artwork.dart';
 
@@ -148,8 +148,7 @@ class _LyricsPage extends ConsumerWidget {
       return ColoredBox(color: scheme.surfaceContainerHighest);
     }
     final l10n = AppLocalizations.of(context)!;
-    final lyrics = ref.watch(trackLyricsProvider(id)).valueOrNull;
-    final hasLyrics = lyrics != null && lyrics.isNotEmpty;
+    final hasLyrics = ref.watch(trackHasLyricsProvider(id));
     return Stack(
       children: [
         Positioned.fill(

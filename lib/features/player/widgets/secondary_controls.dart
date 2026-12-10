@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
-import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
+import 'package:seek_player/features/lyrics/providers/track_has_lyrics_provider.dart';
 import 'package:seek_player/features/player/services/open_tool_editor.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/features/player/widgets/lyrics_entry_sheet.dart';
@@ -86,8 +86,7 @@ class SecondaryControls extends ConsumerWidget {
     final id = trackId;
     if (id == null) return null;
     final l10n = AppLocalizations.of(context)!;
-    final hasLyrics =
-        ref.watch(trackLyricsProvider(id)).valueOrNull?.isNotEmpty ?? false;
+    final hasLyrics = ref.watch(trackHasLyricsProvider(id));
     final showPage = onShowLyricsPage;
     return IconButton(
       iconSize: _kIconSize,

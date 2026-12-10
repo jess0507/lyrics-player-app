@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
-import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
-import 'package:seek_player/features/music_list/providers/music_library.dart';
+import 'package:seek_player/features/lyrics/providers/track_has_lyrics_provider.dart';
+import 'package:seek_player/features/music_list/providers/track_by_id_provider.dart';
 import 'package:seek_player/features/player/widgets/play_mode_button.dart';
 import 'package:seek_player/features/player/widgets/player_menu_action.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
@@ -86,13 +86,8 @@ class _PlayerMenuSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // 書籤、加入播放清單、分享都需要音樂庫內的曲目,對應不到時不提供。
     final id = trackId;
-    final tracks = ref.watch(musicLibraryProvider).valueOrNull ?? const [];
-    final track = id == null
-        ? null
-        : tracks.where((t) => t.trackId == id).firstOrNull;
-    final hasLyrics =
-        id != null &&
-        (ref.watch(trackLyricsProvider(id)).valueOrNull?.isNotEmpty ?? false);
+    final track = id == null ? null : ref.watch(trackByIdProvider(id));
+    final hasLyrics = id != null && ref.watch(trackHasLyricsProvider(id));
 
     final actions = [
       for (final action in PlayerMenuAction.values)
