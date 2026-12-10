@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:seek_player/features/mini_player/mini_player.dart';
 import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/theme/app_theme.dart';
 import 'package:seek_player/shared/widgets/svg_icon.dart';
+import 'package:seek_player/shared/widgets/nav_selected_icon.dart';
 
 /// 各主分頁的底部導覽容器（使用 go_router 的 StatefulShell 維持各分頁狀態）。
 class ScaffoldWithNav extends StatelessWidget {
@@ -28,17 +30,19 @@ class ScaffoldWithNav extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const MiniPlayer(),
-          // 半透明毛玻璃:底色帶透明度,再模糊後方內容,避免文字互相干擾。
+          // 底色與頁面同色、不畫分隔線,讓導覽列融進頁面;保留些微透明與模糊,
+          // 內容捲到後方時仍透得出一點層次,又不干擾 icon。
           ClipRect(
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: NavigationBar(
-                backgroundColor: scheme.surfaceContainer.withValues(
-                  alpha: 0.75,
-                ),
+                backgroundColor: AppTheme.pageColor(
+                  scheme,
+                ).withValues(alpha: 0.88),
                 elevation: 0,
-                // 比 M3 預設(80)窄一點;label 已無 top padding,可再壓低。
-                height: 48,
+                // 只顯示 icon(label 改當 tooltip / 語意標籤),高度比 M3 預設(80)矮。
+                height: 56,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
                 selectedIndex: navigationShell.currentIndex,
                 // 點擊任一 tab 都回到該分支根頁(不還原上次停留的子頁)。
                 onDestinationSelected: (index) {
@@ -47,23 +51,39 @@ class ScaffoldWithNav extends StatelessWidget {
                   FocusManager.instance.primaryFocus?.unfocus();
                   navigationShell.goBranch(index, initialLocation: true);
                 },
+                // 未選中:淡灰線條 icon;選中:同一個圖形填滿 + 主題色偏移陰影。
+                // 每個分頁都挑有「線條 / 實心」成對的圖形,選中時才看得出填滿。
                 destinations: [
+                  // 工具:自繪的星芒,尖角改成圓頭(Material 的 auto_awesome 太尖)。
                   NavigationDestination(
-                    icon: const Icon(Icons.auto_fix_high_outlined),
+                    icon: SvgIcon(Assets.icon.sparkleOutline),
+                    selectedIcon: NavSelectedIcon(
+                      child: SvgIcon(Assets.icon.sparkleFilled),
+                    ),
                     label: l10n.tab_tools,
                   ),
-                  // 媒體庫(本地音樂 + 播放清單)。SVG 沒有實心版,選中與否共用
-                  // 同一張,顏色由導覽列的 IconTheme 切換。
+                  // 媒體庫(本地音樂 + 播放清單):沿用 app logo 的音符,
+                  // 未選中為線條版、選中為原本的實心版。
                   NavigationDestination(
-                    icon: SvgIcon(Assets.icon.music),
+                    icon: SvgIcon(Assets.icon.musicOutline),
+                    selectedIcon: NavSelectedIcon(
+                      child: SvgIcon(Assets.icon.music),
+                    ),
                     label: l10n.tab_library,
                   ),
+                  // 搜尋沿用原本的放大鏡,選中時換成鏡片填滿的版本。
                   NavigationDestination(
                     icon: SvgIcon(Assets.icon.search),
+                    selectedIcon: NavSelectedIcon(
+                      child: SvgIcon(Assets.icon.searchFilled),
+                    ),
                     label: l10n.music_search,
                   ),
                   NavigationDestination(
-                    icon: const Icon(Icons.person_outline),
+                    icon: const Icon(Icons.person_outline_rounded),
+                    selectedIcon: const NavSelectedIcon(
+                      child: Icon(Icons.person_rounded),
+                    ),
                     label: l10n.tab_profile,
                   ),
                 ],

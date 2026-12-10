@@ -95,46 +95,27 @@ class AppTheme {
         iconSize: 36,
       ),
     );
-    // 底部導覽需要 theme 的 textTheme(label 沿用預設 labelMedium),故建完再補上。
-    return theme.copyWith(
-      navigationBarTheme: _navigationBarTheme(scheme, theme.textTheme),
-    );
+    return theme.copyWith(navigationBarTheme: _navigationBarTheme(scheme));
   }
 
-  /// 底部導覽:選中項不畫指示器底色;去掉 label 預設的 top 4px,讓 icon
-  /// 與文字更貼近。顏色照 M3 預設(`_NavigationBarDefaultsM3`),只把未選中色
-  /// 改為 90% 不透明,選中項 label 改為粗體。theme 的 iconTheme / labelTextStyle 會整個取代預設值、
-  /// 不會合併,所以選中 / 停用狀態也得照預設值寫回。
-  static NavigationBarThemeData _navigationBarTheme(
-    ColorScheme scheme,
-    TextTheme textTheme,
-  ) {
-    final unselected = scheme.onSurfaceVariant.withValues(alpha: 0.8);
-    final disabled = scheme.onSurfaceVariant.withValues(alpha: 0.38);
+  /// 底部導覽:只顯示 icon,選中項不畫指示器底色。未選中用偏淡的灰
+  /// (`outline`),選中用 `onSurface`(主題色陰影由 `NavSelectedIcon` 疊上)。
+  /// theme 的 iconTheme 會整個取代預設值、不會合併,所以停用狀態也得寫回。
+  static NavigationBarThemeData _navigationBarTheme(ColorScheme scheme) {
     return NavigationBarThemeData(
       indicatorColor: Colors.transparent,
-      labelPadding: EdgeInsets.zero,
+      // 沒有指示器,按壓 / hover 的膠囊形色塊也一併拿掉。
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
-          size: 24,
+          size: 28,
           color: states.contains(WidgetState.disabled)
-              ? disabled
+              ? scheme.outline.withValues(alpha: 0.38)
               : states.contains(WidgetState.selected)
-              ? scheme.onSecondaryContainer
-              : unselected,
+              ? scheme.onSurface
+              : scheme.outline,
         ),
       ),
-      labelTextStyle: WidgetStateProperty.resolveWith((states) {
-        final selected = states.contains(WidgetState.selected);
-        return textTheme.labelMedium!.copyWith(
-          color: states.contains(WidgetState.disabled)
-              ? disabled
-              : selected
-              ? scheme.onSurface
-              : unselected,
-          fontWeight: selected ? FontWeight.w700 : null,
-        );
-      }),
     );
   }
 

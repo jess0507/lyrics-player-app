@@ -28,6 +28,10 @@ class $AssetsIconGen {
   AssetGenImage get appLogo512 =>
       const AssetGenImage('assets/icon/app_logo_512.png');
 
+  /// File path: assets/icon/app_logo_adaptive.png
+  AssetGenImage get appLogoAdaptive =>
+      const AssetGenImage('assets/icon/app_logo_adaptive.png');
+
   /// File path: assets/icon/app_logo_android12.png
   AssetGenImage get appLogoAndroid12 =>
       const AssetGenImage('assets/icon/app_logo_android12.png');
@@ -50,25 +54,46 @@ class $AssetsIconGen {
   /// File path: assets/icon/music.svg
   SvgGenImage get music => const SvgGenImage('assets/icon/music.svg');
 
+  /// File path: assets/icon/music_outline.svg
+  SvgGenImage get musicOutline =>
+      const SvgGenImage('assets/icon/music_outline.svg');
+
   /// File path: assets/icon/playlist.svg
   SvgGenImage get playlist => const SvgGenImage('assets/icon/playlist.svg');
 
   /// File path: assets/icon/search.svg
   SvgGenImage get search => const SvgGenImage('assets/icon/search.svg');
 
+  /// File path: assets/icon/search_filled.svg
+  SvgGenImage get searchFilled =>
+      const SvgGenImage('assets/icon/search_filled.svg');
+
+  /// File path: assets/icon/sparkle_filled.svg
+  SvgGenImage get sparkleFilled =>
+      const SvgGenImage('assets/icon/sparkle_filled.svg');
+
+  /// File path: assets/icon/sparkle_outline.svg
+  SvgGenImage get sparkleOutline =>
+      const SvgGenImage('assets/icon/sparkle_outline.svg');
+
   /// List of all assets
   List<dynamic> get values => [
     appLogoPng,
     appLogoSvg,
     appLogo512,
+    appLogoAdaptive,
     appLogoAndroid12,
     appLogoAndroid12Dark,
     appLogoDark,
     appLogoIcon,
     clock,
     music,
+    musicOutline,
     playlist,
     search,
+    searchFilled,
+    sparkleFilled,
+    sparkleOutline,
   ];
 }
 
