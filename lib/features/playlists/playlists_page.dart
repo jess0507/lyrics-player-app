@@ -7,8 +7,6 @@ import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/features/library/models/collection_sort.dart';
 import 'package:seek_player/features/library/models/library_section.dart';
 import 'package:seek_player/features/library/providers/collection_sort_controller.dart';
-import 'package:seek_player/features/library/widgets/collection_sort_sheet.dart';
-import 'package:seek_player/features/library/widgets/library_sort_button.dart';
 import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/playlist_detail_page.dart';
@@ -22,23 +20,16 @@ import 'package:seek_player/features/playlists/widgets/playlist_card.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_type_icon.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
-import 'package:seek_player/shared/widgets/app_logo_leading.dart';
-import 'package:seek_player/shared/widgets/app_name_title.dart';
 
 /// 「媒體庫」分頁的播放清單區塊:使用者清單在前,我的最愛、最近播放等系統清單在後,
 /// 可新增 / 重新命名 / 刪除其他使用者清單。
 /// 可依建立時間 / 最近播放 / 名稱排序,排序會記在本機
 /// (見 collectionSortProvider)。依建立時間排序時系統清單固定排在後面、
 /// 順序不變;依最近播放 / 名稱排序則和使用者清單一起排。
+///
+/// 只有清單內容:頂欄、區塊切換列與排序按鈕由 LibraryPage 提供、各區塊共用。
 class PlaylistsPage extends ConsumerStatefulWidget {
-  const PlaylistsPage({super.key, this.headerBuilder, this.appBarBuilder});
-
-  /// 頂欄下方的區塊切換列(見 LibraryPage);trailing 是要放在該列最右側的
-  /// 動作按鈕(排序)。
-  final Widget Function({Widget? trailing})? headerBuilder;
-
-  /// 包住頂欄的包裝(見 LibraryPage):左右滑動切換區塊時讓頂欄留在原位。
-  final PreferredSizeWidget Function(AppBar appBar)? appBarBuilder;
+  const PlaylistsPage({super.key});
 
   @override
   ConsumerState<PlaylistsPage> createState() => _PlaylistsPageState();
@@ -63,23 +54,6 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
     context.push(
       '/library/playlists/$id?${PlaylistDetailPage.addTracksQuery}=1',
     );
-  }
-
-  Future<void> _editSort() async {
-    final provider = collectionSortProvider(LibrarySection.playlists);
-    final sort = await showCollectionSortSheet(
-      context,
-      title: AppLocalizations.of(context)!.library_sort_playlists_title,
-      current: ref.read(provider),
-      fields: CollectionSortField.forPlaylists,
-    );
-    if (sort == null) return;
-    logAnalyticsAction(
-      LibraryAction.changeSort,
-      source: AnalyticsSource.playlists,
-      option: sort.field,
-    );
-    ref.read(provider.notifier).set(sort);
   }
 
   Future<void> _rename(
@@ -160,23 +134,7 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
         ? [...applySort(sort, all.where((p) => !p.isSystem)), ...system]
         : applySort(sort, defaultOrder);
 
-    final appBar = AppBar(
-      // 分頁根頁沒有返回鍵,左側改放 app 圖示。
-      leading: const AppLogoLeading(),
-      title: const AppNameTitle(),
-    );
-    return Scaffold(
-      appBar: widget.appBarBuilder?.call(appBar) ?? appBar,
-      body: Column(
-        children: [
-          // 排序按鈕固定顯示(與其他區塊一致),切換區塊時才不會變動。
-          ?widget.headerBuilder?.call(
-            trailing: LibrarySortButton(onPressed: _editSort),
-          ),
-          Expanded(child: _buildList(l10n, playlists)),
-        ],
-      ),
-    );
+    return _buildList(l10n, playlists);
   }
 
   Widget _buildList(AppLocalizations l10n, List<PlaylistEntity> playlists) {

@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 /// 底下鋪頁面底色,tag 太多或螢幕太窄時 tag 會捲到按鈕背後;
 /// 起始側以一小段漸層淡出,tag 不會被硬生生切掉。
 ///
-/// 每個區塊都放同一顆按鈕、位置與外觀完全相同,切換區塊時看起來固定不動
-/// (不做淡出 / 淡入,否則換頁途中按鈕會閃一下)。
+/// 各區塊共用同一顆按鈕(見 LibraryPage),切換區塊時固定不動。
 class LibrarySectionTabsTrailing extends StatelessWidget {
   const LibrarySectionTabsTrailing({super.key, required this.child});
 

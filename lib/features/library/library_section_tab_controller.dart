@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 /// 跨過中間區塊時直接跳頁。
 ///
 /// 跨頁的滑動動畫中 TabBarView 會暫時調換頁面順序、只滑一頁寬,動畫值卻
-/// 走了好幾頁,會讓頂欄與切換列跟著滑走(見 LibrarySwipePin),所以不播。
+/// 走了好幾頁,內容的滑動與 tag 底色的移動對不上,所以不播。
 class LibrarySectionTabController extends TabController {
   LibrarySectionTabController({
     required super.length,
