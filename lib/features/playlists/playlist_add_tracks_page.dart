@@ -4,7 +4,7 @@ import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
-import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
+import 'package:seek_player/features/playlists/providers/playlist_track_id_set_provider.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_add_tracks_list.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_edit_tracks_list.dart';
@@ -135,11 +135,8 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
     final libraryEmpty = ref.watch(
       musicLibraryProvider.select((l) => l.valueOrNull?.isEmpty ?? true),
     );
-    final playlists = ref.watch(playlistsProvider).valueOrNull ?? const [];
-    final playlist = playlists
-        .where((p) => p.id == widget.playlistId)
-        .firstOrNull;
-    final addedIds = playlist?.trackIds.toSet() ?? const <String>{};
+    // 只在這個清單的曲目變動時更新(其他清單的變動不重建本頁)。
+    final addedIds = ref.watch(playlistTrackIdSetProvider(widget.playlistId));
     final audio = ref.watch(audioPlayerServiceProvider);
     // 資料夾分組、篩選、排序都在 controller 算好,這裡只負責畫。
     final picker = ref.watch(trackPickerControllerProvider(_source));

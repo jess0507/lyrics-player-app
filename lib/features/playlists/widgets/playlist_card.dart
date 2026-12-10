@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:seek_player/features/playlists/providers/playlist_preview_provider.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
-
-/// 播放清單卡片預覽的曲名數量上限。
-const _kPreviewCount = 2;
 
 /// 縮圖邊長。
 const _kThumbnailSize = 88.0;
@@ -28,7 +26,7 @@ class PlaylistCard extends StatelessWidget {
   /// 項目數(曲目或書籤);0 時不顯示。
   final int count;
 
-  /// 預覽的曲名,最多顯示 [_kPreviewCount] 首。
+  /// 預覽的曲名,最多顯示 [kPlaylistPreviewTitleCount] 首。
   final List<String> previewTitles;
 
   final VoidCallback onTap;
@@ -123,7 +121,9 @@ class PlaylistCard extends StatelessWidget {
                             style: secondary,
                           ),
                         ),
-                      for (final title in previewTitles.take(_kPreviewCount))
+                      for (final title in previewTitles.take(
+                        kPlaylistPreviewTitleCount,
+                      ))
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Row(

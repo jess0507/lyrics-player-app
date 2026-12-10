@@ -3,27 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seek_player/features/bookmarks/output_bookmarks_page.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
-import 'package:seek_player/core/audio/audio_player_service.dart';
-import 'package:seek_player/features/music_list/models/track.dart';
-import 'package:seek_player/features/player/providers/playback_controller.dart';
 import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
 import 'package:seek_player/features/playlists/playlist_add_tracks_page.dart';
+import 'package:seek_player/features/playlists/providers/playlist_detail_query_provider.dart';
+import 'package:seek_player/features/playlists/providers/playlist_info_provider.dart';
 import 'package:seek_player/features/playlists/providers/playlist_sorted_tracks_provider.dart';
-import 'package:seek_player/features/playlists/providers/playlist_visible_tracks_provider.dart';
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
-import 'package:seek_player/features/playlists/providers/recently_played_provider.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/shared/widgets/more_menu_button.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_track_actions_sheet.dart';
-import 'package:seek_player/features/playlists/widgets/recently_played_track_list.dart';
+import 'package:seek_player/features/playlists/widgets/playlist_detail_track_list.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
 import 'package:seek_player/features/tools/widgets/track_search_field.dart';
 import 'package:seek_player/features/tools/widgets/track_sort_sheet.dart';
 import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/svg_icon.dart';
-import 'package:seek_player/shared/widgets/track_list_tile.dart';
 
 /// 單一播放清單內容:頂端靠左為清單名稱,右側更多選單為搜尋 / 新增 / 編輯 /
 /// 排序(最近播放為搜尋 / 清空);其下為曲目清單。
@@ -53,10 +48,8 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
 
   /// 事件來源:最近播放與一般清單共用本頁,以 source 區分。
   AnalyticsSource get _analyticsSource {
-    final playlists = ref.read(playlistsProvider).valueOrNull ?? const [];
-    final isRecent = playlists.any(
-      (p) => p.id == playlistId && p.isRecentlyPlayed,
-    );
+    final isRecent =
+        ref.read(playlistInfoProvider(playlistId))?.isRecentlyPlayed ?? false;
     return isRecent
         ? AnalyticsSource.recentlyPlayed
         : AnalyticsSource.playlistDetail;
@@ -133,8 +126,14 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         logAnalyticsAction(PlaylistAction.search, source: _analyticsSource);
       }
       _searchController.clear();
+      _setQuery('');
     }
   });
+
+  /// 頁內搜尋字放在 provider:過濾在 playlistVisibleTracksProvider 做,
+  /// 輸入時只有內容區重建。
+  void _setQuery(String value) =>
+      ref.read(playlistDetailQueryProvider(playlistId).notifier).state = value;
 
   Future<void> _clearRecentlyPlayed() async {
     final l10n = AppLocalizations.of(context)!;
@@ -163,35 +162,26 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final playlists = ref.watch(playlistsProvider).valueOrNull ?? const [];
-    final playlist = playlists.where((p) => p.id == playlistId).firstOrNull;
+    // 只看名稱與類型:加入 / 移除曲目、換歌記最近播放等變動不重建頂欄。
+    final info = ref.watch(playlistInfoProvider(playlistId));
 
     // 「書籤」清單列的是逐個書籤(時間點、註記),直接用書籤頁。
-    if (playlist?.isBookmarks ?? false) return const OutputBookmarksPage();
+    if (info?.isBookmarks ?? false) return const OutputBookmarksPage();
 
-    final title = playlist == null
+    final title = info == null
         ? l10n.tab_playlists
-        : playlistDisplayName(playlist, l10n);
+        : playlistInfoDisplayName(info, l10n);
 
     // 「最近播放」是系統清單:不可增加項目 / 拖曳排序 / 逐首移除,只能整份
     // 清除,也不提供排序(固定依播放時間);操作列只有清空與搜尋。
-    final isRecentlyPlayed = playlist?.isRecentlyPlayed ?? false;
+    final isRecentlyPlayed = info?.isRecentlyPlayed ?? false;
     // 「有歌詞」的內容由歌詞自動決定:不可增加項目 / 編輯 / 逐首移除,
     // 但可以搜尋與排序。
-    final isWithLyrics = playlist?.isWithLyrics ?? false;
-    final recentItems = isRecentlyPlayed
-        ? ref.watch(recentlyPlayedProvider)
-        : const <RecentlyPlayedItem>[];
+    final isWithLyrics = info?.isWithLyrics ?? false;
 
-    // 排序與搜尋過濾都在 provider 算好,這裡只負責畫。
+    // 頂欄選單只需要知道清單是否為空;曲目清單本身由內容區訂閱。
     final hasTracks = ref.watch(
       playlistSortedTracksProvider(playlistId).select((t) => t.isNotEmpty),
-    );
-    final visibleTracks = ref.watch(
-      playlistVisibleTracksProvider((
-        playlistId: playlistId,
-        query: _searchController.text.trim().toLowerCase(),
-      )),
     );
     return PopScope(
       // 搜尋中按返回只關閉搜尋、回到原本的頂欄,不離開本頁。
@@ -211,7 +201,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
           title: _searching
               ? TrackSearchField(
                   controller: _searchController,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: _setQuery,
                 )
               : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
@@ -229,26 +219,10 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
               ),
           ],
         ),
-        body: Column(
-          children: [
-            Expanded(
-              child: !hasTracks
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Text(
-                          l10n.playlist_empty,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    )
-                  : visibleTracks.isEmpty
-                  ? Center(child: Text(l10n.playlist_search_no_result))
-                  : isRecentlyPlayed
-                  ? _buildRecentlyPlayedList(recentItems, visibleTracks)
-                  : _buildTrackList(visibleTracks, removable: !isWithLyrics),
-            ),
-          ],
+        body: PlaylistDetailTrackList(
+          playlistId: playlistId,
+          isRecentlyPlayed: isRecentlyPlayed,
+          removable: !isWithLyrics,
         ),
       ),
     );
@@ -305,50 +279,4 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
       ],
     ],
   ];
-
-  /// 最近播放:把篩選後的 [tracks] 對回播放紀錄,依播放時間新到舊、
-  /// 按日期分組。
-  Widget _buildRecentlyPlayedList(
-    List<RecentlyPlayedItem> items,
-    List<Track> tracks,
-  ) {
-    // 同曲重播會移到最前面,trackId 在最近播放中唯一。
-    final byId = {for (final item in items) item.track.trackId: item};
-    return RecentlyPlayedTrackList(
-      items: [for (final t in tracks) byId[t.trackId]!],
-      onPlay: () => ref.read(playlistRepositoryProvider).markPlayed(playlistId),
-    );
-  }
-
-  /// [removable] 為 false 時,長按選單不提供「從清單移除」。
-  Widget _buildTrackList(List<Track> tracks, {required bool removable}) {
-    final audio = ref.watch(audioPlayerServiceProvider);
-
-    return ListView.builder(
-      itemCount: tracks.length,
-      itemBuilder: (context, index) {
-        final track = tracks[index];
-        return TrackListTile(
-          key: ValueKey(track.trackId),
-          track: track,
-          audio: audio,
-          highlightCurrent: true,
-          onTap: () {
-            logAnalyticsAction(
-              PlaylistAction.playTrack,
-              source: AnalyticsSource.playlistDetail,
-            );
-            ref.read(playlistRepositoryProvider).markPlayed(playlistId);
-            ref.read(playbackControllerProvider).playTracksAt(tracks, index);
-          },
-          onLongPress: () => showPlaylistTrackActionsSheet(
-            context,
-            ref,
-            track,
-            playlistId: removable ? playlistId : null,
-          ),
-        );
-      },
-    );
-  }
 }

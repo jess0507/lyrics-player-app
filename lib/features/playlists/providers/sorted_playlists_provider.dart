@@ -8,7 +8,7 @@ import 'package:seek_player/features/library/providers/collection_sort_controlle
 import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
-import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/l10n_lookup.dart';
 
 /// 「媒體庫 › 播放清單」要顯示的清單,已依使用者選的排序
 /// (collectionSortProvider)排好。參數為畫面語系:系統清單的名稱是在地化
@@ -22,7 +22,7 @@ final sortedPlaylistsProvider = Provider.autoDispose
     .family<List<PlaylistEntity>, Locale>((ref, locale) {
       final all = ref.watch(playlistsProvider).valueOrNull ?? const [];
       final sort = ref.watch(collectionSortProvider(LibrarySection.playlists));
-      final l10n = _lookupL10n(locale);
+      final l10n = lookupL10n(locale);
 
       List<PlaylistEntity> applySort(
         CollectionSort sort,
@@ -47,12 +47,3 @@ final sortedPlaylistsProvider = Provider.autoDispose
         ...system,
       ]);
     });
-
-/// 不支援的語系回退英文。
-AppLocalizations _lookupL10n(Locale locale) {
-  try {
-    return lookupAppLocalizations(locale);
-  } catch (_) {
-    return lookupAppLocalizations(const Locale('en'));
-  }
-}

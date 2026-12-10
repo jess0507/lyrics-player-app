@@ -1,21 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:seek_player/features/bookmarks/providers/output_bookmark_items_provider.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
-import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/playlist_detail_page.dart';
-import 'package:seek_player/features/playlists/providers/playlist_tracks_provider.dart';
-import 'package:seek_player/features/playlists/providers/recently_played_provider.dart';
 import 'package:seek_player/features/playlists/providers/sorted_playlists_provider.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/new_playlist_card.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_actions_sheet.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_card.dart';
+import 'package:seek_player/features/playlists/widgets/playlist_list_item.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_type_icon.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 
 /// 「媒體庫」分頁的播放清單區塊:使用者清單在前,我的最愛、最近播放等系統清單在後,
@@ -139,51 +133,12 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
           );
         }
         final playlist = playlists[index - 1];
-        // 只列 music library 找得到的曲目(來源檔已移除 / 尚未掃描到的
-        // 略過),與詳頁實際顯示的清單一致。
-        // 「書籤」列的是逐個書籤(同一首曲目可有多個),數量也是書籤個數。
-        final titles = playlist.isRecentlyPlayed
-            ? [
-                for (final item in ref.watch(recentlyPlayedProvider))
-                  item.track.title,
-              ]
-            : playlist.isBookmarks
-            ? [
-                for (final item in ref.watch(outputBookmarkItemsProvider))
-                  item.track.title,
-              ]
-            : [
-                for (final track in ref.watch(
-                  playlistTracksProvider(playlist.id),
-                ))
-                  track.title,
-              ];
-        final scheme = Theme.of(context).colorScheme;
-        return PlaylistCard(
+        // 項目數與曲名預覽由每一列自己訂閱(見 PlaylistListItem)。
+        return PlaylistListItem(
           key: ValueKey(playlist.id),
-          name: playlistDisplayName(playlist, l10n),
-          count: titles.length,
-          previewTitles: titles,
-          // 「書籤」不是曲目,沒有書籤時不套用「沒有歌曲」的說明。
-          emptyLabel: playlist.isBookmarks
-              ? null
-              : l10n.playlist_track_count(0),
-          icon: playlistTypeIcon(playlist, scheme),
-          onRename: playlist.isSystem
-              ? null
-              : () => _rename(context, ref, playlist),
-          onDelete: playlist.isSystem
-              ? null
-              : () => _delete(context, ref, playlist),
-          // 長按開操作表單(重新命名 / 刪除);系統清單不能改,不開。
-          onLongPress: playlist.isSystem
-              ? null
-              : () => showPlaylistActionsSheet(
-                  context,
-                  name: playlistDisplayName(playlist, l10n),
-                  onRename: () => _rename(context, ref, playlist),
-                  onDelete: () => _delete(context, ref, playlist),
-                ),
+          playlist: playlist,
+          onRename: () => _rename(context, ref, playlist),
+          onDelete: () => _delete(context, ref, playlist),
           onTap: () => context.push('/library/playlists/${playlist.id}'),
         );
       },

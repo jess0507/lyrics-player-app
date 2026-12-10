@@ -4,18 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
-import 'package:seek_player/features/bookmarks/providers/output_bookmark_items_provider.dart';
 import 'package:seek_player/features/library/providers/folder_last_played_controller.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
-import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
-import 'package:seek_player/features/playlists/models/playlist_entity.dart';
+import 'package:seek_player/features/playlists/models/playlist_name_match.dart';
 import 'package:seek_player/features/playlists/models/playlist_search_scope.dart';
+import 'package:seek_player/features/playlists/providers/playlist_info_provider.dart';
+import 'package:seek_player/features/playlists/providers/playlist_name_matches_provider.dart';
 import 'package:seek_player/features/playlists/providers/playlist_search_query_provider.dart';
 import 'package:seek_player/features/playlists/providers/playlist_search_results_provider.dart';
-import 'package:seek_player/features/playlists/providers/playlist_tracks_provider.dart';
-import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
-import 'package:seek_player/features/playlists/providers/recently_played_provider.dart';
 import 'package:seek_player/features/playlists/providers/search_history_controller.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_search_hint.dart';
@@ -70,10 +67,6 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
   /// 使用者改了關鍵字就回到本機搜尋。
   String? _onlineKeyword;
 
-  /// 目前的關鍵字在本機是否找不到歌曲與播放清單(每次 build 更新),
-  /// 用來決定按搜尋鍵時要不要到線上找歌詞。
-  var _noLocalResults = false;
-
   /// 搜尋分頁用來偵測「切回這個分頁」的路由監聽(只有分頁根頁會掛)。
   GoRouterDelegate? _routerDelegate;
   var _wasOnSearchTab = true;
@@ -102,6 +95,10 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
 
   PlaylistSearchScope get _scope =>
       (playlistId: widget.playlistId, folderPath: widget.folderPath);
+
+  /// 名稱符合關鍵字的播放清單(playlistNameMatchesProvider)的參數。
+  ({PlaylistSearchScope scope, Locale locale}) get _matchesArg =>
+      (scope: _scope, locale: Localizations.localeOf(context));
 
   @override
   void dispose() {
@@ -147,7 +144,11 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
   /// 按下鍵盤的搜尋鍵:記進搜尋紀錄;本機沒有結果時直接到線上找歌詞。
   void _onSubmitted() {
     _rememberQuery();
-    if (widget.isTabRoot && _noLocalResults) _searchLyricsOnline();
+    if (!widget.isTabRoot) return;
+    final noLocalResults =
+        ref.read(playlistSearchResultsProvider(_scope)).isEmpty &&
+        ref.read(playlistNameMatchesProvider(_matchesArg)).isEmpty;
+    if (noLocalResults) _searchLyricsOnline();
   }
 
   /// 搜尋範圍是某個播放清單 / 資料夾時,記下「剛從它播放了曲目」
@@ -202,33 +203,6 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
     );
   }
 
-  /// 整個媒體庫的搜尋(非單一清單 / 資料夾)才列出播放清單。
-  bool get _searchesPlaylists =>
-      widget.playlistId == null && widget.folderPath == null;
-
-  /// 名稱符合 [query] 的播放清單(只比對名稱,不比對清單內的曲目);
-  /// 使用者清單在前、系統清單在後(與播放清單頁一致)。
-  List<_PlaylistMatch> _matchPlaylists(AppLocalizations l10n, String query) {
-    final all = ref.watch(playlistsProvider).valueOrNull ?? const [];
-    final ordered = [
-      ...all.where((p) => !p.isSystem),
-      ...all.where((p) => p.isSystem),
-    ];
-    final result = <_PlaylistMatch>[];
-    for (final playlist in ordered) {
-      final name = playlistDisplayName(playlist, l10n);
-      if (!name.toLowerCase().contains(query)) continue;
-      // 項目數與播放清單頁相同的來源:最近播放、書籤各有自己的紀錄。
-      final count = playlist.isRecentlyPlayed
-          ? ref.watch(recentlyPlayedProvider).length
-          : playlist.isBookmarks
-          ? ref.watch(outputBookmarkItemsProvider).length
-          : ref.watch(playlistTracksProvider(playlist.id)).length;
-      result.add((playlist: playlist, name: name, count: count));
-    }
-    return result;
-  }
-
   Widget _buildBody(AppLocalizations l10n) {
     final query = ref.watch(playlistSearchQueryProvider(_scope)).trim();
     final results = ref.watch(playlistSearchResultsProvider(_scope));
@@ -252,16 +226,17 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
         ],
       );
     }
-    final playlistMatches = _searchesPlaylists
-        ? _matchPlaylists(l10n, query.toLowerCase())
-        : const <_PlaylistMatch>[];
-    _noLocalResults = results.isEmpty && playlistMatches.isEmpty;
+    // 名稱符合的播放清單(含項目數)在 provider 算好;只有搜尋整個媒體庫時才有。
+    final List<PlaylistNameMatch> playlistMatches = ref.watch(
+      playlistNameMatchesProvider(_matchesArg),
+    );
+    final noLocalResults = results.isEmpty && playlistMatches.isEmpty;
     // 搜尋分頁:已用這個關鍵字送出線上歌詞搜尋時顯示線上結果
     // (不論本機有沒有符合的歌曲)。
     if (widget.isTabRoot && _onlineKeyword == query) {
       return SearchLyricsOnlineResults(keyword: query);
     }
-    if (_noLocalResults) {
+    if (noLocalResults) {
       final noResult = PlaylistSearchHint(
         message: l10n.playlist_search_no_result,
       );
@@ -277,14 +252,16 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
     }
 
     // 「最近播放」「有歌詞」「本地音樂」是唯讀系統清單,動作選單不提供「從清單移除」。
-    final playlists = ref.watch(playlistsProvider).valueOrNull ?? const [];
-    final playlist = playlists
-        .where((p) => p.id == widget.playlistId)
-        .firstOrNull;
+    final playlistId = widget.playlistId;
     final readOnly =
-        playlist != null &&
-        (playlist.isRecentlyPlayed || playlist.isWithLyrics);
-    final removablePlaylistId = readOnly ? null : widget.playlistId;
+        playlistId != null &&
+        ref.watch(
+          playlistInfoProvider(playlistId).select(
+            (info) =>
+                info != null && (info.isRecentlyPlayed || info.isWithLyrics),
+          ),
+        );
+    final removablePlaylistId = readOnly ? null : playlistId;
 
     final scheme = Theme.of(context).colorScheme;
     final audio = ref.watch(audioPlayerServiceProvider);
@@ -384,6 +361,3 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
     );
   }
 }
-
-/// 名稱符合關鍵字的播放清單:顯示名稱與項目數。
-typedef _PlaylistMatch = ({PlaylistEntity playlist, String name, int count});
