@@ -18,6 +18,7 @@ class PlaylistCard extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.emptyLabel,
+    this.onLongPress,
     this.onRename,
     this.onDelete,
   });
@@ -31,6 +32,9 @@ class PlaylistCard extends StatelessWidget {
   final List<String> previewTitles;
 
   final VoidCallback onTap;
+
+  /// 長按卡片;使用者清單用來開操作表單,系統清單為 null。
+  final VoidCallback? onLongPress;
 
   /// 縮圖裡的圖示,系統清單用來標示類型;使用者清單為 null(縮圖留空)。
   final Widget? icon;
@@ -60,6 +64,7 @@ class PlaylistCard extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Row(

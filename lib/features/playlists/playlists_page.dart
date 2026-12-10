@@ -17,6 +17,7 @@ import 'package:seek_player/features/playlists/providers/playlists_provider.dart
 import 'package:seek_player/features/playlists/providers/recently_played_provider.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/new_playlist_card.dart';
+import 'package:seek_player/features/playlists/widgets/playlist_actions_sheet.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_card.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_type_icon.dart';
@@ -244,6 +245,15 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
           onDelete: playlist.isSystem
               ? null
               : () => _delete(context, ref, playlist),
+          // 長按開操作表單(重新命名 / 刪除);系統清單不能改,不開。
+          onLongPress: playlist.isSystem
+              ? null
+              : () => showPlaylistActionsSheet(
+                  context,
+                  name: playlistDisplayName(playlist, l10n),
+                  onRename: () => _rename(context, ref, playlist),
+                  onDelete: () => _delete(context, ref, playlist),
+                ),
           onTap: () => context.push('/library/playlists/${playlist.id}'),
         );
       },
