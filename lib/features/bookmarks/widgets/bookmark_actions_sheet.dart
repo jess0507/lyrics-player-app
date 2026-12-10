@@ -16,6 +16,8 @@ void showBookmarkActionsSheet(
   final l10n = AppLocalizations.of(context)!;
   showModalBottomSheet<void>(
     context: context,
+    // 開在 root navigator:從螢幕最下面升起,蓋住底部導覽列與 mini player。
+    useRootNavigator: true,
     showDragHandle: true,
     builder: (sheetContext) => SafeArea(
       child: Column(

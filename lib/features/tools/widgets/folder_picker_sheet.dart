@@ -16,6 +16,8 @@ Future<({String? path})?> showFolderPickerSheet(
 }) {
   return showModalBottomSheet<({String? path})>(
     context: context,
+    // 開在 root navigator:從螢幕最下面升起,蓋住底部導覽列與 mini player。
+    useRootNavigator: true,
     showDragHandle: true,
     // 資料夾一多就超過預設 9/16 高度上限;改依內容長高、超出時捲動。
     isScrollControlled: true,

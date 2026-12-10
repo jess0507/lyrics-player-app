@@ -31,6 +31,8 @@ void showPlayerMenuSheet(
 }) {
   showModalBottomSheet<void>(
     context: context,
+    // 開在 root navigator:從螢幕最下面升起,蓋住底部導覽列與 mini player。
+    useRootNavigator: true,
     showDragHandle: true,
     // 解除預設最大高度(螢幕 9/16),依內容撐高;但最多到螢幕的 [_kMaxHeightFactor],
     // 上方留出空間不滿版,超出時在 sheet 內捲動。

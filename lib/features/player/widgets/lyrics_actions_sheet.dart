@@ -15,6 +15,8 @@ void showLyricsActionsSheet(
 }) {
   showModalBottomSheet<void>(
     context: context,
+    // 開在 root navigator:從螢幕最下面升起,蓋住底部導覽列與 mini player。
+    useRootNavigator: true,
     showDragHandle: true,
     // 解除預設最大高度(螢幕 9/16),依內容撐高,項目多時不會 overflow。
     isScrollControlled: true,

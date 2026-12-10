@@ -20,6 +20,8 @@ const List<int> _kSeekStepPresets = [5, 10, 15, 30];
 void showSeekStepSheet(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,
+    // 開在 root navigator:從螢幕最下面升起,蓋住底部導覽列與 mini player。
+    useRootNavigator: true,
     builder: (context) {
       final l10n = AppLocalizations.of(context)!;
       return Consumer(
