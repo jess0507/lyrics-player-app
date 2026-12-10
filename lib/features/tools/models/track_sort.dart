@@ -19,8 +19,8 @@ enum TrackSortField {
   /// 一般曲目清單可選的欄位。
   static const defaults = [timeAdded, lastPlayed, playCount, name, duration];
 
-  /// 播放清單可選的欄位:以清單順序取代時長。
-  static const forPlaylist = [timeAdded, lastPlayed, playCount, name, custom];
+  /// 播放清單可選的欄位:與一般曲目清單相同,再加上清單順序。
+  static const forPlaylist = [...defaults, custom];
 
   /// 選到這個欄位時預設的方向:名稱為 A 到 Z,其餘為遞減(最新 / 最多 / 最長)。
   bool get defaultDescending => this != name;

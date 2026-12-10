@@ -44,7 +44,7 @@ class PlaylistEntity {
   bool? sortDescending;
 
   /// 詳細頁要套用的排序:有紀錄用紀錄,否則依清單順序。紀錄的欄位不在
-  /// 播放清單的排序選項內(舊版存下的時長等)時也回清單順序。
+  /// 播放清單的排序選項內時也回清單順序。
   @ignore
   TrackSort get sort {
     const fallback = TrackSort(field: TrackSortField.custom);
