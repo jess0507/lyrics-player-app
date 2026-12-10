@@ -88,6 +88,7 @@ class TrackSort {
   }
 
   /// 回傳排序後的新清單;缺 stat / 時長 / 播放紀錄的曲目視為最小值。
+  /// 值相同的曲目(例如都沒播過)維持 [tracks] 原本的先後。
   List<Track> apply(
     List<Track> tracks,
     Map<String, TrackFileStat> stats,
@@ -114,7 +115,13 @@ class TrackSort {
         plays[b.trackId]?.playCount ?? 0,
       ),
     };
-    return [...tracks]
-      ..sort((a, b) => descending ? compare(b, a) : compare(a, b));
+    // List.sort 不保證穩定(超過 32 筆會打亂同值的項目),帶原本的位置當
+    // 最後的比較依據。
+    final indexed = [for (var i = 0; i < tracks.length; i++) (i, tracks[i])];
+    indexed.sort((a, b) {
+      final diff = descending ? compare(b.$2, a.$2) : compare(a.$2, b.$2);
+      return diff != 0 ? diff : a.$1.compareTo(b.$1);
+    });
+    return [for (final entry in indexed) entry.$2];
   }
 }

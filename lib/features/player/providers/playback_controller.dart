@@ -97,10 +97,21 @@ class PlaybackController {
     });
   }
 
+  /// 上一次記錄播放時的佇列與位置,用來避免同一次播放被記兩次
+  /// (見 [_recordPlayAt])。
+  List<Track>? _recordedQueue;
+  int? _recordedIndex;
+
   /// 記錄佇列中第 [index] 首的一次播放(統計 + 最近播放)。
+  ///
+  /// 同一份佇列的同一個位置連續來兩次時只記一次:[playTracksAt] 載入後會
+  /// 主動記一次,currentIndexStream / playingStream 也可能為同一次播放再送來。
   void _recordPlayAt(int? index) {
     final queue = _queue;
     if (index == null || index < 0 || index >= queue.length) return;
+    if (identical(queue, _recordedQueue) && index == _recordedIndex) return;
+    _recordedQueue = queue;
+    _recordedIndex = index;
     final track = queue[index];
     ref.read(statisticsControllerProvider.notifier).recordPlay(track);
     ref.read(playlistRepositoryProvider).recordRecentlyPlayed(track.trackId);
@@ -195,6 +206,9 @@ class PlaybackController {
       showAppToast(resolveLyricsL10n(ref).playback_load_failed);
       return false;
     }
+    // currentIndexStream 只在 index 改變時送出:換了佇列但起始位置和原本
+    // 正在播的位置相同(例如連續點兩個清單的同一列)就不會送,這裡補記。
+    _recordPlayAt(index);
     _startPlaying();
     return true;
   }
