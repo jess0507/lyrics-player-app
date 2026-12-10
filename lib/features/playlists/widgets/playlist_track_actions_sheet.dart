@@ -8,11 +8,12 @@ import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/widgets/track_info_dialog.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/add_to_playlist_sheet.dart';
+import 'package:seek_player/features/playlists/widgets/favorite_toggle_tile.dart';
 import 'package:seek_player/shared/widgets/track_sheet_header.dart';
 import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
 
-/// 播放清單內某曲目的操作底部表單:最上方是封面與曲名,下方是從本清單移除、
-/// 加入其他播放清單、檢視曲目資訊。
+/// 播放清單內某曲目的操作底部表單:最上方是封面與曲名,下方是加入 / 移出我的最愛
+/// (本清單就是我的最愛時不顯示)、從本清單移除、加入其他播放清單、檢視曲目資訊。
 /// [playlistId] 為 null 時(例如「最近播放」等系統清單)不顯示移除選項。
 Future<void> showPlaylistTrackActionsSheet(
   BuildContext context,
@@ -46,6 +47,11 @@ class _PlaylistTrackActionsSheet extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         TrackSheetHeader(track: track),
+        FavoriteToggleTile(
+          track: track,
+          source: AnalyticsSource.playlistTrackActionsSheet,
+          currentPlaylistId: playlistId,
+        ),
         if (playlistId case final playlistId?)
           SheetActionTile(
             icon: Icons.remove_circle_outline_rounded,

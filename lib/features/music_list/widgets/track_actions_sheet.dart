@@ -6,12 +6,14 @@ import 'package:seek_player/core/analytics/analytics_reporter.dart';
 
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/features/playlists/widgets/add_to_playlist_sheet.dart';
+import 'package:seek_player/features/playlists/widgets/favorite_toggle_tile.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/widgets/track_info_dialog.dart';
 import 'package:seek_player/shared/widgets/track_sheet_header.dart';
 import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
 
-/// 顯示曲目操作底部表單:最上方是封面與曲名,下方是加入播放清單、檢視曲目資訊。
+/// 顯示曲目操作底部表單:最上方是封面與曲名,下方是加入 / 移出我的最愛、
+/// 加入播放清單、檢視曲目資訊。
 Future<void> showTrackActionsSheet(
   BuildContext context,
   WidgetRef ref,
@@ -40,6 +42,10 @@ class _TrackActionsSheet extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         TrackSheetHeader(track: track),
+        FavoriteToggleTile(
+          track: track,
+          source: AnalyticsSource.trackActionsSheet,
+        ),
         SheetActionTile(
           icon: Icons.playlist_add_rounded,
           label: l10n.playlist_add_to,
