@@ -80,7 +80,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     showPlaylistAddTracksPage(context, playlistId);
   }
 
-  /// 使用者主動點「新增項目」(頂欄選單或清單最後一列):往上展開挑選曲目頁。
+  /// 使用者主動點「新增歌曲」(頂欄選單或清單最後一列):往上展開挑選曲目頁。
   void _onAddTracksPressed() {
     logAnalyticsAction(PlaylistAction.openAddTracks);
     _openAddTracks();
@@ -177,7 +177,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         playlistId: playlistId,
         isRecentlyPlayed: isRecentlyPlayed,
         removable: !isWithLyrics,
-        // 最近播放 / 有歌詞不可增加項目,不顯示清單底部的「新增項目」列。
+        // 最近播放 / 有歌詞不可增加項目,不顯示清單底部的「新增歌曲」列。
         onAddTracks: isRecentlyPlayed || isWithLyrics
             ? null
             : _onAddTracksPressed,
@@ -206,7 +206,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
       // 新增往上展開挑選曲目頁。
       MoreMenuEntry(
         icon: const Icon(Icons.add),
-        label: l10n.playlist_add_item,
+        label: l10n.playlist_add_tracks,
         onSelected: _onAddTracksPressed,
       ),
       // 往上展開同一張挑選曲目頁,調整已加入曲目的順序;清單為空時不顯示。
