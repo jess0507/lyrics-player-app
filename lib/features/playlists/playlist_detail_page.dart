@@ -5,7 +5,6 @@ import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
 import 'package:seek_player/features/playlists/playlist_add_tracks_page.dart';
-import 'package:seek_player/features/playlists/providers/playlist_detail_query_provider.dart';
 import 'package:seek_player/features/playlists/providers/playlist_info_provider.dart';
 import 'package:seek_player/features/playlists/providers/playlist_sorted_tracks_provider.dart';
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
@@ -13,16 +12,14 @@ import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 import 'package:seek_player/shared/widgets/more_menu_button.dart';
+import 'package:seek_player/features/library/widgets/library_sort_button.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_detail_track_list.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
-import 'package:seek_player/features/tools/widgets/track_search_field.dart';
 import 'package:seek_player/features/tools/widgets/track_sort_sheet.dart';
-import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
-import 'package:seek_player/shared/widgets/svg_icon.dart';
 
-/// 單一播放清單內容:頂端靠左為清單名稱,右側更多選單為搜尋 / 新增 / 編輯 /
-/// 排序(最近播放為搜尋 / 清空);其下為曲目清單。
+/// 單一播放清單內容:頂端靠左為清單名稱,右側為排序按鈕與更多選單(新增 /
+/// 編輯;最近播放為清空,不可排序);其下為曲目清單。
 class PlaylistDetailPage extends ConsumerStatefulWidget {
   const PlaylistDetailPage({
     super.key,
@@ -47,23 +44,12 @@ class PlaylistDetailPage extends ConsumerStatefulWidget {
 class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
   int get playlistId => widget.playlistId;
 
-  /// 事件來源:最近播放與一般清單共用本頁,以 source 區分。
-  AnalyticsSource get _analyticsSource {
-    final isRecent =
-        ref.read(playlistInfoProvider(playlistId))?.isRecentlyPlayed ?? false;
-    return isRecent
-        ? AnalyticsSource.recentlyPlayed
-        : AnalyticsSource.playlistDetail;
-  }
-
   /// 清單記下的排序(每個清單各自一份,隨播放清單同步);沒有紀錄或是
   /// 「最近播放」(固定依播放時間)時維持清單順序。
   TrackSort _sortOf(PlaylistEntity? playlist) =>
       playlist == null || playlist.isRecentlyPlayed
       ? const TrackSort(field: TrackSortField.custom)
       : playlist.sort;
-  var _searching = false;
-  final _searchController = TextEditingController();
 
   /// [PlaylistDetailPage.openAddTracksOnOpen] 是否已處理過(rebuild /
   /// 從增加項目頁返回都不再開)。
@@ -94,12 +80,6 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     showPlaylistAddTracksPage(context, playlistId);
   }
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
   Future<void> _editSort() async {
     final sort = await showTrackSortSheet(
       context,
@@ -118,23 +98,6 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     );
     await ref.read(playlistRepositoryProvider).setSort(playlistId, sort);
   }
-
-  void _toggleSearch() => setState(() {
-    _searching = !_searching;
-    if (!_searching) {
-      // 離開搜尋時才記(不送搜尋字)。
-      if (_searchController.text.trim().isNotEmpty) {
-        logAnalyticsAction(PlaylistAction.search, source: _analyticsSource);
-      }
-      _searchController.clear();
-      _setQuery('');
-    }
-  });
-
-  /// 頁內搜尋字放在 provider:過濾在 playlistVisibleTracksProvider 做,
-  /// 輸入時只有內容區重建。
-  void _setQuery(String value) =>
-      ref.read(playlistDetailQueryProvider(playlistId).notifier).state = value;
 
   Future<void> _clearRecentlyPlayed() async {
     final l10n = AppLocalizations.of(context)!;
@@ -186,67 +149,51 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     final hasTracks = ref.watch(
       playlistSortedTracksProvider(playlistId).select((t) => t.isNotEmpty),
     );
-    return PopScope(
-      // 搜尋中按返回只關閉搜尋、回到原本的頂欄,不離開本頁。
-      canPop: !_searching,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _toggleSearch();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          // 搜尋中的返回只關閉搜尋,不離開本頁。
-          leading: _searching ? BackButton(onPressed: _toggleSearch) : null,
-          // 搜尋欄緊鄰返回鍵:返回鍵縮到最小點擊尺寸 48(預設 56 會在
-          // 箭頭右側多出空白),並取消標題間距。
-          leadingWidth: _searching ? 48 : null,
-          titleSpacing: _searching ? 0 : null,
-          // 清單名稱放頂欄靠左;搜尋中改放搜尋欄。
-          title: _searching
-              ? TrackSearchField(
-                  controller: _searchController,
-                  onChanged: _setQuery,
-                )
-              : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-          actions: [
-            if (_searching)
-              // 搜尋欄右側留白,不貼齊螢幕邊緣。
-              const SizedBox(width: 16)
-            else
-              MoreMenuButton(
-                entries: _menuEntries(
-                  l10n,
-                  hasTracks: hasTracks,
-                  isRecentlyPlayed: isRecentlyPlayed,
-                  isWithLyrics: isWithLyrics,
-                ),
-              ),
-          ],
-        ),
-        body: PlaylistDetailTrackList(
-          playlistId: playlistId,
-          isRecentlyPlayed: isRecentlyPlayed,
-          removable: !isWithLyrics,
-        ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          // 清單為空時沒有東西可排序;「最近播放」固定依播放時間,不可排序。
+          if (hasTracks && !isRecentlyPlayed)
+            LibrarySortButton(onPressed: _editSort),
+          // 沒有選項時(例如「有歌詞」)更多按鈕自動隱藏。
+          MoreMenuButton(
+            entries: _menuEntries(
+              l10n,
+              hasTracks: hasTracks,
+              isRecentlyPlayed: isRecentlyPlayed,
+              isWithLyrics: isWithLyrics,
+            ),
+          ),
+        ],
+      ),
+      body: PlaylistDetailTrackList(
+        playlistId: playlistId,
+        isRecentlyPlayed: isRecentlyPlayed,
+        removable: !isWithLyrics,
       ),
     );
   }
 
-  /// 頂欄更多選單的選項。
+  /// 頂欄更多選單的選項(排序以外的操作)。
   List<MoreMenuEntry> _menuEntries(
     AppLocalizations l10n, {
     required bool hasTracks,
     required bool isRecentlyPlayed,
     required bool isWithLyrics,
   }) => [
-    // 搜尋排第一;清單為空時沒有東西可搜尋。
-    if (hasTracks)
-      MoreMenuEntry(
-        icon: SvgIcon(Assets.icon.search),
-        label: l10n.music_search,
-        onSelected: _toggleSearch,
-      ),
-    // 新增往上展開挑選曲目頁;最近播放 / 有歌詞不可增加項目。
-    if (!isRecentlyPlayed && !isWithLyrics)
+    // 「最近播放」只能整份清空;清單為空時沒有東西可清。
+    if (isRecentlyPlayed) ...[
+      if (hasTracks)
+        MoreMenuEntry(
+          icon: const Icon(Icons.delete_sweep_outlined),
+          label: l10n.playlist_clear_recently_played,
+          onSelected: _clearRecentlyPlayed,
+        ),
+    ]
+    // 「有歌詞」的內容由歌詞自動決定,不可增加項目 / 編輯。
+    else if (!isWithLyrics) ...[
+      // 新增往上展開挑選曲目頁。
       MoreMenuEntry(
         icon: const Icon(Icons.add),
         label: l10n.playlist_add_item,
@@ -255,31 +202,16 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
           showPlaylistAddTracksPage(context, playlistId);
         },
       ),
-    // 清單為空時沒有東西可編輯 / 排序 / 清空,不顯示。
-    if (hasTracks) ...[
-      if (isRecentlyPlayed)
+      // 往上展開同一張挑選曲目頁,調整已加入曲目的順序;清單為空時不顯示。
+      if (hasTracks)
         MoreMenuEntry(
-          icon: const Icon(Icons.delete_sweep_outlined),
-          label: l10n.playlist_clear_recently_played,
-          onSelected: _clearRecentlyPlayed,
-        )
-      else ...[
-        // 往上展開同一張挑選曲目頁,調整已加入曲目的順序。
-        if (!isWithLyrics)
-          MoreMenuEntry(
-            icon: const Icon(Icons.edit),
-            label: l10n.playlist_edit,
-            onSelected: () {
-              logAnalyticsAction(PlaylistAction.openEditTracks);
-              showPlaylistAddTracksPage(context, playlistId, reorderable: true);
-            },
-          ),
-        MoreMenuEntry(
-          icon: const Icon(Icons.sort),
-          label: l10n.tools_sort_by,
-          onSelected: _editSort,
+          icon: const Icon(Icons.edit),
+          label: l10n.playlist_edit,
+          onSelected: () {
+            logAnalyticsAction(PlaylistAction.openEditTracks);
+            showPlaylistAddTracksPage(context, playlistId, reorderable: true);
+          },
         ),
-      ],
     ],
   ];
 }
