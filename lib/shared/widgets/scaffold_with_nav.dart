@@ -7,6 +7,7 @@ import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/theme/app_theme.dart';
 import 'package:seek_player/shared/widgets/back_to_library_scope.dart';
+import 'package:seek_player/shared/widgets/keyboard_overlay_scope.dart';
 import 'package:seek_player/shared/widgets/svg_icon.dart';
 import 'package:seek_player/shared/widgets/nav_selected_icon.dart';
 
@@ -20,19 +21,21 @@ class ScaffoldWithNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      // 內容延伸到底部導覽列後方,半透明的導覽列才透得出內容。
-      // Scaffold 會把導覽列高度放進 body 的 MediaQuery.padding.bottom,
-      // 各頁清單據此補底部留白。
-      extendBody: true,
-      // 媒體庫當首頁:其他分頁的根頁按返回鍵先回媒體庫。
-      body: BackToLibraryScope(
-        navigationShell: navigationShell,
-        child: navigationShell,
-      ),
-      // 底部導覽不含播放器；mini player 疊在導覽列上方。
-      bottomNavigationBar: _StableBottomPadding(
-        child: Column(
+    // 鍵盤直接蓋在頁面與底部列上:body 不縮放、mini player / 導覽列也不會
+    // 被推到鍵盤上方(含底部安全區留白固定,見 [KeyboardOverlayScope])。
+    return KeyboardOverlayScope(
+      child: Scaffold(
+        // 內容延伸到底部導覽列後方,半透明的導覽列才透得出內容。
+        // Scaffold 會把導覽列高度放進 body 的 MediaQuery.padding.bottom,
+        // 各頁清單據此補底部留白。
+        extendBody: true,
+        // 媒體庫當首頁:其他分頁的根頁按返回鍵先回媒體庫。
+        body: BackToLibraryScope(
+          navigationShell: navigationShell,
+          child: navigationShell,
+        ),
+        // 底部導覽不含播放器；mini player 疊在導覽列上方。
+        bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const MiniPlayer(),
@@ -99,27 +102,6 @@ class ScaffoldWithNav extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// 把底部安全區留白固定為 viewPadding.bottom:edge-to-edge 下鍵盤升起時
-/// MediaQuery.padding.bottom 會縮到零,NavigationBar 跟著變矮、mini player
-/// 就會上下跳。viewPadding 不受鍵盤影響,底部列高度因此維持不變。
-/// 抽成獨立 widget 讓 MediaQuery 依賴止於此層,[child] 維持同一個實例。
-class _StableBottomPadding extends StatelessWidget {
-  const _StableBottomPadding({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    return MediaQuery(
-      data: mq.copyWith(
-        padding: mq.padding.copyWith(bottom: mq.viewPadding.bottom),
-      ),
-      child: child,
     );
   }
 }
