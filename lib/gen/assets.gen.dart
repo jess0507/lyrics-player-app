@@ -51,6 +51,12 @@ class $AssetsIconGen {
   /// File path: assets/icon/clock.svg
   SvgGenImage get clock => const SvgGenImage('assets/icon/clock.svg');
 
+  /// File path: assets/icon/edit.svg
+  SvgGenImage get edit => const SvgGenImage('assets/icon/edit.svg');
+
+  /// File path: assets/icon/image.svg
+  SvgGenImage get image => const SvgGenImage('assets/icon/image.svg');
+
   /// File path: assets/icon/music.svg
   SvgGenImage get music => const SvgGenImage('assets/icon/music.svg');
 
@@ -87,6 +93,8 @@ class $AssetsIconGen {
     appLogoDark,
     appLogoIcon,
     clock,
+    edit,
+    image,
     music,
     musicOutline,
     playlist,

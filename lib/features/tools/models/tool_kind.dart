@@ -16,7 +16,7 @@ enum ToolKind {
 
   final IconData icon;
 
-  /// 工具頁卡片 icon 的主色,每個工具一色以便辨識。
+  /// 每個工具的辨識色。工具頁目前統一用主題色、暫不使用,保留給之後恢復上色。
   final Color accent;
 
   String label(AppLocalizations l10n) => switch (this) {
