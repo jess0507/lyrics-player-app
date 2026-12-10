@@ -32,6 +32,8 @@ class LyricsEditBottomBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
+        // 鍵盤升起時不縮掉底部安全區留白,列高維持不變(不會跟著鍵盤跳)。
+        maintainBottomViewPadding: true,
         child: SizedBox(
           height: 44,
           child: Row(
