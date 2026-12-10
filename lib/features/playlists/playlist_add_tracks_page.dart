@@ -19,6 +19,7 @@ import 'package:seek_player/features/tools/widgets/track_picker_toolbar.dart';
 import 'package:seek_player/features/tools/widgets/track_search_field.dart';
 import 'package:seek_player/features/tools/widgets/track_sort_sheet.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/keyboard_overlay_scope.dart';
 
 /// 由右至左滑入全螢幕「新增至這個播放清單」頁(page route,開法比照
 /// 全螢幕播放頁的 `PlayerPageController.open`,僅滑入方向不同)。
@@ -156,48 +157,56 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
 
     final searching = _searching;
 
-    return PopScope(
-      // 搜尋中按返回只關閉搜尋、回到原本的頂欄,不離開本頁。
-      canPop: !searching,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _toggleSearch();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          // 由右至左滑入的頁面,以標準返回鍵收回本頁;搜尋中只關閉搜尋。
-          leading: searching
-              ? BackButton(onPressed: _toggleSearch)
-              : const BackButton(),
-          // 搜尋欄緊鄰返回鍵:返回鍵縮到最小點擊尺寸 48,並取消標題間距。
-          leadingWidth: searching ? 48 : null,
-          titleSpacing: searching ? 0 : null,
-          title: searching
-              ? TrackSearchField(
-                  controller: _searchController,
-                  onChanged: _picker.setQuery,
-                )
-              : Text(
-                  widget.reorderable
-                      ? l10n.playlist_edit_tracks
-                      : l10n.playlist_add_tracks,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+    return KeyboardOverlayScope(
+      child: PopScope(
+        // 搜尋中按返回只關閉搜尋、回到原本的頂欄,不離開本頁。
+        canPop: !searching,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _toggleSearch();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            // 由右至左滑入的頁面,以標準返回鍵收回本頁;搜尋中只關閉搜尋。
+            leading: searching
+                ? BackButton(onPressed: _toggleSearch)
+                : const BackButton(),
+            // 搜尋欄緊鄰返回鍵:返回鍵縮到最小點擊尺寸 48,並取消標題間距。
+            leadingWidth: searching ? 48 : null,
+            titleSpacing: searching ? 0 : null,
+            title: searching
+                ? TrackSearchField(
+                    controller: _searchController,
+                    onChanged: _picker.setQuery,
+                  )
+                : Text(
+                    widget.reorderable
+                        ? l10n.playlist_edit_tracks
+                        : l10n.playlist_add_tracks,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+            // 搜尋欄右側留白,不貼齊螢幕邊緣。
+            actions: [if (searching) const SizedBox(width: 16)],
+          ),
+          body: libraryEmpty
+              ? _EmptyMessage(text: l10n.music_empty)
+              : SafeArea(
+                  top: false,
+                  child: picker.sourceCount == 0
+                      ? _EmptyMessage(
+                          text: widget.reorderable
+                              ? l10n.playlist_empty
+                              : l10n.playlist_all_added,
+                        )
+                      : _buildFilteredList(
+                          l10n,
+                          picker,
+                          addedIds,
+                          audio,
+                          toggle,
+                        ),
                 ),
-          // 搜尋欄右側留白,不貼齊螢幕邊緣。
-          actions: [if (searching) const SizedBox(width: 16)],
         ),
-        body: libraryEmpty
-            ? _EmptyMessage(text: l10n.music_empty)
-            : SafeArea(
-                top: false,
-                child: picker.sourceCount == 0
-                    ? _EmptyMessage(
-                        text: widget.reorderable
-                            ? l10n.playlist_empty
-                            : l10n.playlist_all_added,
-                      )
-                    : _buildFilteredList(l10n, picker, addedIds, audio, toggle),
-              ),
       ),
     );
   }
