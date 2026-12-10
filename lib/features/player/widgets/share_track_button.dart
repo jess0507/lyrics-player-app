@@ -5,7 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
-import 'package:seek_player/features/music_list/providers/music_library.dart';
+import 'package:seek_player/features/music_list/providers/track_by_id_provider.dart';
 
 /// 分享目前曲目的音樂檔案本身（叫出系統分享面板）。
 /// 依 [trackId] 從音樂庫查回曲目取得檔案 uri；查無曲目時不顯示。
@@ -27,8 +27,7 @@ class ShareTrackButton extends ConsumerWidget {
     if (id == null) return const SizedBox.shrink();
 
     final l10n = AppLocalizations.of(context)!;
-    final tracks = ref.watch(musicLibraryProvider).valueOrNull ?? const [];
-    final track = tracks.where((t) => t.trackId == id).firstOrNull;
+    final track = ref.watch(trackByIdProvider(id));
     if (track == null) return const SizedBox.shrink();
 
     return IconButton(
