@@ -8,6 +8,7 @@ import 'package:seek_player/features/playlists/playlist_detail_page.dart';
 import 'package:seek_player/features/playlists/providers/sorted_playlists_provider.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/new_playlist_card.dart';
+import 'package:seek_player/features/playlists/widgets/playlist_delete_dialog.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_list_item.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
@@ -69,25 +70,8 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
     WidgetRef ref,
     PlaylistEntity playlist,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.playlist_delete),
-        content: Text(l10n.playlist_delete_confirm(playlist.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.common_delete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    final confirmed = await showPlaylistDeleteDialog(context);
+    if (!confirmed) return;
     logAnalyticsAction(PlaylistAction.delete);
     await ref.read(playlistRepositoryProvider).delete(playlist.id);
   }
