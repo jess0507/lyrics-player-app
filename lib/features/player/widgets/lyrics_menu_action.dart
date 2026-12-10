@@ -19,6 +19,7 @@ import 'package:seek_player/features/player/widgets/lyrics_text_align_sheet.dart
 import 'package:seek_player/features/player/widgets/lyrics_usage_limit_gate.dart';
 import 'package:seek_player/features/player/widgets/lyrics_view.dart';
 import 'package:seek_player/features/tools/models/tool_kind.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 歌詞相關的選單動作,供「次控制列更多選單」與「歌詞滿版選單」共用。
 /// 顯示與否由 [lyricsMenuActions] 依狀態決定,動作分派由 [runLyricsMenuAction] 處理。
@@ -236,18 +237,15 @@ Future<bool> _confirmResync(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      content: Text(
-        l10n.lyrics_auto_resync_confirm,
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
+      content: Text(l10n.lyrics_auto_resync_confirm),
       actions: [
-        TextButton(
+        DialogActionButton(
+          label: l10n.common_cancel,
           onPressed: () => Navigator.pop(context, false),
-          child: Text(l10n.common_cancel),
         ),
-        TextButton(
+        DialogActionButton(
+          label: l10n.common_confirm,
           onPressed: () => Navigator.pop(context, true),
-          child: Text(l10n.common_confirm),
         ),
       ],
     ),
@@ -266,13 +264,15 @@ Future<void> _confirmDelete(
     builder: (context) => AlertDialog(
       content: Text(l10n.lyrics_delete_confirm),
       actions: [
-        TextButton(
+        DialogActionButton(
+          label: l10n.common_cancel,
           onPressed: () => Navigator.pop(context, false),
-          child: Text(l10n.common_cancel),
+          tone: DialogActionTone.neutral,
         ),
-        TextButton(
+        DialogActionButton(
+          label: l10n.common_delete,
           onPressed: () => Navigator.pop(context, true),
-          child: Text(l10n.common_delete),
+          tone: DialogActionTone.destructive,
         ),
       ],
     ),

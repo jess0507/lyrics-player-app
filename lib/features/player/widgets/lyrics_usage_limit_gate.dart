@@ -7,6 +7,7 @@ import 'package:seek_player/features/lyrics/services/track_audio_resolver.dart';
 import 'package:seek_player/features/lyrics/usage_limit/audio_duration_probe.dart';
 import 'package:seek_player/features/lyrics/usage_limit/lyrics_usage_limit_service.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 雲端歌詞功能(自動產生 / 自動對時)執行前的用量關卡。
 ///
@@ -48,9 +49,9 @@ Future<bool> ensureWithinUsageLimitForLyrics(
     builder: (context) => AlertDialog(
       content: Text(message),
       actions: [
-        TextButton(
+        DialogActionButton(
+          label: l10n.common_ok,
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.common_ok),
         ),
       ],
     ),

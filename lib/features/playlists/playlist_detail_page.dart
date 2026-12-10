@@ -11,6 +11,7 @@ import 'package:seek_player/features/playlists/providers/playlist_sorted_tracks_
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 import 'package:seek_player/shared/widgets/more_menu_button.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_detail_track_list.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
@@ -143,13 +144,15 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         title: Text(l10n.playlist_clear_recently_played),
         content: Text(l10n.playlist_clear_recently_played_confirm),
         actions: [
-          TextButton(
+          DialogActionButton(
+            label: l10n.common_cancel,
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_cancel),
+            tone: DialogActionTone.neutral,
           ),
-          FilledButton(
+          DialogActionButton(
+            label: l10n.common_confirm,
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.common_confirm),
+            tone: DialogActionTone.destructive,
           ),
         ],
       ),

@@ -6,6 +6,7 @@ import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/features/profile/reset/app_data_reset_service.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 重置前先跳確認 dialog;確認後清空 app 資料。由系統清除並直接終止
 /// process(見 AppDataResetService),失敗退回手動清除再重啟。
@@ -17,13 +18,15 @@ Future<void> confirmAndResetApp(BuildContext context, WidgetRef ref) async {
       title: Text(l10n.profile_reset_title),
       content: Text(l10n.profile_reset_message),
       actions: [
-        TextButton(
+        DialogActionButton(
+          label: l10n.common_cancel,
           onPressed: () => Navigator.pop(context, false),
-          child: Text(l10n.common_cancel),
+          tone: DialogActionTone.neutral,
         ),
-        FilledButton(
+        DialogActionButton(
+          label: l10n.common_confirm,
           onPressed: () => Navigator.pop(context, true),
-          child: Text(l10n.common_confirm),
+          tone: DialogActionTone.destructive,
         ),
       ],
     ),

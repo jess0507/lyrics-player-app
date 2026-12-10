@@ -11,6 +11,7 @@ import 'package:seek_player/core/crash_reporter.dart';
 import 'package:seek_player/core/network/ensure_online.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 已登入:最上方是頭像、名稱與 Email,最下方是刪除資料/刪除帳號
 /// (登出在「更多」頁)。同步在背景自動進行(見 SyncService),本頁不提供入口。
@@ -101,13 +102,15 @@ class _UserInfoViewState extends ConsumerState<UserInfoView> {
         title: Text(l10n.account_delete_data),
         content: Text(l10n.account_delete_data_confirm),
         actions: [
-          TextButton(
+          DialogActionButton(
+            label: l10n.common_cancel,
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_cancel),
+            tone: DialogActionTone.neutral,
           ),
-          FilledButton(
+          DialogActionButton(
+            label: l10n.common_delete,
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.common_delete),
+            tone: DialogActionTone.destructive,
           ),
         ],
       ),
@@ -144,13 +147,15 @@ class _UserInfoViewState extends ConsumerState<UserInfoView> {
         title: Text(l10n.account_delete),
         content: Text(l10n.account_delete_confirm),
         actions: [
-          TextButton(
+          DialogActionButton(
+            label: l10n.common_cancel,
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_cancel),
+            tone: DialogActionTone.neutral,
           ),
-          FilledButton(
+          DialogActionButton(
+            label: l10n.common_delete,
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.common_delete),
+            tone: DialogActionTone.destructive,
           ),
         ],
       ),

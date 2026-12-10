@@ -12,6 +12,7 @@ import 'package:seek_player/features/profile/backup/widgets/cloud_backup_found_d
 import 'package:seek_player/features/profile/backup/widgets/backup_outcome_toast.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 備份頁最上方的 Google Drive 連結狀態列:
 /// - 未連結 → 「連結」:授權成功後立即跑 [GoogleDriveBackupService.afterLink]
@@ -97,13 +98,13 @@ class _DriveLinkTileState extends ConsumerState<DriveLinkTile> {
         title: Text(l10n.backup_unlink),
         content: Text(l10n.backup_unlink_confirm),
         actions: [
-          TextButton(
+          DialogActionButton(
+            label: l10n.common_cancel,
             onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.common_cancel),
           ),
-          FilledButton(
+          DialogActionButton(
+            label: l10n.common_confirm,
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.common_confirm),
           ),
         ],
       ),

@@ -7,6 +7,7 @@ import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/format.dart';
 import 'package:seek_player/shared/keyboard.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 註記(書籤名稱)的字數上限。
 const _kNoteMaxLength = 50;
@@ -104,11 +105,11 @@ class _BookmarkDialogState extends ConsumerState<_BookmarkDialog> {
         ],
       ),
       actions: [
-        TextButton(
+        DialogActionButton(
+          label: l10n.common_cancel,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.common_cancel),
         ),
-        FilledButton(onPressed: _add, child: Text(l10n.bookmark_add)),
+        DialogActionButton(label: l10n.bookmark_add, onPressed: _add),
       ],
     );
   }

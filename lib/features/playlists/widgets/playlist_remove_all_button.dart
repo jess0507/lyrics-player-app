@@ -5,6 +5,7 @@ import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 「編輯播放清單」頁排序右側的全部移除鈕:確認後移除目前篩選 / 搜尋出的
 /// [tracks]。
@@ -28,13 +29,15 @@ class PlaylistRemoveAllButton extends ConsumerWidget {
         title: Text(l10n.playlist_remove_all),
         content: Text(l10n.playlist_remove_all_confirm),
         actions: [
-          TextButton(
+          DialogActionButton(
+            label: l10n.common_cancel,
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_cancel),
+            tone: DialogActionTone.neutral,
           ),
-          FilledButton(
+          DialogActionButton(
+            label: l10n.common_confirm,
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.common_confirm),
+            tone: DialogActionTone.destructive,
           ),
         ],
       ),

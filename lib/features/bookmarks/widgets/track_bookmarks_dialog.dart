@@ -10,6 +10,7 @@ import 'package:seek_player/features/bookmarks/providers/track_bookmarks_provide
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/format.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 清單最大高度,書籤多時在對話框內捲動。
 const _kListMaxHeight = 320.0;
@@ -104,9 +105,9 @@ class _TrackBookmarksDialog extends ConsumerWidget {
               ),
             ),
       actions: [
-        TextButton(
+        DialogActionButton(
+          label: l10n.bookmark_more,
           onPressed: () => _openBookmarksPage(context),
-          child: Text(l10n.bookmark_more),
         ),
       ],
     );

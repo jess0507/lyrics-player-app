@@ -17,6 +17,7 @@ import 'package:seek_player/features/profile/statistics/services/statistics_serv
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/format.dart';
 import 'package:seek_player/features/profile/statistics/widgets/listen_time_chart.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 class StatisticsPage extends ConsumerWidget {
   const StatisticsPage({super.key});
@@ -40,13 +41,15 @@ class StatisticsPage extends ConsumerWidget {
               : l10n.statistics_reset_message,
         ),
         actions: [
-          TextButton(
+          DialogActionButton(
+            label: l10n.common_cancel,
             onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.common_cancel),
+            tone: DialogActionTone.neutral,
           ),
-          FilledButton(
+          DialogActionButton(
+            label: l10n.statistics_reset_confirm,
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.statistics_reset_confirm),
+            tone: DialogActionTone.destructive,
           ),
         ],
       ),

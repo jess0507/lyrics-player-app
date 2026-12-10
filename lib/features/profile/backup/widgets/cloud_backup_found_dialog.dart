@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:seek_player/core/backup/link_choice.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 連結 Google Drive 後發現雲端已有備份:問使用者要用雲端備份覆寫本機,
 /// 還是保留本機資料覆寫雲端。兩者都會覆蓋一方,因此不可點外面關閉,
@@ -89,13 +90,13 @@ class _CloudBackupFoundDialogState extends State<CloudBackupFoundDialog> {
         ],
       ),
       actions: [
-        TextButton(
+        DialogActionButton(
+          label: l10n.backup_keep_local,
           onPressed: () => Navigator.pop(context, LinkChoice.keepLocal),
-          child: Text(l10n.backup_keep_local),
         ),
-        FilledButton(
+        DialogActionButton(
+          label: l10n.backup_use_cloud,
           onPressed: () => Navigator.pop(context, LinkChoice.useCloud),
-          child: Text(l10n.backup_use_cloud),
         ),
       ],
     );

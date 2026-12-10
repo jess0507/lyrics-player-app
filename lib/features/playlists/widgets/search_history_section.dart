@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 搜尋分頁尚未輸入關鍵字時顯示的搜尋紀錄:標題列右側是清除鍵,
 /// 下方把搜過的關鍵字排成可換行的膠囊,點一下就重新搜尋該關鍵字。
@@ -28,13 +29,15 @@ class SearchHistorySection extends StatelessWidget {
         title: Text(l10n.search_history_clear),
         content: Text(l10n.search_history_clear_confirm),
         actions: [
-          TextButton(
+          DialogActionButton(
+            label: l10n.common_cancel,
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_cancel),
+            tone: DialogActionTone.neutral,
           ),
-          FilledButton(
+          DialogActionButton(
+            label: l10n.common_delete,
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.common_delete),
+            tone: DialogActionTone.destructive,
           ),
         ],
       ),

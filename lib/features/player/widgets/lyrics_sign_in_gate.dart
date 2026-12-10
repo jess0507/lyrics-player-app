@@ -7,6 +7,7 @@ import 'package:seek_player/core/auth/auth_service.dart';
 import 'package:seek_player/core/firebase_available_provider.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/features/profile/account/account_page.dart';
+import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
 /// 雲端歌詞功能(自動產生 / 自動對時)執行前的登入關卡。
 ///
@@ -31,13 +32,13 @@ Future<bool> ensureSignedInForLyrics(
     builder: (context) => AlertDialog(
       content: Text(message),
       actions: [
-        TextButton(
+        DialogActionButton(
+          label: l10n.common_cancel,
           onPressed: () => Navigator.pop(context, false),
-          child: Text(l10n.common_cancel),
         ),
-        TextButton(
+        DialogActionButton(
+          label: l10n.account_sign_in,
           onPressed: () => Navigator.pop(context, true),
-          child: Text(l10n.account_sign_in),
         ),
       ],
     ),
