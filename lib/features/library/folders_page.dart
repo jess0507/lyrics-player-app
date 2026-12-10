@@ -5,14 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/permissions/permission_service.dart';
-import 'package:seek_player/features/library/models/library_section.dart';
-import 'package:seek_player/features/library/providers/collection_sort_controller.dart';
-import 'package:seek_player/features/library/providers/folder_last_played_controller.dart';
+import 'package:seek_player/features/library/providers/sorted_folders_provider.dart';
 import 'package:seek_player/features/library/widgets/folder_card.dart';
-import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/playlists/models/track_folder.dart';
-import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/empty_state_view.dart';
 import 'package:seek_player/shared/widgets/rescan_button.dart';
@@ -21,7 +17,7 @@ import 'package:seek_player/shared/widgets/rescan_button.dart';
 /// (名稱、曲目數、前幾首曲名),點選進入該資料夾的曲目清單
 /// (`/library/folder?path=...`,沿用本地音樂頁並只列該資料夾)。
 /// 可依加入時間 / 最近播放 / 名稱排序,排序會記在本機
-/// (見 collectionSortProvider)。
+/// (見 collectionSortProvider);分組與排序由 sortedFoldersProvider 算好。
 ///
 /// 只有清單內容:頂欄、區塊切換列與排序按鈕由 LibraryPage 提供、各區塊共用。
 class FoldersPage extends ConsumerStatefulWidget {
@@ -62,37 +58,11 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final library = ref.watch(musicLibraryProvider);
-    final tracks = library.valueOrNull ?? const <Track>[];
-    final stats = ref.watch(trackFileStatsProvider).valueOrNull ?? const {};
-    final lastPlayed = ref.watch(folderLastPlayedProvider);
-    final sort = ref.watch(collectionSortProvider(LibrarySection.folders));
+    // 分組、曲名預覽與排序都在 provider 算好,這裡只負責畫。
+    final folders = ref.watch(sortedFoldersProvider);
+    final loading = ref.watch(musicLibraryProvider.select((l) => l.isLoading));
 
-    // 各資料夾的曲名預覽(依曲名排序,與資料夾卡片顯示一致),
-    // 以及排序用的最新加入時間。
-    final titlesByFolder = <String, List<String>>{};
-    final latestByFolder = <String, DateTime>{};
-    for (final track in tracks) {
-      final dir = TrackFolder.dirOf(track.filePath);
-      titlesByFolder.putIfAbsent(dir, () => []).add(track.title);
-      final modified = stats[track.filePath]?.modified;
-      final latest = latestByFolder[dir];
-      if (modified != null && (latest == null || modified.isAfter(latest))) {
-        latestByFolder[dir] = modified;
-      }
-    }
-    // groupTracks 已依名稱排好,值相同的資料夾維持名稱順序。
-    final folders = sort.apply(
-      TrackFolder.groupTracks(tracks),
-      timeAdded: (f) => latestByFolder[f.path],
-      lastPlayed: (f) => lastPlayed[f.path],
-      name: (f) => f.name,
-    );
-    for (final titles in titlesByFolder.values) {
-      titles.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-    }
-
-    if (tracks.isEmpty && (_scanning || library.isLoading)) {
+    if (folders.isEmpty && (_scanning || loading)) {
       return const Center(child: CircularProgressIndicator());
     }
     if (folders.isEmpty) {
@@ -114,12 +84,12 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
         ),
         itemCount: folders.length,
         itemBuilder: (context, index) {
-          final folder = folders[index];
+          final summary = folders[index];
           return FolderCard(
-            key: ValueKey(folder.path),
-            folder: folder,
-            previewTitles: titlesByFolder[folder.path] ?? const [],
-            onTap: () => _open(folder),
+            key: ValueKey(summary.folder.path),
+            folder: summary.folder,
+            previewTitles: summary.previewTitles,
+            onTap: () => _open(summary.folder),
           );
         },
       ),

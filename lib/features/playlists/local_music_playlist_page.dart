@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seek_player/features/library/library_section_sort.dart';
 import 'package:seek_player/features/library/widgets/library_sort_button.dart';
-import 'package:seek_player/features/music_list/models/track.dart';
-import 'package:seek_player/features/music_list/providers/music_library.dart';
+import 'package:seek_player/features/library/providers/local_music_tracks_provider.dart';
 import 'package:seek_player/features/playlists/models/track_folder.dart';
 import 'package:seek_player/features/playlists/playlist_search_page.dart';
 import 'package:seek_player/features/playlists/widgets/local_music_track_list.dart';
@@ -34,25 +33,17 @@ class LocalMusicPlaylistPage extends ConsumerWidget {
     );
   }
 
-  /// 頂欄顯示的名稱:目錄的最後一段。
-  static String _folderName(String path) =>
-      path.isEmpty ? '/' : path.substring(path.lastIndexOf('/') + 1);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final hasTracks = ref.watch(
-      musicLibraryProvider.select(
-        (library) => (library.valueOrNull ?? const <Track>[]).any(
-          (t) => TrackFolder.dirOf(t.filePath) == folderPath,
-        ),
-      ),
+      localMusicTracksProvider(folderPath).select((t) => t.isNotEmpty),
     );
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _folderName(folderPath),
+          TrackFolder.nameOf(folderPath),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

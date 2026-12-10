@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:seek_player/features/library/models/folder_summary.dart';
 import 'package:seek_player/features/playlists/models/track_folder.dart';
-
-/// 資料夾卡片預覽的曲名數量上限。
-const _kPreviewCount = 2;
 
 /// 「媒體庫 › 資料夾」的單一資料夾卡片:左側資料夾圖示,右側名稱、曲目數與
 /// 前幾首曲名預覽。點選進入該資料夾的曲目清單。
@@ -17,7 +15,7 @@ class FolderCard extends StatelessWidget {
 
   final TrackFolder folder;
 
-  /// 預覽的曲名,最多顯示 [_kPreviewCount] 首。
+  /// 預覽的曲名,最多顯示 [kFolderPreviewCount] 首。
   final List<String> previewTitles;
 
   final VoidCallback onTap;
@@ -63,7 +61,9 @@ class FolderCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      for (final title in previewTitles.take(_kPreviewCount))
+                      for (final title in previewTitles.take(
+                        kFolderPreviewCount,
+                      ))
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Row(

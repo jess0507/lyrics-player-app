@@ -22,6 +22,10 @@ class TrackFolder {
     return i <= 0 ? '' : filePath.substring(0, i);
   }
 
+  /// 目錄路徑的顯示名稱:最後一段;根目錄(空字串)顯示為 `/`。
+  static String nameOf(String dirPath) =>
+      dirPath.isEmpty ? '/' : dirPath.substring(dirPath.lastIndexOf('/') + 1);
+
   /// 將曲目依所在目錄分組,依名稱(不分大小寫)排序。
   static List<TrackFolder> groupTracks(List<Track> tracks) {
     final counts = <String, int>{};

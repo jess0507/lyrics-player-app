@@ -7,14 +7,11 @@ import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/core/permissions/permission_service.dart';
 import 'package:seek_player/features/library/providers/folder_last_played_controller.dart';
-import 'package:seek_player/features/library/providers/local_music_sort_controller.dart';
+import 'package:seek_player/features/library/providers/local_music_tracks_provider.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/music_list/widgets/track_actions_sheet.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
-import 'package:seek_player/features/playlists/models/track_folder.dart';
-import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
-import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/empty_state_view.dart';
 import 'package:seek_player/shared/widgets/rescan_button.dart';
@@ -23,7 +20,8 @@ import 'package:seek_player/shared/widgets/track_list_tile.dart';
 /// 本地音樂的曲目清單(不含頂欄):內容即裝置音樂庫的曲目,不落地 Isar、不參與
 /// 同步,直接由 music library 衍生。唯讀 — 不可新增 / 移除 / 手動調整順序,
 /// 僅能下拉重新掃描、逐首播放與開啟曲目操作選單(加入清單、檢視資訊)。
-/// 依 localMusicSortProvider 記下的排序顯示,全部曲目與每個資料夾各記各的。
+/// 依 localMusicSortProvider 記下的排序顯示,全部曲目與每個資料夾各記各的;
+/// 篩選與排序由 localMusicTracksProvider 算好。
 ///
 /// [folderPath] 為 null 時列全部曲目,是「媒體庫」分頁的本地音樂區塊
 /// (見 LibraryPage);帶值時只列該目錄的曲目(見 LocalMusicPlaylistPage)。
@@ -84,19 +82,15 @@ class _LocalMusicTrackListState extends ConsumerState<LocalMusicTrackList> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final library = ref.watch(musicLibraryProvider);
-    final folderPath = widget.folderPath;
-    final allTracks = library.valueOrNull ?? const <Track>[];
-    final tracks = folderPath == null
-        ? allTracks
-        : [
-            for (final t in allTracks)
-              if (TrackFolder.dirOf(t.filePath) == folderPath) t,
-          ];
+    // 篩選資料夾與排序都在 provider 算好,這裡只負責畫。
+    final tracks = ref.watch(localMusicTracksProvider(widget.folderPath));
     if (tracks.isEmpty) {
       // 掃描中(首次載入、匯入後或手動重新掃描)且清單為空時,中央改顯示
       // loading,不顯示空狀態與重新掃描按鈕。
-      if (_scanning || library.isLoading) {
+      final loading = ref.watch(
+        musicLibraryProvider.select((l) => l.isLoading),
+      );
+      if (_scanning || loading) {
         return const Center(child: CircularProgressIndicator());
       }
       return EmptyStateView(
@@ -104,10 +98,7 @@ class _LocalMusicTrackListState extends ConsumerState<LocalMusicTrackList> {
         action: RescanButton(onPressed: _onRescanPressed),
       );
     }
-    final stats = ref.watch(trackFileStatsProvider).valueOrNull ?? const {};
-    final plays = ref.watch(trackPlayStatsProvider);
-    final sort = ref.watch(localMusicSortProvider(folderPath));
-    return _buildTrackList(sort.apply(tracks, stats, plays));
+    return _buildTrackList(tracks);
   }
 
   Widget _buildTrackList(List<Track> tracks) {
