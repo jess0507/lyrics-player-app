@@ -285,6 +285,7 @@
   "playlist_rename": "名前を変更",
   "playlist_delete": "プレイリストを削除",
   "playlist_delete_title": "プレイリストを削除しますか?",
+  "playlist_delete_message": "このプレイリストを削除してもよろしいですか?",
   "playlist_delete_confirm": "「{name}」を削除しますか?",
   "playlist_add_to": "プレイリストに追加",
   "playlist_add_to_favorites": "お気に入りに追加",

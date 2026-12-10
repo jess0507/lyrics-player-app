@@ -936,6 +936,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playlist_delete_title => 'Удалить плейлист?';
 
   @override
+  String get playlist_delete_message =>
+      'Вы уверены, что хотите удалить этот плейлист?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return 'Удалить «$name»?';
   }

@@ -354,6 +354,7 @@
   "playlist_rename": "Rename",
   "playlist_delete": "Delete playlist",
   "playlist_delete_title": "Delete playlist?",
+  "playlist_delete_message": "Are you sure you want to delete this playlist?",
   "playlist_delete_confirm": "Delete \"{name}\"?",
   "@playlist_delete_confirm": {
     "placeholders": {

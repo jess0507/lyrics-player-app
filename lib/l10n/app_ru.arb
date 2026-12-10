@@ -285,6 +285,7 @@
   "playlist_rename": "Переименовать",
   "playlist_delete": "Удалить плейлист",
   "playlist_delete_title": "Удалить плейлист?",
+  "playlist_delete_message": "Вы уверены, что хотите удалить этот плейлист?",
   "playlist_delete_confirm": "Удалить «{name}»?",
   "playlist_add_to": "Добавить в плейлист",
   "playlist_add_to_favorites": "Добавить в избранное",

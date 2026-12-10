@@ -938,6 +938,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playlist_delete_title => 'Çalma listesi silinsin mi?';
 
   @override
+  String get playlist_delete_message =>
+      'Bu çalma listesini silmek istediğinizden emin misiniz?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return '\"$name\" silinsin mi?';
   }

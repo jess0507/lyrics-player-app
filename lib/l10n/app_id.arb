@@ -285,6 +285,7 @@
   "playlist_rename": "Ganti nama",
   "playlist_delete": "Hapus playlist",
   "playlist_delete_title": "Hapus playlist?",
+  "playlist_delete_message": "Yakin ingin menghapus playlist ini?",
   "playlist_delete_confirm": "Hapus \"{name}\"?",
   "playlist_add_to": "Tambahkan ke playlist",
   "playlist_add_to_favorites": "Tambahkan ke Favorit",

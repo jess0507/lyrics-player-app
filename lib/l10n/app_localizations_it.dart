@@ -939,6 +939,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get playlist_delete_title => 'Eliminare la playlist?';
 
   @override
+  String get playlist_delete_message =>
+      'Vuoi davvero eliminare questa playlist?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return 'Eliminare «$name»?';
   }

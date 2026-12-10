@@ -285,6 +285,7 @@
   "playlist_rename": "重命名",
   "playlist_delete": "删除播放列表",
   "playlist_delete_title": "删除播放列表?",
+  "playlist_delete_message": "确定要删除此播放列表?",
   "playlist_delete_confirm": "确定要删除“{name}”吗?",
   "playlist_add_to": "加入播放列表",
   "playlist_add_to_favorites": "加入我的收藏",

@@ -935,6 +935,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get playlist_delete_title => 'Hapus playlist?';
 
   @override
+  String get playlist_delete_message => 'Yakin ingin menghapus playlist ini?';
+
+  @override
   String playlist_delete_confirm(String name) {
     return 'Hapus \"$name\"?';
   }

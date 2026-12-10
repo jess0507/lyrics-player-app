@@ -285,6 +285,7 @@
   "playlist_rename": "Renomear",
   "playlist_delete": "Excluir playlist",
   "playlist_delete_title": "Excluir playlist?",
+  "playlist_delete_message": "Tem certeza de que deseja excluir esta playlist?",
   "playlist_delete_confirm": "Excluir \"{name}\"?",
   "playlist_add_to": "Adicionar à playlist",
   "playlist_add_to_favorites": "Adicionar aos Favoritos",

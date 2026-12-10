@@ -930,6 +930,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get playlist_delete_title => 'حذف قائمة التشغيل؟';
 
   @override
+  String get playlist_delete_message =>
+      'هل أنت متأكد أنك تريد حذف قائمة التشغيل هذه؟';
+
+  @override
   String playlist_delete_confirm(String name) {
     return 'حذف \"$name\"؟';
   }
