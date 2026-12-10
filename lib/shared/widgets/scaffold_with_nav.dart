@@ -6,6 +6,7 @@ import 'package:seek_player/features/mini_player/mini_player.dart';
 import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/theme/app_theme.dart';
+import 'package:seek_player/shared/widgets/back_to_library_scope.dart';
 import 'package:seek_player/shared/widgets/svg_icon.dart';
 import 'package:seek_player/shared/widgets/nav_selected_icon.dart';
 
@@ -24,7 +25,11 @@ class ScaffoldWithNav extends StatelessWidget {
       // Scaffold 會把導覽列高度放進 body 的 MediaQuery.padding.bottom,
       // 各頁清單據此補底部留白。
       extendBody: true,
-      body: navigationShell,
+      // 媒體庫當首頁:其他分頁的根頁按返回鍵先回媒體庫。
+      body: BackToLibraryScope(
+        navigationShell: navigationShell,
+        child: navigationShell,
+      ),
       // 底部導覽不含播放器；mini player 疊在導覽列上方。
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
