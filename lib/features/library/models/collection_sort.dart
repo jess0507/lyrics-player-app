@@ -7,25 +7,21 @@ enum CollectionSortField {
 
   /// 最近一次從這個播放清單 / 資料夾播放曲目的時間;沒播過的視為最舊。
   lastPlayed,
-  name,
-
-  /// 曲目數。
-  trackCount;
+  name;
 
   /// 播放清單可選的欄位。
   static const forPlaylists = [timeAdded, lastPlayed, name];
 
   /// 資料夾可選的欄位。
-  static const forFolders = [timeAdded, lastPlayed, name, trackCount];
+  static const forFolders = [timeAdded, lastPlayed, name];
 
-  /// 選到這個欄位時預設的方向:名稱為 A 到 Z,其餘為遞減(最新 / 最多)。
+  /// 選到這個欄位時預設的方向:名稱為 A 到 Z,其餘為由新到舊。
   bool get defaultDescending => this != name;
 
   String label(AppLocalizations l10n) => switch (this) {
     timeAdded => l10n.tools_sort_time_added,
     lastPlayed => l10n.tools_sort_last_played,
     name => l10n.library_sort_name,
-    trackCount => l10n.library_sort_track_count,
   };
 
   /// 依欄位語意給「遞減 / 遞增」的顯示文字(例如時間是新到舊、名稱是 Z 到 A)。
@@ -34,10 +30,6 @@ enum CollectionSortField {
         timeAdded || lastPlayed =>
           descending ? l10n.tools_sort_new_to_old : l10n.tools_sort_old_to_new,
         name => descending ? l10n.tools_sort_z_to_a : l10n.tools_sort_a_to_z,
-        trackCount =>
-          descending
-              ? l10n.tools_sort_most_to_least
-              : l10n.tools_sort_least_to_most,
       };
 }
 
@@ -95,7 +87,6 @@ class CollectionSort {
     required DateTime? Function(T item) timeAdded,
     required DateTime? Function(T item) lastPlayed,
     required String Function(T item) name,
-    required int Function(T item) trackCount,
   }) {
     int compare(T a, T b) => switch (field) {
       CollectionSortField.timeAdded =>
@@ -109,7 +100,6 @@ class CollectionSort {
       CollectionSortField.name => name(
         a,
       ).toLowerCase().compareTo(name(b).toLowerCase()),
-      CollectionSortField.trackCount => trackCount(a).compareTo(trackCount(b)),
     };
     // List.sort 不保證穩定,帶原本的位置當最後的比較依據。
     final indexed = [for (var i = 0; i < items.length; i++) (i, items[i])];

@@ -25,7 +25,7 @@ import 'package:seek_player/shared/widgets/rescan_button.dart';
 /// 「媒體庫」分頁的資料夾區塊:依曲目所在目錄分組,每個資料夾一張卡片
 /// (名稱、曲目數、前幾首曲名),點選進入該資料夾的曲目清單
 /// (`/library/folder?path=...`,沿用本地音樂頁並只列該資料夾)。
-/// 可依加入時間 / 最近播放 / 名稱 / 曲目數排序,排序會記在本機
+/// 可依加入時間 / 最近播放 / 名稱排序,排序會記在本機
 /// (見 collectionSortProvider)。
 class FoldersPage extends ConsumerStatefulWidget {
   const FoldersPage({super.key, this.headerBuilder, this.appBarBuilder});
@@ -114,7 +114,6 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
       timeAdded: (f) => latestByFolder[f.path],
       lastPlayed: (f) => lastPlayed[f.path],
       name: (f) => f.name,
-      trackCount: (f) => f.trackCount,
     );
     for (final titles in titlesByFolder.values) {
       titles.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));

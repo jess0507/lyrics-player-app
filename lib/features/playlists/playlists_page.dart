@@ -143,8 +143,6 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
       timeAdded: (p) => p.createdAt,
       lastPlayed: (p) => p.lastPlayedAt,
       name: (p) => playlistDisplayName(p, l10n),
-      // 播放清單沒有「曲目數」這個排序選項。
-      trackCount: (p) => p.trackIds.length,
     );
     final system = all.where((p) => p.isSystem);
     // 預設順序:使用者清單依建立時間新到舊,系統清單在後。
