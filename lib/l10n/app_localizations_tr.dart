@@ -942,6 +942,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playlist_add_to => 'Çalma listesine ekle';
 
   @override
+  String get playlist_add_to_favorites => 'Favorilere ekle';
+
+  @override
+  String get playlist_remove_from_favorites => 'Favorilerden kaldır';
+
+  @override
   String get playlist_add_tracks => 'Bu çalma listesine ekle';
 
   @override
@@ -975,8 +981,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return 'Zaten \"$name\" içinde';
+  String playlist_removed(String name) {
+    return '\"$name\" listesinden kaldırıldı';
   }
 
   @override

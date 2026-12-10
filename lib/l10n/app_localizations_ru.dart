@@ -940,6 +940,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playlist_add_to => 'Добавить в плейлист';
 
   @override
+  String get playlist_add_to_favorites => 'Добавить в избранное';
+
+  @override
+  String get playlist_remove_from_favorites => 'Удалить из избранного';
+
+  @override
   String get playlist_add_tracks => 'Добавить в этот плейлист';
 
   @override
@@ -973,8 +979,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return 'Уже в «$name»';
+  String playlist_removed(String name) {
+    return 'Удалено из «$name»';
   }
 
   @override

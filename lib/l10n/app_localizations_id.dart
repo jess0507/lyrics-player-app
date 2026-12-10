@@ -939,6 +939,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get playlist_add_to => 'Tambahkan ke playlist';
 
   @override
+  String get playlist_add_to_favorites => 'Tambahkan ke Favorit';
+
+  @override
+  String get playlist_remove_from_favorites => 'Hapus dari Favorit';
+
+  @override
   String get playlist_add_tracks => 'Tambahkan ke playlist ini';
 
   @override
@@ -972,8 +978,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return 'Sudah ada di \"$name\"';
+  String playlist_removed(String name) {
+    return 'Dihapus dari \"$name\"';
   }
 
   @override

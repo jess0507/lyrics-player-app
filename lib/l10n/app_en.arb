@@ -361,6 +361,8 @@
     }
   },
   "playlist_add_to": "Add to playlist",
+  "playlist_add_to_favorites": "Add to Favorites",
+  "playlist_remove_from_favorites": "Remove from Favorites",
   "playlist_add_tracks": "Add to this playlist",
   "playlist_edit_tracks": "Edit playlist",
   "playlist_all_added": "All songs are already in this playlist",
@@ -378,8 +380,8 @@
       }
     }
   },
-  "playlist_already_added": "Already in \"{name}\"",
-  "@playlist_already_added": {
+  "playlist_removed": "Removed from \"{name}\"",
+  "@playlist_removed": {
     "placeholders": {
       "name": {
         "type": "String"

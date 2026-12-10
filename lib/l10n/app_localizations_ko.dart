@@ -900,6 +900,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playlist_add_to => '재생목록에 추가';
 
   @override
+  String get playlist_add_to_favorites => '즐겨찾기에 추가';
+
+  @override
+  String get playlist_remove_from_favorites => '즐겨찾기에서 제거';
+
+  @override
   String get playlist_add_tracks => '이 재생목록에 추가';
 
   @override
@@ -932,8 +938,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return '이미 \"$name\"에 있음';
+  String playlist_removed(String name) {
+    return '\"$name\"에서 제거됨';
   }
 
   @override

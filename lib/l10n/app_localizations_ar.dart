@@ -934,6 +934,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get playlist_add_to => 'إضافة إلى قائمة التشغيل';
 
   @override
+  String get playlist_add_to_favorites => 'إضافة إلى المفضلة';
+
+  @override
+  String get playlist_remove_from_favorites => 'إزالة من المفضلة';
+
+  @override
   String get playlist_add_tracks => 'إضافة إلى قائمة التشغيل هذه';
 
   @override
@@ -968,8 +974,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return 'موجود بالفعل في \"$name\"';
+  String playlist_removed(String name) {
+    return 'تمت الإزالة من \"$name\"';
   }
 
   @override

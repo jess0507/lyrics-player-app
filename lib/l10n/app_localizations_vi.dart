@@ -942,6 +942,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playlist_add_to => 'Thêm vào danh sách phát';
 
   @override
+  String get playlist_add_to_favorites => 'Thêm vào Yêu thích';
+
+  @override
+  String get playlist_remove_from_favorites => 'Xóa khỏi Yêu thích';
+
+  @override
   String get playlist_add_tracks => 'Thêm vào danh sách phát này';
 
   @override
@@ -976,8 +982,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return 'Đã có trong \"$name\"';
+  String playlist_removed(String name) {
+    return 'Đã xóa khỏi \"$name\"';
   }
 
   @override

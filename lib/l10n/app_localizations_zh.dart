@@ -886,6 +886,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlist_add_to => '加入播放清單';
 
   @override
+  String get playlist_add_to_favorites => '加入我的最愛';
+
+  @override
+  String get playlist_remove_from_favorites => '從我的最愛移除';
+
+  @override
   String get playlist_add_tracks => '新增至這個播放清單';
 
   @override
@@ -918,8 +924,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return '已在「$name」中';
+  String playlist_removed(String name) {
+    return '已從「$name」移除';
   }
 
   @override
@@ -1929,6 +1935,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get playlist_add_to => '加入播放列表';
 
   @override
+  String get playlist_add_to_favorites => '加入我的收藏';
+
+  @override
+  String get playlist_remove_from_favorites => '从我的收藏移除';
+
+  @override
   String get playlist_add_tracks => '添加到这个播放列表';
 
   @override
@@ -1961,8 +1973,8 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return '已在“$name”中';
+  String playlist_removed(String name) {
+    return '已从“$name”移除';
   }
 
   @override
@@ -2972,6 +2984,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get playlist_add_to => '加入播放清單';
 
   @override
+  String get playlist_add_to_favorites => '加入我的最愛';
+
+  @override
+  String get playlist_remove_from_favorites => '從我的最愛移除';
+
+  @override
   String get playlist_add_tracks => '新增至這個播放清單';
 
   @override
@@ -3004,8 +3022,8 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return '已在「$name」中';
+  String playlist_removed(String name) {
+    return '已從「$name」移除';
   }
 
   @override

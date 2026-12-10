@@ -942,6 +942,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get playlist_add_to => 'प्लेलिस्ट में जोड़ें';
 
   @override
+  String get playlist_add_to_favorites => 'पसंदीदा में जोड़ें';
+
+  @override
+  String get playlist_remove_from_favorites => 'पसंदीदा से हटाएं';
+
+  @override
   String get playlist_add_tracks => 'इस प्लेलिस्ट में जोड़ें';
 
   @override
@@ -975,8 +981,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return 'पहले से \"$name\" में है';
+  String playlist_removed(String name) {
+    return '\"$name\" से हटाया गया';
   }
 
   @override

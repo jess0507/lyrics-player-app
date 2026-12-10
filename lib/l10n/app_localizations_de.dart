@@ -951,6 +951,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playlist_add_to => 'Zur Playlist hinzufügen';
 
   @override
+  String get playlist_add_to_favorites => 'Zu Favoriten hinzufügen';
+
+  @override
+  String get playlist_remove_from_favorites => 'Aus Favoriten entfernen';
+
+  @override
   String get playlist_add_tracks => 'Zu dieser Playlist hinzufügen';
 
   @override
@@ -984,8 +990,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String playlist_already_added(String name) {
-    return 'Bereits in „$name\"';
+  String playlist_removed(String name) {
+    return 'Aus „$name\" entfernt';
   }
 
   @override

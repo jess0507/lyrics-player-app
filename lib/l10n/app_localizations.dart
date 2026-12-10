@@ -1839,6 +1839,18 @@ abstract class AppLocalizations {
   /// **'Add to playlist'**
   String get playlist_add_to;
 
+  /// No description provided for @playlist_add_to_favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Favorites'**
+  String get playlist_add_to_favorites;
+
+  /// No description provided for @playlist_remove_from_favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Favorites'**
+  String get playlist_remove_from_favorites;
+
   /// No description provided for @playlist_add_tracks.
   ///
   /// In en, this message translates to:
@@ -1899,11 +1911,11 @@ abstract class AppLocalizations {
   /// **'Added to \"{name}\"'**
   String playlist_added(String name);
 
-  /// No description provided for @playlist_already_added.
+  /// No description provided for @playlist_removed.
   ///
   /// In en, this message translates to:
-  /// **'Already in \"{name}\"'**
-  String playlist_already_added(String name);
+  /// **'Removed from \"{name}\"'**
+  String playlist_removed(String name);
 
   /// No description provided for @playlist_remove_track.
   ///
