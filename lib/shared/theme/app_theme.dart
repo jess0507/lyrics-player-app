@@ -86,6 +86,12 @@ class AppTheme {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
       ),
+      // 返回鍵全 app 改用圓角的「<」(chevron),取代預設的長箭頭;
+      // 20dp 比預設 24 小一號,粗細與標題字重相稱。
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (context) =>
+            const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+      ),
       // FAB 仿 VLC 播放鍵:圓形、56dp,顏色用 M3 預設;icon 放大到 36dp,
       // play_arrow 的三角形在 24 格內約佔 13 格高,放大後約 20dp,
       // 與 VLC 圖形約佔直徑 38% 的比例一致。
@@ -95,14 +101,21 @@ class AppTheme {
         iconSize: 36,
       ),
     );
+    // ThemeData.textTheme 本身只有顏色與字型,字級要等 Theme.of(context)
+    // 依語系 localize 後才補上;這裡先併入字級,否則 dialog 文字會退回 14。
+    final textTheme = theme.typography.englishLike.merge(theme.textTheme);
     return theme.copyWith(
-      navigationBarTheme: _navigationBarTheme(scheme),
-      // ThemeData.textTheme 本身只有顏色與字型,字級要等 Theme.of(context)
-      // 依語系 localize 後才補上;這裡先併入字級,否則 dialog 文字會退回 14。
-      dialogTheme: _dialogTheme(
-        scheme,
-        theme.typography.englishLike.merge(theme.textTheme),
+      // 頂欄標題:字級刻意自訂成 18(介於 titleMedium 16 與 titleLarge 22
+      // 之間)、字重 w500,對照參考截圖——比預設的 22 / w400 小而紮實。
+      appBarTheme: theme.appBarTheme.copyWith(
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          color: scheme.onSurface,
+          fontSize: 18,
+          fontWeight: FontWeight.w500,
+        ),
       ),
+      navigationBarTheme: _navigationBarTheme(scheme),
+      dialogTheme: _dialogTheme(scheme, textTheme),
     );
   }
 
