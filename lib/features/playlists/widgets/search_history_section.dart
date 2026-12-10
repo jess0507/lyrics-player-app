@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:seek_player/gen/assets.gen.dart';
+import 'package:seek_player/shared/widgets/svg_icon.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
@@ -69,7 +71,7 @@ class SearchHistorySection extends StatelessWidget {
               ),
               IconButton(
                 tooltip: l10n.search_history_clear,
-                icon: Icon(Icons.delete_outline_rounded, color: scheme.outline),
+                icon: SvgIcon(Assets.icon.trash, color: scheme.outline),
                 onPressed: () => _confirmClear(context),
               ),
             ],

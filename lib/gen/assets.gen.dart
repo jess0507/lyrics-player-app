@@ -82,6 +82,9 @@ class $AssetsIconGen {
   SvgGenImage get sparkleOutline =>
       const SvgGenImage('assets/icon/sparkle_outline.svg');
 
+  /// File path: assets/icon/trash.svg
+  SvgGenImage get trash => const SvgGenImage('assets/icon/trash.svg');
+
   /// List of all assets
   List<dynamic> get values => [
     appLogoPng,
@@ -102,6 +105,7 @@ class $AssetsIconGen {
     searchFilled,
     sparkleFilled,
     sparkleOutline,
+    trash,
   ];
 }
 
