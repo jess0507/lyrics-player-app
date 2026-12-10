@@ -47,7 +47,7 @@ class ScaffoldWithNav extends StatelessWidget {
                   ).withValues(alpha: 0.88),
                   elevation: 0,
                   // 只顯示 icon(label 改當 tooltip / 語意標籤),高度比 M3 預設(80)矮。
-                  height: 56,
+                  height: 52,
                   labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
                   selectedIndex: navigationShell.currentIndex,
                   // 點擊任一 tab 都回到該分支根頁(不還原上次停留的子頁)。
