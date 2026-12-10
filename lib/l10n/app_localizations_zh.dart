@@ -41,13 +41,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tools_lyrics => '製作歌詞';
 
   @override
-  String get tools_lyrics_desc => '產生、匯入、上網搜尋或同步歌詞';
+  String get tools_lyrics_desc => '自動產生或匯入歌詞';
 
   @override
-  String get tools_lyrics_edit_desc => '输入、粘贴或打开歌词并编辑';
+  String get tools_lyrics_view_edit => '查看 / 編輯歌詞';
 
   @override
-  String get tools_cover_desc => '新增、更換或移除自訂封面';
+  String get tools_lyrics_edit_desc => '手動輸入或修改歌詞';
+
+  @override
+  String get tools_cover_desc => '自訂歌曲封面';
 
   @override
   String get tools_select_audio => '選擇音訊';
@@ -1090,13 +1093,16 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get tools_lyrics => '制作歌词';
 
   @override
-  String get tools_lyrics_desc => '生成、导入、在线搜索或同步歌词';
+  String get tools_lyrics_desc => '自动生成或导入歌词';
 
   @override
-  String get tools_lyrics_edit_desc => '输入、粘贴或打开歌词并编辑';
+  String get tools_lyrics_view_edit => '查看 / 编辑歌词';
 
   @override
-  String get tools_cover_desc => '添加、更换或移除自定义封面';
+  String get tools_lyrics_edit_desc => '手动输入或修改歌词';
+
+  @override
+  String get tools_cover_desc => '自定义歌曲封面';
 
   @override
   String get tools_select_audio => '选择音频';
@@ -2139,13 +2145,16 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get tools_lyrics => '製作歌詞';
 
   @override
-  String get tools_lyrics_desc => '產生、匯入、上網搜尋或同步歌詞';
+  String get tools_lyrics_desc => '自動產生或匯入歌詞';
 
   @override
-  String get tools_lyrics_edit_desc => '輸入、貼上或開啟歌詞並編輯';
+  String get tools_lyrics_view_edit => '查看 / 編輯歌詞';
 
   @override
-  String get tools_cover_desc => '新增、更換或移除自訂封面';
+  String get tools_lyrics_edit_desc => '手動輸入或修改歌詞';
+
+  @override
+  String get tools_cover_desc => '自訂歌曲封面';
 
   @override
   String get tools_select_audio => '選擇音訊';

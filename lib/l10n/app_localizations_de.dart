@@ -42,16 +42,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tools_lyrics => 'Liedtext erstellen';
 
   @override
-  String get tools_lyrics_desc =>
-      'Liedtexte erzeugen, importieren, online suchen oder synchronisieren';
+  String get tools_lyrics_desc => 'Songtext erzeugen oder importieren';
+
+  @override
+  String get tools_lyrics_view_edit => 'Songtext ansehen / bearbeiten';
 
   @override
   String get tools_lyrics_edit_desc =>
-      'Songtext eingeben, einfügen oder öffnen und bearbeiten';
+      'Songtext selbst schreiben oder korrigieren';
 
   @override
-  String get tools_cover_desc =>
-      'Eigenes Cover hinzufügen, ändern oder entfernen';
+  String get tools_cover_desc => 'Eigenes Cover festlegen';
 
   @override
   String get tools_select_audio => 'Audio auswählen';

@@ -189,19 +189,25 @@ abstract class AppLocalizations {
   /// No description provided for @tools_lyrics_desc.
   ///
   /// In en, this message translates to:
-  /// **'Generate, import, search or sync lyrics'**
+  /// **'Generate or import lyrics'**
   String get tools_lyrics_desc;
+
+  /// No description provided for @tools_lyrics_view_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'View / edit lyrics'**
+  String get tools_lyrics_view_edit;
 
   /// No description provided for @tools_lyrics_edit_desc.
   ///
   /// In en, this message translates to:
-  /// **'Type, paste or open lyrics and edit them'**
+  /// **'Write or fix lyrics by hand'**
   String get tools_lyrics_edit_desc;
 
   /// No description provided for @tools_cover_desc.
   ///
   /// In en, this message translates to:
-  /// **'Add, change or remove a custom cover'**
+  /// **'Set a custom cover'**
   String get tools_cover_desc;
 
   /// No description provided for @tools_select_audio.

@@ -41,13 +41,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tools_lyrics => '歌詞を作成';
 
   @override
-  String get tools_lyrics_desc => '歌詞の生成・インポート・オンライン検索・同期';
+  String get tools_lyrics_desc => '歌詞を自動生成・インポート';
 
   @override
-  String get tools_lyrics_edit_desc => '歌詞を入力・貼り付け・開いて編集';
+  String get tools_lyrics_view_edit => '歌詞を表示 / 編集';
 
   @override
-  String get tools_cover_desc => 'カスタムカバーの追加・変更・削除';
+  String get tools_lyrics_edit_desc => '歌詞を手入力・修正';
+
+  @override
+  String get tools_cover_desc => 'カバー画像を設定';
 
   @override
   String get tools_select_audio => '音声を選択';

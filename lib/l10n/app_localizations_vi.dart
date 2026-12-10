@@ -42,15 +42,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tools_lyrics => 'Tạo lời bài hát';
 
   @override
-  String get tools_lyrics_desc =>
-      'Tạo, nhập, tìm trực tuyến hoặc đồng bộ lời bài hát';
+  String get tools_lyrics_desc => 'Tạo hoặc nhập lời bài hát';
 
   @override
-  String get tools_lyrics_edit_desc =>
-      'Nhập, dán hoặc mở lời bài hát và chỉnh sửa';
+  String get tools_lyrics_view_edit => 'Xem / chỉnh sửa lời bài hát';
 
   @override
-  String get tools_cover_desc => 'Thêm, đổi hoặc xóa ảnh bìa tùy chỉnh';
+  String get tools_lyrics_edit_desc => 'Tự nhập hoặc sửa lời bài hát';
+
+  @override
+  String get tools_cover_desc => 'Đặt ảnh bìa tùy chỉnh';
 
   @override
   String get tools_select_audio => 'Chọn âm thanh';

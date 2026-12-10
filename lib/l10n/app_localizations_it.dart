@@ -42,16 +42,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tools_lyrics => 'Crea testo';
 
   @override
-  String get tools_lyrics_desc =>
-      'Genera, importa, cerca online o sincronizza i testi';
+  String get tools_lyrics_desc => 'Genera o importa il testo';
 
   @override
-  String get tools_lyrics_edit_desc =>
-      'Digita, incolla o apri il testo e modificalo';
+  String get tools_lyrics_view_edit => 'Visualizza / modifica testo';
 
   @override
-  String get tools_cover_desc =>
-      'Aggiungi, cambia o rimuovi una copertina personalizzata';
+  String get tools_lyrics_edit_desc => 'Scrivi o correggi il testo a mano';
+
+  @override
+  String get tools_cover_desc => 'Imposta una copertina personalizzata';
 
   @override
   String get tools_select_audio => 'Seleziona audio';

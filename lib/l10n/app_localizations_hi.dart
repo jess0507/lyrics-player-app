@@ -42,15 +42,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tools_lyrics => 'बोल बनाएं';
 
   @override
-  String get tools_lyrics_desc =>
-      'बोल बनाएं, आयात करें, ऑनलाइन खोजें या सिंक करें';
+  String get tools_lyrics_desc => 'बोल बनाएँ या इंपोर्ट करें';
 
   @override
-  String get tools_lyrics_edit_desc =>
-      'लिरिक्स लिखें, चिपकाएँ या खोलें और संपादित करें';
+  String get tools_lyrics_view_edit => 'बोल देखें / संपादित करें';
 
   @override
-  String get tools_cover_desc => 'कस्टम कवर जोड़ें, बदलें या हटाएं';
+  String get tools_lyrics_edit_desc => 'बोल खुद लिखें या सुधारें';
+
+  @override
+  String get tools_cover_desc => 'अपना कवर सेट करें';
 
   @override
   String get tools_select_audio => 'ऑडियो चुनें';

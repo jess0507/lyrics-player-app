@@ -42,15 +42,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get tools_lyrics => 'Buat lirik';
 
   @override
-  String get tools_lyrics_desc =>
-      'Buat, impor, cari online, atau sinkronkan lirik';
+  String get tools_lyrics_desc => 'Buat atau impor lirik';
 
   @override
-  String get tools_lyrics_edit_desc =>
-      'Ketik, tempel, atau buka lirik lalu edit';
+  String get tools_lyrics_view_edit => 'Lihat / edit lirik';
 
   @override
-  String get tools_cover_desc => 'Tambah, ganti, atau hapus sampul kustom';
+  String get tools_lyrics_edit_desc => 'Tulis atau perbaiki lirik sendiri';
+
+  @override
+  String get tools_cover_desc => 'Atur sampul khusus';
 
   @override
   String get tools_select_audio => 'Pilih audio';

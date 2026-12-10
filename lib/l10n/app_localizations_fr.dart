@@ -43,16 +43,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tools_lyrics => 'Créer des paroles';
 
   @override
-  String get tools_lyrics_desc =>
-      'Générer, importer, rechercher ou synchroniser des paroles';
+  String get tools_lyrics_desc => 'Générer ou importer des paroles';
 
   @override
-  String get tools_lyrics_edit_desc =>
-      'Saisir, coller ou ouvrir des paroles et les modifier';
+  String get tools_lyrics_view_edit => 'Afficher / modifier les paroles';
 
   @override
-  String get tools_cover_desc =>
-      'Ajouter, changer ou supprimer une pochette personnalisée';
+  String get tools_lyrics_edit_desc => 'Saisir ou corriger les paroles';
+
+  @override
+  String get tools_cover_desc => 'Définir une pochette personnalisée';
 
   @override
   String get tools_select_audio => 'Sélectionner un audio';

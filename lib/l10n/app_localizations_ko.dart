@@ -41,13 +41,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tools_lyrics => '가사 만들기';
 
   @override
-  String get tools_lyrics_desc => '가사 생성, 가져오기, 온라인 검색 또는 동기화';
+  String get tools_lyrics_desc => '가사 자동 생성 또는 가져오기';
 
   @override
-  String get tools_lyrics_edit_desc => '가사를 입력, 붙여넣기 또는 열어서 편집';
+  String get tools_lyrics_view_edit => '가사 보기 / 편집';
 
   @override
-  String get tools_cover_desc => '사용자 지정 커버 추가, 변경 또는 삭제';
+  String get tools_lyrics_edit_desc => '가사 직접 입력 또는 수정';
+
+  @override
+  String get tools_cover_desc => '커버 이미지 설정';
 
   @override
   String get tools_select_audio => '오디오 선택';

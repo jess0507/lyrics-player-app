@@ -42,15 +42,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tools_lyrics => 'Şarkı sözü oluştur';
 
   @override
-  String get tools_lyrics_desc =>
-      'Şarkı sözü oluştur, içe aktar, çevrimiçi ara veya senkronize et';
+  String get tools_lyrics_desc => 'Şarkı sözü oluştur veya içe aktar';
 
   @override
-  String get tools_lyrics_edit_desc =>
-      'Şarkı sözlerini yaz, yapıştır veya aç ve düzenle';
+  String get tools_lyrics_view_edit => 'Şarkı sözlerini görüntüle / düzenle';
 
   @override
-  String get tools_cover_desc => 'Özel kapak ekle, değiştir veya kaldır';
+  String get tools_lyrics_edit_desc => 'Sözleri elle yaz veya düzelt';
+
+  @override
+  String get tools_cover_desc => 'Özel kapak ayarla';
 
   @override
   String get tools_select_audio => 'Ses seç';

@@ -42,15 +42,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tools_lyrics => 'إنشاء الكلمات';
 
   @override
-  String get tools_lyrics_desc =>
-      'إنشاء الكلمات أو استيرادها أو البحث عنها أو مزامنتها';
+  String get tools_lyrics_desc => 'إنشاء كلمات الأغنية أو استيرادها';
 
   @override
-  String get tools_lyrics_edit_desc =>
-      'اكتب الكلمات أو الصقها أو افتحها وعدّلها';
+  String get tools_lyrics_view_edit => 'عرض / تعديل كلمات الأغنية';
 
   @override
-  String get tools_cover_desc => 'إضافة غلاف مخصص أو تغييره أو إزالته';
+  String get tools_lyrics_edit_desc => 'كتابة الكلمات أو تصحيحها يدويًا';
+
+  @override
+  String get tools_cover_desc => 'تعيين غلاف مخصص';
 
   @override
   String get tools_select_audio => 'اختيار ملف صوتي';

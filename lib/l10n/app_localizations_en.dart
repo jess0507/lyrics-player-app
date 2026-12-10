@@ -42,14 +42,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tools_lyrics => 'Make lyrics';
 
   @override
-  String get tools_lyrics_desc => 'Generate, import, search or sync lyrics';
+  String get tools_lyrics_desc => 'Generate or import lyrics';
 
   @override
-  String get tools_lyrics_edit_desc =>
-      'Type, paste or open lyrics and edit them';
+  String get tools_lyrics_view_edit => 'View / edit lyrics';
 
   @override
-  String get tools_cover_desc => 'Add, change or remove a custom cover';
+  String get tools_lyrics_edit_desc => 'Write or fix lyrics by hand';
+
+  @override
+  String get tools_cover_desc => 'Set a custom cover';
 
   @override
   String get tools_select_audio => 'Select audio';

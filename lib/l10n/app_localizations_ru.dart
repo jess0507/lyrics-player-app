@@ -42,15 +42,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tools_lyrics => 'Создать текст';
 
   @override
-  String get tools_lyrics_desc =>
-      'Создать, импортировать, найти онлайн или синхронизировать текст';
+  String get tools_lyrics_desc => 'Создать или импортировать текст';
 
   @override
-  String get tools_lyrics_edit_desc =>
-      'Введите, вставьте или откройте текст и отредактируйте его';
+  String get tools_lyrics_view_edit => 'Просмотр / изменение текста песни';
 
   @override
-  String get tools_cover_desc => 'Добавить, изменить или удалить свою обложку';
+  String get tools_lyrics_edit_desc => 'Ввести или исправить текст вручную';
+
+  @override
+  String get tools_cover_desc => 'Задать свою обложку';
 
   @override
   String get tools_select_audio => 'Выбрать аудио';
