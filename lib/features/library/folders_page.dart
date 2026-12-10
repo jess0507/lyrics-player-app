@@ -8,6 +8,7 @@ import 'package:seek_player/core/permissions/permission_service.dart';
 import 'package:seek_player/features/library/models/collection_sort.dart';
 import 'package:seek_player/features/library/models/library_section.dart';
 import 'package:seek_player/features/library/providers/collection_sort_controller.dart';
+import 'package:seek_player/features/library/providers/folder_last_played_controller.dart';
 import 'package:seek_player/features/library/widgets/collection_sort_sheet.dart';
 import 'package:seek_player/features/library/widgets/folder_card.dart';
 import 'package:seek_player/features/library/widgets/library_sort_button.dart';
@@ -15,7 +16,6 @@ import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
 import 'package:seek_player/features/playlists/models/track_folder.dart';
 import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
-import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
 import 'package:seek_player/shared/widgets/app_name_title.dart';
@@ -25,7 +25,7 @@ import 'package:seek_player/shared/widgets/rescan_button.dart';
 /// 「媒體庫」分頁的資料夾區塊:依曲目所在目錄分組,每個資料夾一張卡片
 /// (名稱、曲目數、前幾首曲名),點選進入該資料夾的曲目清單
 /// (`/library/folder?path=...`,沿用本地音樂頁並只列該資料夾)。
-/// 可依加入時間 / 播放次數 / 名稱 / 曲目數排序,排序會記在本機
+/// 可依加入時間 / 最近播放 / 名稱 / 曲目數排序,排序會記在本機
 /// (見 collectionSortProvider)。
 class FoldersPage extends ConsumerStatefulWidget {
   const FoldersPage({super.key, this.headerBuilder, this.appBarBuilder});
@@ -92,14 +92,13 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
     final library = ref.watch(musicLibraryProvider);
     final tracks = library.valueOrNull ?? const <Track>[];
     final stats = ref.watch(trackFileStatsProvider).valueOrNull ?? const {};
-    final plays = ref.watch(trackPlayStatsProvider);
+    final lastPlayed = ref.watch(folderLastPlayedProvider);
     final sort = ref.watch(collectionSortProvider(LibrarySection.folders));
 
     // 各資料夾的曲名預覽(依曲名排序,與資料夾卡片顯示一致),
-    // 以及排序用的最新加入時間、播放次數加總。
+    // 以及排序用的最新加入時間。
     final titlesByFolder = <String, List<String>>{};
     final latestByFolder = <String, DateTime>{};
-    final playsByFolder = <String, int>{};
     for (final track in tracks) {
       final dir = TrackFolder.dirOf(track.filePath);
       titlesByFolder.putIfAbsent(dir, () => []).add(track.title);
@@ -108,14 +107,12 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
       if (modified != null && (latest == null || modified.isAfter(latest))) {
         latestByFolder[dir] = modified;
       }
-      playsByFolder[dir] =
-          (playsByFolder[dir] ?? 0) + (plays[track.trackId]?.playCount ?? 0);
     }
     // groupTracks 已依名稱排好,值相同的資料夾維持名稱順序。
     final folders = sort.apply(
       TrackFolder.groupTracks(tracks),
       timeAdded: (f) => latestByFolder[f.path],
-      playCount: (f) => playsByFolder[f.path] ?? 0,
+      lastPlayed: (f) => lastPlayed[f.path],
       name: (f) => f.name,
       trackCount: (f) => f.trackCount,
     );

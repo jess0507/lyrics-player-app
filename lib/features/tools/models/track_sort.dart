@@ -3,21 +3,24 @@ import 'package:seek_player/features/tools/models/track_file_stat.dart';
 import 'package:seek_player/features/tools/models/track_play_stat.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 
-/// 曲目清單的排序欄位。排序表單一次最多列四個:沒有清單順序的清單用
-/// [defaults],播放清單用 [forPlaylist]。
+/// 曲目清單的排序欄位。沒有清單順序的清單用 [defaults],播放清單用
+/// [forPlaylist]。
 enum TrackSortField {
   /// 維持來源清單的順序(播放清單的自訂順序);不分方向。
   custom,
   timeAdded,
+
+  /// 最近一次播放的時間;沒播過的視為最舊。
+  lastPlayed,
   playCount,
   name,
   duration;
 
   /// 一般曲目清單可選的欄位。
-  static const defaults = [timeAdded, playCount, name, duration];
+  static const defaults = [timeAdded, lastPlayed, playCount, name, duration];
 
   /// 播放清單可選的欄位:以清單順序取代時長。
-  static const forPlaylist = [timeAdded, playCount, name, custom];
+  static const forPlaylist = [timeAdded, lastPlayed, playCount, name, custom];
 
   /// 選到這個欄位時預設的方向:名稱為 A 到 Z,其餘為遞減(最新 / 最多 / 最長)。
   bool get defaultDescending => this != name;
@@ -25,6 +28,7 @@ enum TrackSortField {
   String label(AppLocalizations l10n) => switch (this) {
     custom => l10n.tools_sort_custom,
     timeAdded => l10n.tools_sort_time_added,
+    lastPlayed => l10n.tools_sort_last_played,
     playCount => l10n.tools_sort_play_count,
     name => l10n.tools_sort_name,
     duration => l10n.tools_sort_duration,
@@ -35,7 +39,7 @@ enum TrackSortField {
       switch (this) {
         // custom 不分方向。
         custom => '',
-        timeAdded =>
+        timeAdded || lastPlayed =>
           descending ? l10n.tools_sort_new_to_old : l10n.tools_sort_old_to_new,
         name => descending ? l10n.tools_sort_z_to_a : l10n.tools_sort_a_to_z,
         duration =>
@@ -61,7 +65,7 @@ class TrackSort {
 
   /// 由持久化 / 同步的欄位名稱與方向還原。欄位缺值、未知,或是
   /// [TrackSortField.custom] 但 [allowCustom] 為 false(只有播放清單才有清單
-  /// 順序)時回傳 [fallback] — 舊版存下、已移除的欄位(大小、最近播放)也是;
+  /// 順序)時回傳 [fallback] — 舊版存下、已移除的欄位(大小)也是;
   /// 方向缺值時用欄位的預設方向。
   factory TrackSort.fromStored(
     String? fieldName,
@@ -95,6 +99,10 @@ class TrackSort {
       TrackSortField.timeAdded =>
         (stats[a.filePath]?.modified.millisecondsSinceEpoch ?? 0).compareTo(
           stats[b.filePath]?.modified.millisecondsSinceEpoch ?? 0,
+        ),
+      TrackSortField.lastPlayed =>
+        (plays[a.trackId]?.lastPlayed?.millisecondsSinceEpoch ?? 0).compareTo(
+          plays[b.trackId]?.lastPlayed?.millisecondsSinceEpoch ?? 0,
         ),
       TrackSortField.name => a.title.toLowerCase().compareTo(
         b.title.toLowerCase(),

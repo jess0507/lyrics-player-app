@@ -5,25 +5,25 @@ enum CollectionSortField {
   /// 播放清單為建立時間;資料夾為其中最新一首的加入時間。
   timeAdded,
 
-  /// 其中曲目的播放次數加總。
-  playCount,
+  /// 最近一次從這個播放清單 / 資料夾播放曲目的時間;沒播過的視為最舊。
+  lastPlayed,
   name,
 
   /// 曲目數。
   trackCount;
 
   /// 播放清單可選的欄位。
-  static const forPlaylists = [timeAdded, playCount, name];
+  static const forPlaylists = [timeAdded, lastPlayed, name];
 
   /// 資料夾可選的欄位。
-  static const forFolders = [timeAdded, playCount, name, trackCount];
+  static const forFolders = [timeAdded, lastPlayed, name, trackCount];
 
   /// 選到這個欄位時預設的方向:名稱為 A 到 Z,其餘為遞減(最新 / 最多)。
   bool get defaultDescending => this != name;
 
   String label(AppLocalizations l10n) => switch (this) {
     timeAdded => l10n.tools_sort_time_added,
-    playCount => l10n.tools_sort_play_count,
+    lastPlayed => l10n.tools_sort_last_played,
     name => l10n.library_sort_name,
     trackCount => l10n.library_sort_track_count,
   };
@@ -31,10 +31,10 @@ enum CollectionSortField {
   /// 依欄位語意給「遞減 / 遞增」的顯示文字(例如時間是新到舊、名稱是 Z 到 A)。
   String orderLabel(AppLocalizations l10n, {required bool descending}) =>
       switch (this) {
-        timeAdded =>
+        timeAdded || lastPlayed =>
           descending ? l10n.tools_sort_new_to_old : l10n.tools_sort_old_to_new,
         name => descending ? l10n.tools_sort_z_to_a : l10n.tools_sort_a_to_z,
-        playCount || trackCount =>
+        trackCount =>
           descending
               ? l10n.tools_sort_most_to_least
               : l10n.tools_sort_least_to_most,
@@ -93,7 +93,7 @@ class CollectionSort {
   List<T> apply<T>(
     List<T> items, {
     required DateTime? Function(T item) timeAdded,
-    required int Function(T item) playCount,
+    required DateTime? Function(T item) lastPlayed,
     required String Function(T item) name,
     required int Function(T item) trackCount,
   }) {
@@ -102,7 +102,10 @@ class CollectionSort {
         (timeAdded(a)?.millisecondsSinceEpoch ?? 0).compareTo(
           timeAdded(b)?.millisecondsSinceEpoch ?? 0,
         ),
-      CollectionSortField.playCount => playCount(a).compareTo(playCount(b)),
+      CollectionSortField.lastPlayed =>
+        (lastPlayed(a)?.millisecondsSinceEpoch ?? 0).compareTo(
+          lastPlayed(b)?.millisecondsSinceEpoch ?? 0,
+        ),
       CollectionSortField.name => name(
         a,
       ).toLowerCase().compareTo(name(b).toLowerCase()),

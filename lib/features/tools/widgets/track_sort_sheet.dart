@@ -4,7 +4,7 @@ import 'package:seek_player/features/tools/widgets/track_sort_option_tile.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 
 /// 開啟排序表單;點選項即套用並關閉、回傳新設定,直接關閉回 null。
-/// [fields] 為可選的排序欄位(最多四個),預設 [TrackSortField.defaults]。
+/// [fields] 為可選的排序欄位,預設 [TrackSortField.defaults]。
 Future<TrackSort?> showTrackSortSheet(
   BuildContext context, {
   required TrackSort current,

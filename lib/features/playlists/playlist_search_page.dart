@@ -7,6 +7,7 @@ import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/features/bookmarks/providers/output_bookmark_items_provider.dart';
+import 'package:seek_player/features/library/providers/folder_last_played_controller.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/player/providers/playback_controller.dart';
 import 'package:seek_player/features/playlists/models/playlist_display_name.dart';
@@ -18,6 +19,7 @@ import 'package:seek_player/features/playlists/providers/playlist_tracks_provide
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
 import 'package:seek_player/features/playlists/providers/recently_played_provider.dart';
 import 'package:seek_player/features/playlists/providers/search_history_controller.dart';
+import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_search_hint.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_search_result_card.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_search_section_header.dart';
@@ -150,14 +152,26 @@ class _PlaylistSearchPageState extends ConsumerState<PlaylistSearchPage> {
     if (widget.isTabRoot && _noLocalResults) _searchLyricsOnline();
   }
 
+  /// 搜尋範圍是某個播放清單 / 資料夾時,記下「剛從它播放了曲目」
+  /// (列表的「最近播放」排序用)。
+  void _markScopePlayed() {
+    if (widget.playlistId case final id?) {
+      ref.read(playlistRepositoryProvider).markPlayed(id);
+    } else if (widget.folderPath case final path?) {
+      ref.read(folderLastPlayedProvider.notifier).markPlayed(path);
+    }
+  }
+
   Future<void> _play(Track track) async {
     _rememberQuery();
+    _markScopePlayed();
     await ref.read(playbackControllerProvider).playTrack(track);
   }
 
   /// 依序播放全部搜尋到的曲目。
   Future<void> _playAll(List<Track> tracks) async {
     _rememberQuery();
+    _markScopePlayed();
     await ref.read(playbackControllerProvider).playTracksAt(tracks, 0);
   }
 

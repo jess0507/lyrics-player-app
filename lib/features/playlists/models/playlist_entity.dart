@@ -32,6 +32,10 @@ class PlaylistEntity {
   /// 「最近播放」清單專用:依播放時間新到舊排序,同曲重播會移到最前面。
   List<RecentlyPlayedEntry> recentlyPlayed = [];
 
+  /// 最近一次從這個清單播放曲目的時間(播放清單列表「最近播放」排序用);
+  /// null 為還沒從這個清單播放過。
+  DateTime? lastPlayedAt;
+
   /// 詳細頁上次套用的排序欄位(`TrackSortField.name`);null 為沒有紀錄,
   /// 依清單順序。「最近播放」不使用。
   String? sortField;

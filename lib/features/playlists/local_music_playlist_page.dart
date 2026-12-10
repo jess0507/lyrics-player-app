@@ -7,6 +7,7 @@ import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/core/permissions/permission_service.dart';
+import 'package:seek_player/features/library/providers/folder_last_played_controller.dart';
 import 'package:seek_player/features/library/providers/local_music_sort_controller.dart';
 import 'package:seek_player/features/library/widgets/library_sort_button.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
@@ -225,6 +226,12 @@ class _LocalMusicPlaylistPageState
                     LibraryAction.playTrack,
                     source: AnalyticsSource.local,
                   );
+                  // 資料夾頁:記下「剛從這個資料夾播放了曲目」。
+                  if (widget.folderPath case final path?) {
+                    ref
+                        .read(folderLastPlayedProvider.notifier)
+                        .markPlayed(path);
+                  }
                   ref
                       .read(playbackControllerProvider)
                       .playTracksAt(tracks, index);

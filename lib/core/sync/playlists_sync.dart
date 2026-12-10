@@ -52,6 +52,7 @@ class PlaylistsSync {
           ],
           'sortField': p.sortField,
           'sortDescending': p.sortDescending,
+          'lastPlayedAt': p.lastPlayedAt?.millisecondsSinceEpoch,
           'updatedAt': FieldValue.serverTimestamp(),
         }),
       );
@@ -161,6 +162,10 @@ extension _RemotePlaylistsDecode on QuerySnapshot<Map<String, dynamic>> {
           )
           ..sortField = doc.data()['sortField'] as String?
           ..sortDescending = doc.data()['sortDescending'] as bool?
+          ..lastPlayedAt = switch (doc.data()['lastPlayedAt']) {
+            final num ms => DateTime.fromMillisecondsSinceEpoch(ms.toInt()),
+            _ => null,
+          }
           ..trackIds = [
             for (final t in (doc.data()['trackIds'] as List? ?? const [])) '$t',
           ]

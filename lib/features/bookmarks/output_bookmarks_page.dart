@@ -8,6 +8,8 @@ import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/features/bookmarks/providers/output_bookmark_items_provider.dart';
 import 'package:seek_player/features/bookmarks/services/open_bookmark.dart';
 import 'package:seek_player/features/bookmarks/widgets/bookmark_actions_sheet.dart';
+import 'package:seek_player/features/playlists/models/playlist_entity.dart';
+import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/format.dart';
 import 'package:seek_player/shared/widgets/track_list_tile.dart';
@@ -91,6 +93,10 @@ class OutputBookmarksPage extends ConsumerWidget {
                           PlaylistAction.playTrack,
                           source: AnalyticsSource.outputBookmarks,
                         );
+                        // 本頁即「書籤」清單的詳細頁。
+                        ref
+                            .read(playlistRepositoryProvider)
+                            .markPlayed(SystemPlaylistIds.bookmarks);
                         openBookmark(context, ref, items, item);
                       },
                       onLongPress: () =>

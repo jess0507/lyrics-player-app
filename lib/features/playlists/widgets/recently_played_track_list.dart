@@ -16,7 +16,10 @@ import 'package:seek_player/features/playlists/widgets/playlist_track_actions_sh
 /// 但不提供「從清單移除」,清除全部交由呼叫端(工具列動作)處理。
 /// 空狀態由呼叫端處理。
 class RecentlyPlayedTrackList extends ConsumerWidget {
-  const RecentlyPlayedTrackList({super.key, required this.items});
+  const RecentlyPlayedTrackList({super.key, required this.items, this.onPlay});
+
+  /// 點曲目開始播放時呼叫(記錄清單的最近播放時間用)。
+  final VoidCallback? onPlay;
 
   /// 要顯示的紀錄(已由呼叫端篩選,維持播放時間新到舊)。
   final List<RecentlyPlayedItem> items;
@@ -50,6 +53,7 @@ class RecentlyPlayedTrackList extends ConsumerWidget {
               PlaylistAction.playTrack,
               source: AnalyticsSource.recentlyPlayed,
             );
+            onPlay?.call();
             ref
                 .read(playbackControllerProvider)
                 .playTracksAt(tracks, row.trackIndex);

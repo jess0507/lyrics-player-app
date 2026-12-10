@@ -20,15 +20,15 @@ import 'package:seek_player/features/playlists/widgets/new_playlist_card.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_card.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_type_icon.dart';
-import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_logo_leading.dart';
 import 'package:seek_player/shared/widgets/app_name_title.dart';
 
 /// 「媒體庫」分頁的播放清單區塊:使用者清單在前,我的最愛、最近播放等系統清單在後,
 /// 可新增 / 重新命名 / 刪除其他使用者清單。
-/// 使用者清單可依建立時間 / 播放次數 / 名稱排序,排序會記在本機
-/// (見 collectionSortProvider);系統清單固定排在後面、順序不變。
+/// 可依建立時間 / 最近播放 / 名稱排序,排序會記在本機
+/// (見 collectionSortProvider)。依建立時間排序時系統清單固定排在後面、
+/// 順序不變;依最近播放 / 名稱排序則和使用者清單一起排。
 class PlaylistsPage extends ConsumerStatefulWidget {
   const PlaylistsPage({super.key, this.headerBuilder, this.appBarBuilder});
 
@@ -129,20 +129,37 @@ class _PlaylistsPageState extends ConsumerState<PlaylistsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final all = ref.watch(playlistsProvider).valueOrNull ?? const [];
-    // 本頁把使用者清單排在系統清單(我的最愛、最近播放、有歌詞、書籤)前面;
+    // 依建立時間排序(含預設的新到舊)時,使用者清單在前、系統清單(我的最愛、
+    // 最近播放、有歌詞、書籤)依固定順序在後 — 系統清單的建立時間沒有意義;
     // playlistsProvider 本身的順序(系統清單在前)留給「加入播放清單」等處用。
-    // 排序只作用在使用者清單;系統清單維持固定順序。
+    // 依最近播放 / 名稱排序時,系統清單就和使用者清單一起排。
     final sort = ref.watch(collectionSortProvider(LibrarySection.playlists));
-    final plays = ref.watch(trackPlayStatsProvider);
-    final userPlaylists = sort.apply(
-      [...all.where((p) => !p.isSystem)],
+    final pinSystem = sort.field == CollectionSortField.timeAdded;
+    List<PlaylistEntity> applySort(
+      CollectionSort sort,
+      Iterable<PlaylistEntity> items,
+    ) => sort.apply(
+      [...items],
       timeAdded: (p) => p.createdAt,
-      playCount: (p) =>
-          p.trackIds.fold(0, (sum, id) => sum + (plays[id]?.playCount ?? 0)),
-      name: (p) => p.name,
+      lastPlayed: (p) => p.lastPlayedAt,
+      name: (p) => playlistDisplayName(p, l10n),
+      // 播放清單沒有「曲目數」這個排序選項。
       trackCount: (p) => p.trackIds.length,
     );
-    final playlists = [...userPlaylists, ...all.where((p) => p.isSystem)];
+    final system = all.where((p) => p.isSystem);
+    // 預設順序:使用者清單依建立時間新到舊,系統清單在後。
+    final defaultOrder = [
+      ...applySort(
+        CollectionSort.playlistsDefault,
+        all.where((p) => !p.isSystem),
+      ),
+      ...system,
+    ];
+    // 排序值相同的清單維持預設順序(apply 是穩定排序):還沒從任何清單播放過
+    // 時,依最近播放排序看到的就是預設順序;沒播放過的清單之間也是。
+    final playlists = pinSystem
+        ? [...applySort(sort, all.where((p) => !p.isSystem)), ...system]
+        : applySort(sort, defaultOrder);
 
     final appBar = AppBar(
       // 分頁根頁沒有返回鍵,左側改放 app 圖示。

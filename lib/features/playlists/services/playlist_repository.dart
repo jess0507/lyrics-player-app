@@ -199,6 +199,18 @@ class PlaylistRepository {
     if (changed) _backupState.markPlaylistModified();
   }
 
+  /// 記下「剛從這個清單播放了曲目」(播放清單列表的「最近播放」排序用)。
+  Future<void> markPlayed(int id) async {
+    final changed = _isar.writeTxnSync(() {
+      final pl = _col.getSync(id);
+      if (pl == null) return false;
+      pl.lastPlayedAt = DateTime.now();
+      _col.putSync(pl);
+      return true;
+    });
+    if (changed) _backupState.markPlaylistModified();
+  }
+
   /// 一次加入多首,依 [trackIds] 順序附加在最後;已存在者略過。
   Future<void> addTracks(int id, List<String> trackIds) async {
     final changed = _isar.writeTxnSync(() {

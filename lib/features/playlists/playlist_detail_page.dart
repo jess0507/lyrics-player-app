@@ -326,6 +326,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     final byId = {for (final item in items) item.track.trackId: item};
     return RecentlyPlayedTrackList(
       items: [for (final t in tracks) byId[t.trackId]!],
+      onPlay: () => ref.read(playlistRepositoryProvider).markPlayed(playlistId),
     );
   }
 
@@ -352,6 +353,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
                   PlaylistAction.playTrack,
                   source: AnalyticsSource.playlistDetail,
                 );
+                ref.read(playlistRepositoryProvider).markPlayed(playlistId);
                 ref
                     .read(playbackControllerProvider)
                     .playTracksAt(tracks, index);

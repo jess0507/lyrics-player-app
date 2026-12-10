@@ -32,26 +32,31 @@ const PlaylistEntitySchema = CollectionSchema(
       name: r'isRecentlyPlayed',
       type: IsarType.bool,
     ),
-    r'name': PropertySchema(id: 3, name: r'name', type: IsarType.string),
+    r'lastPlayedAt': PropertySchema(
+      id: 3,
+      name: r'lastPlayedAt',
+      type: IsarType.dateTime,
+    ),
+    r'name': PropertySchema(id: 4, name: r'name', type: IsarType.string),
     r'recentlyPlayed': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'recentlyPlayed',
       type: IsarType.objectList,
 
       target: r'RecentlyPlayedEntry',
     ),
     r'sortDescending': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'sortDescending',
       type: IsarType.bool,
     ),
     r'sortField': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'sortField',
       type: IsarType.string,
     ),
     r'trackIds': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'trackIds',
       type: IsarType.stringList,
     ),
@@ -143,16 +148,17 @@ void _playlistEntitySerialize(
   writer.writeDateTime(offsets[0], object.createdAt);
   writer.writeBool(offsets[1], object.isFavorites);
   writer.writeBool(offsets[2], object.isRecentlyPlayed);
-  writer.writeString(offsets[3], object.name);
+  writer.writeDateTime(offsets[3], object.lastPlayedAt);
+  writer.writeString(offsets[4], object.name);
   writer.writeObjectList<RecentlyPlayedEntry>(
-    offsets[4],
+    offsets[5],
     allOffsets,
     RecentlyPlayedEntrySchema.serialize,
     object.recentlyPlayed,
   );
-  writer.writeBool(offsets[5], object.sortDescending);
-  writer.writeString(offsets[6], object.sortField);
-  writer.writeStringList(offsets[7], object.trackIds);
+  writer.writeBool(offsets[6], object.sortDescending);
+  writer.writeString(offsets[7], object.sortField);
+  writer.writeStringList(offsets[8], object.trackIds);
 }
 
 PlaylistEntity _playlistEntityDeserialize(
@@ -166,18 +172,19 @@ PlaylistEntity _playlistEntityDeserialize(
   object.id = id;
   object.isFavorites = reader.readBool(offsets[1]);
   object.isRecentlyPlayed = reader.readBool(offsets[2]);
-  object.name = reader.readString(offsets[3]);
+  object.lastPlayedAt = reader.readDateTimeOrNull(offsets[3]);
+  object.name = reader.readString(offsets[4]);
   object.recentlyPlayed =
       reader.readObjectList<RecentlyPlayedEntry>(
-        offsets[4],
+        offsets[5],
         RecentlyPlayedEntrySchema.deserialize,
         allOffsets,
         RecentlyPlayedEntry(),
       ) ??
       [];
-  object.sortDescending = reader.readBoolOrNull(offsets[5]);
-  object.sortField = reader.readStringOrNull(offsets[6]);
-  object.trackIds = reader.readStringList(offsets[7]) ?? [];
+  object.sortDescending = reader.readBoolOrNull(offsets[6]);
+  object.sortField = reader.readStringOrNull(offsets[7]);
+  object.trackIds = reader.readStringList(offsets[8]) ?? [];
   return object;
 }
 
@@ -195,8 +202,10 @@ P _playlistEntityDeserializeProp<P>(
     case 2:
       return (reader.readBool(offset)) as P;
     case 3:
-      return (reader.readString(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 4:
+      return (reader.readString(offset)) as P;
+    case 5:
       return (reader.readObjectList<RecentlyPlayedEntry>(
                 offset,
                 RecentlyPlayedEntrySchema.deserialize,
@@ -205,11 +214,11 @@ P _playlistEntityDeserializeProp<P>(
               ) ??
               [])
           as P;
-    case 5:
-      return (reader.readBoolOrNull(offset)) as P;
     case 6:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset)) as P;
     case 7:
+      return (reader.readStringOrNull(offset)) as P;
+    case 8:
       return (reader.readStringList(offset) ?? []) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -569,6 +578,79 @@ extension PlaylistEntityQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(property: r'isRecentlyPlayed', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterFilterCondition>
+  lastPlayedAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'lastPlayedAt'),
+      );
+    });
+  }
+
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterFilterCondition>
+  lastPlayedAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'lastPlayedAt'),
+      );
+    });
+  }
+
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterFilterCondition>
+  lastPlayedAtEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'lastPlayedAt', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterFilterCondition>
+  lastPlayedAtGreaterThan(DateTime? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'lastPlayedAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterFilterCondition>
+  lastPlayedAtLessThan(DateTime? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'lastPlayedAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterFilterCondition>
+  lastPlayedAtBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'lastPlayedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
       );
     });
   }
@@ -1204,6 +1286,20 @@ extension PlaylistEntityQuerySortBy
     });
   }
 
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterSortBy>
+  sortByLastPlayedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastPlayedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterSortBy>
+  sortByLastPlayedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastPlayedAt', Sort.desc);
+    });
+  }
+
   QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterSortBy> sortByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
@@ -1299,6 +1395,20 @@ extension PlaylistEntityQuerySortThenBy
     });
   }
 
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterSortBy>
+  thenByLastPlayedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastPlayedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterSortBy>
+  thenByLastPlayedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastPlayedAt', Sort.desc);
+    });
+  }
+
   QueryBuilder<PlaylistEntity, PlaylistEntity, QAfterSortBy> thenByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
@@ -1362,6 +1472,13 @@ extension PlaylistEntityQueryWhereDistinct
     });
   }
 
+  QueryBuilder<PlaylistEntity, PlaylistEntity, QDistinct>
+  distinctByLastPlayedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'lastPlayedAt');
+    });
+  }
+
   QueryBuilder<PlaylistEntity, PlaylistEntity, QDistinct> distinctByName({
     bool caseSensitive = true,
   }) {
@@ -1416,6 +1533,13 @@ extension PlaylistEntityQueryProperty
   isRecentlyPlayedProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isRecentlyPlayed');
+    });
+  }
+
+  QueryBuilder<PlaylistEntity, DateTime?, QQueryOperations>
+  lastPlayedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'lastPlayedAt');
     });
   }
 
