@@ -6,6 +6,8 @@ import 'package:seek_player/features/bookmarks/models/bookmark_item.dart';
 import 'package:seek_player/features/bookmarks/services/bookmark_repository.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/format.dart';
+import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
+import 'package:seek_player/shared/widgets/sheet_header.dart';
 
 /// 書籤長按的操作表單:標題為曲名與書籤時間點(有註記時一併顯示),目前只有「刪除書籤」。
 void showBookmarkActionsSheet(
@@ -23,25 +25,16 @@ void showBookmarkActionsSheet(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ListTile(
-            title: Text(
-              item.track.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Text(
-              [
-                formatDuration(item.bookmark.position),
-                ?item.bookmark.note,
-              ].join(' · '),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+          SheetHeader(
+            title: item.track.title,
+            subtitle: [
+              formatDuration(item.bookmark.position),
+              ?item.bookmark.note,
+            ].join(' · '),
           ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.bookmark_remove_outlined),
-            title: Text(l10n.bookmark_delete),
+          SheetActionTile(
+            icon: Icons.bookmark_remove_outlined,
+            label: l10n.bookmark_delete,
             onTap: () {
               logAnalyticsAction(
                 PlaylistAction.removeTrack,
@@ -51,6 +44,8 @@ void showBookmarkActionsSheet(
               ref.read(bookmarkRepositoryProvider).delete(item.bookmark.id);
             },
           ),
+          // 底部留白比照排序表單。
+          const SizedBox(height: 16),
         ],
       ),
     ),

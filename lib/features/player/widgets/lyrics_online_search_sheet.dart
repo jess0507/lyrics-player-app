@@ -11,6 +11,7 @@ import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/keyboard.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
 import 'package:seek_player/shared/widgets/svg_icon.dart';
+import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
 
 /// 線上搜尋歌詞的完整面板:上方為預填查詢字串的搜尋欄(可編輯後重查),
 /// 下方依狀態顯示「搜尋中 / 查無結果 / 候選結果列表」。第一次查詢與重查
@@ -157,17 +158,20 @@ class _LyricsOnlineSearchSheetState
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                // 標題比照排序表單:大字粗體、左右留 24。
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     l10n.lyrics_search_online,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
                 child: TextField(
                   controller: _keywordController,
                   textInputAction: TextInputAction.search,
@@ -175,7 +179,9 @@ class _LyricsOnlineSearchSheetState
                   onTapOutside: dismissKeyboardOnTapOutside,
                   decoration: InputDecoration(
                     isDense: true,
-                    border: const OutlineInputBorder(),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     suffixIcon: IconButton(
                       icon: SvgIcon(Assets.icon.search),
                       onPressed: _searchByKeyword,
@@ -214,26 +220,30 @@ class _LyricsOnlineSearchSheetState
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 4),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
               l10n.lyrics_search_online_select,
-              style: Theme.of(context).textTheme.labelMedium,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+                color: Theme.of(context).colorScheme.outline,
+              ),
             ),
           ),
         ),
         Flexible(
           child: ListView.builder(
+            padding: const EdgeInsets.only(bottom: 16),
             itemCount: _results.length,
             itemBuilder: (context, index) {
               final result = _results[index];
-              return ListTile(
-                leading: Icon(
-                  result.hasSyncedLyrics ? Icons.sync : Icons.subject,
-                ),
-                title: Text(result.trackName),
-                subtitle: Text(_subtitle(result)),
+              return SheetActionTile(
+                icon: result.hasSyncedLyrics
+                    ? Icons.sync_rounded
+                    : Icons.subject_rounded,
+                label: result.trackName,
+                subtitle: _subtitle(result),
                 onTap: () {
                   Navigator.of(context).pop();
                   _apply(result);

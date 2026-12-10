@@ -22,17 +22,29 @@ class AdjustmentBottomSheet extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.titleMedium),
-                TextButton(onPressed: onReset, child: Text(l10n.common_reset)),
-              ],
+            Padding(
+              // 標題比照排序表單:大字粗體、距表單左緣 24。
+              padding: const EdgeInsets.only(left: 8, bottom: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: onReset,
+                    child: Text(l10n.common_reset),
+                  ),
+                ],
+              ),
             ),
             child,
           ],

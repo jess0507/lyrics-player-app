@@ -7,6 +7,7 @@ import 'package:seek_player/features/player/services/open_tool_editor.dart';
 import 'package:seek_player/features/player/widgets/lyrics_menu_action.dart';
 import 'package:seek_player/features/tools/models/tool_kind.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
 
 /// 次控制列歌詞按鈕在歌詞頁再點一次、且該曲已有歌詞時顯示的 bottom sheet:
 /// 選擇「編輯歌詞」(歌詞文字編輯頁)或「製作歌詞」(工具 › 製作歌詞的該曲編輯頁)。
@@ -28,9 +29,9 @@ void showLyricsEntrySheet(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: Icon(LyricsMenuAction.edit.icon),
-              title: Text(LyricsMenuAction.edit.label(l10n)),
+            SheetActionTile(
+              icon: LyricsMenuAction.edit.icon,
+              label: LyricsMenuAction.edit.label(l10n),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 // 分析事件由 runLyricsMenuAction 記錄。
@@ -43,9 +44,9 @@ void showLyricsEntrySheet(
                 );
               },
             ),
-            ListTile(
-              leading: Icon(ToolKind.lyrics.icon),
-              title: Text(l10n.tools_lyrics),
+            SheetActionTile(
+              icon: ToolKind.lyrics.icon,
+              label: l10n.tools_lyrics,
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 logAnalyticsAction(
@@ -59,6 +60,8 @@ void showLyricsEntrySheet(
                 );
               },
             ),
+            // 底部留白比照排序表單。
+            const SizedBox(height: 16),
           ],
         ),
       );

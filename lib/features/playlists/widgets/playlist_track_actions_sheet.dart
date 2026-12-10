@@ -9,6 +9,7 @@ import 'package:seek_player/features/music_list/widgets/track_info_dialog.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/add_to_playlist_sheet.dart';
 import 'package:seek_player/shared/widgets/track_sheet_header.dart';
+import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
 
 /// 播放清單內某曲目的操作底部表單:最上方是封面與曲名,下方是從本清單移除、
 /// 加入其他播放清單、檢視曲目資訊。
@@ -46,12 +47,10 @@ class _PlaylistTrackActionsSheet extends ConsumerWidget {
       children: [
         TrackSheetHeader(track: track),
         if (playlistId case final playlistId?)
-          ListTile(
-            leading: Icon(Icons.remove_circle_outline, color: scheme.error),
-            title: Text(
-              l10n.playlist_remove_track,
-              style: TextStyle(color: scheme.error),
-            ),
+          SheetActionTile(
+            icon: Icons.remove_circle_outline_rounded,
+            label: l10n.playlist_remove_track,
+            color: scheme.error,
             onTap: () {
               logAnalyticsAction(
                 PlaylistAction.removeTrack,
@@ -63,9 +62,9 @@ class _PlaylistTrackActionsSheet extends ConsumerWidget {
                   .removeTrack(playlistId, track.trackId);
             },
           ),
-        ListTile(
-          leading: const Icon(Icons.playlist_add),
-          title: Text(l10n.playlist_add_to),
+        SheetActionTile(
+          icon: Icons.playlist_add_rounded,
+          label: l10n.playlist_add_to,
           onTap: () {
             logAnalyticsAction(
               PlaylistAction.addToPlaylistOpen,
@@ -75,9 +74,9 @@ class _PlaylistTrackActionsSheet extends ConsumerWidget {
             showAddToPlaylistSheet(context, ref, track);
           },
         ),
-        ListTile(
-          leading: const Icon(Icons.info_outline),
-          title: Text(l10n.music_track_info),
+        SheetActionTile(
+          icon: Icons.info_outline_rounded,
+          label: l10n.music_track_info,
           onTap: () {
             logAnalyticsAction(
               PlaylistAction.trackInfo,
@@ -87,6 +86,8 @@ class _PlaylistTrackActionsSheet extends ConsumerWidget {
             showTrackInfoDialog(context, track);
           },
         ),
+        // 底部留白比照排序表單。
+        const SizedBox(height: 16),
       ],
     );
   }

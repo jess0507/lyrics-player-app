@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:seek_player/features/playlists/models/track_folder.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
 
 /// 開啟資料夾篩選表單,列出「全部音訊」與各資料夾(名稱、最新檔案日期、
 /// 曲目數),點選即關閉並回傳選擇。
@@ -64,25 +65,28 @@ class FolderPickerSheet extends StatelessWidget {
     }) {
       final isSelected = path == selected;
       final latest = latestOf(path);
-      return ListTile(
-        minTileHeight: 64,
-        selected: isSelected,
-        leading: Icon(icon, color: Colors.amber, size: 32),
-        title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: latest == null ? null : Text(dateFormat.format(latest)),
+      return SheetActionTile(
+        icon: icon,
+        iconColor: Colors.amber,
+        iconSize: 32,
+        label: name,
+        subtitle: latest == null ? null : dateFormat.format(latest),
+        // 選中的資料夾比照排序表單的選中項用主題色。
+        color: isSelected ? theme.colorScheme.primary : null,
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
           decoration: BoxDecoration(
             color: isSelected
-                ? theme.colorScheme.onSurface
+                ? theme.colorScheme.primary
                 : theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             '$count',
             style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w500,
               color: isSelected
-                  ? theme.colorScheme.surface
+                  ? theme.colorScheme.onPrimary
                   : theme.colorScheme.onSurfaceVariant,
             ),
           ),
@@ -100,7 +104,7 @@ class FolderPickerSheet extends StatelessWidget {
             path: null,
             name: l10n.tools_all_audios,
             count: totalCount,
-            icon: Icons.library_music,
+            icon: Icons.library_music_rounded,
           ),
           for (final folder in folders)
             Tooltip(
@@ -109,7 +113,7 @@ class FolderPickerSheet extends StatelessWidget {
                 path: folder.path,
                 name: folder.name,
                 count: folder.trackCount,
-                icon: Icons.folder,
+                icon: Icons.folder_rounded,
               ),
             ),
         ],

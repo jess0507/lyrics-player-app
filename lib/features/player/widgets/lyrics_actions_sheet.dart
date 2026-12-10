@@ -21,6 +21,8 @@ void showLyricsActionsSheet(
     // 解除預設最大高度(螢幕 9/16),依內容撐高,項目多時不會 overflow。
     isScrollControlled: true,
     builder: (sheetContext) => SafeArea(
+      // 底部留白比照排序表單。
+      minimum: const EdgeInsets.only(bottom: 16),
       child: LyricsActionTiles(
         actionContext: context,
         actionRef: ref,

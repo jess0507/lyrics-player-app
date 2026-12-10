@@ -9,6 +9,7 @@ import 'package:seek_player/features/playlists/widgets/add_to_playlist_sheet.dar
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/widgets/track_info_dialog.dart';
 import 'package:seek_player/shared/widgets/track_sheet_header.dart';
+import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
 
 /// 顯示曲目操作底部表單:最上方是封面與曲名,下方是加入播放清單、檢視曲目資訊。
 Future<void> showTrackActionsSheet(
@@ -39,9 +40,9 @@ class _TrackActionsSheet extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         TrackSheetHeader(track: track),
-        ListTile(
-          leading: const Icon(Icons.playlist_add),
-          title: Text(l10n.playlist_add_to),
+        SheetActionTile(
+          icon: Icons.playlist_add_rounded,
+          label: l10n.playlist_add_to,
           onTap: () {
             logAnalyticsAction(
               LibraryAction.addToPlaylistOpen,
@@ -51,9 +52,9 @@ class _TrackActionsSheet extends ConsumerWidget {
             showAddToPlaylistSheet(context, ref, track);
           },
         ),
-        ListTile(
-          leading: const Icon(Icons.info_outline),
-          title: Text(l10n.music_track_info),
+        SheetActionTile(
+          icon: Icons.info_outline_rounded,
+          label: l10n.music_track_info,
           onTap: () {
             logAnalyticsAction(
               LibraryAction.trackInfo,
@@ -63,6 +64,8 @@ class _TrackActionsSheet extends ConsumerWidget {
             showTrackInfoDialog(context, track);
           },
         ),
+        // 底部留白比照排序表單。
+        const SizedBox(height: 16),
       ],
     );
   }

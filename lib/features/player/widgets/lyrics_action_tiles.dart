@@ -9,8 +9,9 @@ import 'package:seek_player/features/lyrics/providers/lyrics_pending_sync_store.
 import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
 import 'package:seek_player/features/player/widgets/lyrics_cancel_job_action.dart';
 import 'package:seek_player/features/player/widgets/lyrics_menu_action.dart';
+import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
 
-/// 依目前歌詞狀態列出 [lyricsMenuActions] 的 ListTile 群組,
+/// 依目前歌詞狀態列出 [lyricsMenuActions] 的列([SheetActionTile])群組,
 /// 供歌詞動作表單與工具的歌詞編輯頁共用。
 ///
 /// 動作以 [actionContext]/[actionRef] 執行(表單關閉後仍有效的呼叫端 context);
@@ -70,9 +71,9 @@ class LyricsActionTiles extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (ownJobActive)
-          ListTile(
-            leading: const Icon(Icons.cancel_outlined),
-            title: Text(l10n.common_cancel),
+          SheetActionTile(
+            icon: Icons.cancel_outlined,
+            label: l10n.common_cancel,
             onTap: () {
               onSelected?.call();
               cancelLyricsJob(
@@ -84,25 +85,25 @@ class LyricsActionTiles extends ConsumerWidget {
             },
           ),
         for (final action in actions)
-          ListTile(
-            enabled: !(busy && action.usesBackgroundTask),
-            leading: Icon(action.icon),
-            title: Text(
-              busy && action.usesBackgroundTask
-                  ? '${action.label(l10n, synced: synced)}'
-                        '${l10n.lyrics_action_running_suffix}'
-                  : action.label(l10n, synced: synced),
-            ),
-            onTap: () {
-              onSelected?.call();
-              runLyricsMenuAction(
-                actionContext,
-                actionRef,
-                action,
-                trackId: trackId,
-                title: title,
-              );
-            },
+          SheetActionTile(
+            icon: action.icon,
+            label: busy && action.usesBackgroundTask
+                ? '${action.label(l10n, synced: synced)}'
+                      '${l10n.lyrics_action_running_suffix}'
+                : action.label(l10n, synced: synced),
+            // 背景任務佔線時停用(變淺不可點)。
+            onTap: busy && action.usesBackgroundTask
+                ? null
+                : () {
+                    onSelected?.call();
+                    runLyricsMenuAction(
+                      actionContext,
+                      actionRef,
+                      action,
+                      trackId: trackId,
+                      title: title,
+                    );
+                  },
           ),
       ],
     );

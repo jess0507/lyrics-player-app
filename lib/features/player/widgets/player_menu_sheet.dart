@@ -10,6 +10,8 @@ import 'package:seek_player/features/player/widgets/play_mode_button.dart';
 import 'package:seek_player/features/player/widgets/player_menu_action.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/providers/settings_controller.dart';
+import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
+import 'package:seek_player/shared/widgets/sheet_header.dart';
 
 /// 預設播放速度,用來判斷是否以選取色顯示。
 const double _kDefaultSpeed = 1.0;
@@ -123,9 +125,11 @@ class _PlayerMenuSheet extends ConsumerWidget {
           children: [
             for (final (index, action) in actions.indexed) ...[
               if (index > 0 && actions[index - 1].section != action.section)
-                const Divider(height: 8),
+                const SheetDivider(height: 8),
               _buildTile(context, ref, action, () => onTap(action)),
             ],
+            // 底部留白比照排序表單。
+            const SizedBox(height: 16),
           ],
         ),
       ),
@@ -242,15 +246,23 @@ class _MenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final color = selected ? scheme.primary : null;
     final trailing = this.trailing;
-    return ListTile(
-      leading: Icon(icon, color: color),
-      title: Text(label, style: TextStyle(color: color)),
+    return SheetActionTile(
+      icon: icon,
+      label: label,
+      color: color,
       trailing: trailing == null
           ? null
-          : Text(trailing, style: TextStyle(color: color ?? scheme.outline)),
+          : Text(
+              trailing,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+                color: color ?? scheme.outline,
+              ),
+            ),
       onTap: onTap,
     );
   }
