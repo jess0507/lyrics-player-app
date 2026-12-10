@@ -19,6 +19,12 @@ const double _kDefaultSpeed = 1.0;
 /// 選單 sheet 最高佔螢幕高度的比例,上方保留空間不滿版。
 const double _kMaxHeightFactor = 0.75;
 
+/// 項目名稱太長時,整份選單字級最多縮到原本的這個比例;再放不下才截斷。
+const double _kMinLabelScale = 0.8;
+
+/// 預留給列尾狀態文字(速度倍率、快進秒數)的寬度。
+const double _kTrailingReserve = 48;
+
 /// 以 bottom sheet 開啟播放頁的「更多」選單(項目多,popup 會太長)。
 ///
 /// [lyricsMode] 為歌詞滿版右上角的選單:另外補上滿版模式看不到的次控制列
@@ -119,21 +125,87 @@ class _PlayerMenuSheet extends ConsumerWidget {
     }
 
     return SafeArea(
-      child: _ScrollableMenu(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (index, action) in actions.indexed) ...[
-              if (index > 0 && actions[index - 1].section != action.section)
-                const SheetDivider(height: 8),
-              _buildTile(context, ref, action, () => onTap(action)),
-            ],
-            // 底部留白比照排序表單。
-            const SizedBox(height: 16),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final fontSize = _labelFontSize(
+            context,
+            actions,
+            constraints.maxWidth,
+          );
+          return _ScrollableMenu(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (index, action) in actions.indexed) ...[
+                  if (index > 0 && actions[index - 1].section != action.section)
+                    const SheetDivider(height: 8),
+                  _buildTile(
+                    context,
+                    ref,
+                    action,
+                    () => onTap(action),
+                    fontSize,
+                  ),
+                ],
+                // 底部留白比照排序表單。
+                const SizedBox(height: 16),
+              ],
+            ),
+          );
+        },
       ),
     );
+  }
+
+  /// 整份選單共用的文字字級:所有項目名稱都放得下就回 null(用預設字級);
+  /// 有名稱太長(多半是譯文較長的語系)時,依最擠的那一列等比例縮小,
+  /// 最多縮到 [_kMinLabelScale]。
+  ///
+  /// 各列用同一個字級而不是各自縮放,選單才不會一列大一列小。播放模式的
+  /// 名稱會隨狀態切換,所以把每種模式都量進去,切換時字級不會跳動。
+  double? _labelFontSize(
+    BuildContext context,
+    List<PlayerMenuAction> actions,
+    double sheetWidth,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final base = Theme.of(
+      context,
+    ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500);
+    final baseSize = base?.fontSize;
+    if (base == null || baseSize == null) return null;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+
+    var scale = 1.0;
+    for (final action in actions) {
+      final hasTrailing =
+          action == PlayerMenuAction.speed ||
+          action == PlayerMenuAction.seekStep;
+      final available =
+          sheetWidth -
+          SheetActionTile.kLabelInset -
+          (hasTrailing ? SheetActionTile.kTrailingGap + _kTrailingReserve : 0);
+      final labels = action == PlayerMenuAction.playMode
+          ? [for (final mode in PlayMode.values) playModeLabel(l10n, mode)]
+          : [action.label(l10n)];
+      for (final label in labels) {
+        final painter = TextPainter(
+          text: TextSpan(text: label, style: base),
+          textDirection: direction,
+          textScaler: textScaler,
+          maxLines: 1,
+        )..layout();
+        final width = painter.width;
+        painter.dispose();
+        if (width > available && width > 0) {
+          final needed = available / width;
+          if (needed < scale) scale = needed;
+        }
+      }
+    }
+    if (scale >= 1.0) return null;
+    return baseSize * scale.clamp(_kMinLabelScale, 1.0);
   }
 
   /// 選單列;播放模式、速度、快進退秒數會顯示目前狀態,非預設值時上色。
@@ -142,6 +214,7 @@ class _PlayerMenuSheet extends ConsumerWidget {
     WidgetRef ref,
     PlayerMenuAction action,
     VoidCallback onTap,
+    double? fontSize,
   ) {
     final l10n = AppLocalizations.of(context)!;
     switch (action) {
@@ -155,6 +228,7 @@ class _PlayerMenuSheet extends ConsumerWidget {
               icon: playModeIcon(mode),
               label: playModeLabel(l10n, mode),
               selected: mode != PlayMode.sequential,
+              fontSize: fontSize,
               onTap: onTap,
             );
           },
@@ -169,6 +243,7 @@ class _PlayerMenuSheet extends ConsumerWidget {
               label: action.label(l10n),
               trailing: '${speed.toStringAsFixed(1)}x',
               selected: speed != _kDefaultSpeed,
+              fontSize: fontSize,
               onTap: onTap,
             );
           },
@@ -182,12 +257,14 @@ class _PlayerMenuSheet extends ConsumerWidget {
           label: action.label(l10n),
           trailing: '${seconds}s',
           selected: seconds != SettingsState.kDefaultSeekStepSeconds,
+          fontSize: fontSize,
           onTap: onTap,
         );
       default:
         return _MenuTile(
           icon: action.icon,
           label: action.label(l10n),
+          fontSize: fontSize,
           onTap: onTap,
         );
     }
@@ -236,6 +313,7 @@ class _MenuTile extends StatelessWidget {
     required this.onTap,
     this.selected = false,
     this.trailing,
+    this.fontSize,
   });
 
   final IconData icon;
@@ -243,6 +321,9 @@ class _MenuTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool selected;
   final String? trailing;
+
+  /// 整份選單共用的文字字級;null 時用預設字級。
+  final double? fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -253,6 +334,7 @@ class _MenuTile extends StatelessWidget {
     return SheetActionTile(
       icon: icon,
       label: label,
+      labelFontSize: fontSize,
       color: color,
       trailing: trailing == null
           ? null

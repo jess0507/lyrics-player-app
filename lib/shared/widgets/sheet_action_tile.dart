@@ -7,6 +7,13 @@ import 'package:flutter/material.dart';
 /// 預設用偏淡的灰;[color] 用來標示狀態(已選用主題色、破壞性操作用 error)。
 /// [onTap] 為 null 時視為停用,整列調淡且不可點。
 class SheetActionTile extends StatelessWidget {
+  /// 列內文字以外固定佔掉的寬度:表單留白 12×2 + 列內留白 12×2 + 圖示 24
+  /// + 圖示與文字間距 16。供呼叫端估算文字可用寬度。
+  static const double kLabelInset = 88;
+
+  /// 文字與列尾 widget 的間距。
+  static const double kTrailingGap = 12;
+
   const SheetActionTile({
     super.key,
     required this.icon,
@@ -16,6 +23,7 @@ class SheetActionTile extends StatelessWidget {
     this.color,
     this.iconColor,
     this.iconSize,
+    this.labelFontSize,
     this.trailing,
   });
 
@@ -32,6 +40,10 @@ class SheetActionTile extends StatelessWidget {
   /// 只覆寫圖示的顏色(例如資料夾圖示);null 時跟著 [color]。
   final Color? iconColor;
   final double? iconSize;
+
+  /// 覆寫文字字級;null 時用 `bodyLarge` 的字級。給項目名稱偏長的表單整份
+  /// 一起縮小用(同一份表單各列應給同一個值,字級才會一致)。
+  final double? labelFontSize;
 
   /// 列尾的 widget(例如已加入的打勾、目前的設定值)。
   final Widget? trailing;
@@ -74,6 +86,7 @@ class SheetActionTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyLarge?.copyWith(
+                        fontSize: labelFontSize,
                         fontWeight: FontWeight.w500,
                         color: color,
                       ),
@@ -95,7 +108,7 @@ class SheetActionTile extends StatelessWidget {
                 ),
               ),
               if (trailing case final trailing?) ...[
-                const SizedBox(width: 12),
+                const SizedBox(width: kTrailingGap),
                 trailing,
               ],
             ],
