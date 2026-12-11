@@ -21,7 +21,7 @@ class SeekHoldButton extends StatefulWidget {
   final bool enabled;
   final Duration delta;
 
-  /// 按鈕圖示(通常為 [SeekStepIcon])。
+  /// 按鈕圖示(通常為 [SvgIcon])。
   final Widget icon;
   final String tooltip;
 
@@ -65,7 +65,8 @@ class _SeekHoldButtonState extends State<SeekHoldButton> {
       onLongPress: widget.enabled ? _startRepeat : null,
       onLongPressUp: _stopRepeat,
       child: IconButton(
-        iconSize: 30,
+        iconSize: 40,
+        color: Theme.of(context).colorScheme.primary,
         tooltip: widget.tooltip,
         onPressed: widget.enabled
             ? () {

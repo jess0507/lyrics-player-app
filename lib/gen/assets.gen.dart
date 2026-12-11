@@ -64,8 +64,19 @@ class $AssetsIconGen {
   SvgGenImage get musicOutline =>
       const SvgGenImage('assets/icon/music_outline.svg');
 
+  /// File path: assets/icon/play.svg
+  SvgGenImage get play => const SvgGenImage('assets/icon/play.svg');
+
   /// File path: assets/icon/playlist.svg
   SvgGenImage get playlist => const SvgGenImage('assets/icon/playlist.svg');
+
+  /// File path: assets/icon/rewind_left.svg
+  SvgGenImage get rewindLeft =>
+      const SvgGenImage('assets/icon/rewind_left.svg');
+
+  /// File path: assets/icon/rewind_right.svg
+  SvgGenImage get rewindRight =>
+      const SvgGenImage('assets/icon/rewind_right.svg');
 
   /// File path: assets/icon/search.svg
   SvgGenImage get search => const SvgGenImage('assets/icon/search.svg');
@@ -73,6 +84,13 @@ class $AssetsIconGen {
   /// File path: assets/icon/search_filled.svg
   SvgGenImage get searchFilled =>
       const SvgGenImage('assets/icon/search_filled.svg');
+
+  /// File path: assets/icon/skip_back.svg
+  SvgGenImage get skipBack => const SvgGenImage('assets/icon/skip_back.svg');
+
+  /// File path: assets/icon/skip_forward.svg
+  SvgGenImage get skipForward =>
+      const SvgGenImage('assets/icon/skip_forward.svg');
 
   /// File path: assets/icon/sparkle_filled.svg
   SvgGenImage get sparkleFilled =>
@@ -100,9 +118,14 @@ class $AssetsIconGen {
     image,
     music,
     musicOutline,
+    play,
     playlist,
+    rewindLeft,
+    rewindRight,
     search,
     searchFilled,
+    skipBack,
+    skipForward,
     sparkleFilled,
     sparkleOutline,
     trash,
