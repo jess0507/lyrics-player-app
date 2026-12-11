@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/network/ensure_online.dart';
+import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/features/lyrics/auto_align/lyrics_auto_align_service.dart';
 import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
@@ -71,6 +72,12 @@ enum LyricsMenuAction implements AnalyticsAction {
     reimport => Icons.file_open_outlined,
     download => Icons.download_outlined,
     delete => Icons.delete_outline,
+  };
+
+  /// 以 SVG 資源取代 [icon] 的圖示(刪除用垃圾桶);null 時用 [icon]。
+  SvgGenImage? get svgIcon => switch (this) {
+    delete => Assets.icon.trash,
+    _ => null,
   };
 
   /// 是否為背景任務(前景服務,一次只跑一件):

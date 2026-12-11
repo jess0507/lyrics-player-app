@@ -9,9 +9,11 @@ import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/auth/auth_service.dart';
 import 'package:seek_player/core/crash_reporter.dart';
 import 'package:seek_player/core/network/ensure_online.dart';
+import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
 import 'package:seek_player/shared/widgets/dialog_action_button.dart';
+import 'package:seek_player/shared/widgets/svg_icon.dart';
 
 /// 已登入:最上方是頭像、名稱與 Email,最下方是刪除資料/刪除帳號
 /// (登出在「更多」頁)。同步在背景自動進行(見 SyncService),本頁不提供入口。
@@ -75,8 +77,8 @@ class _UserInfoViewState extends ConsumerState<UserInfoView> {
         ),
         const Divider(height: 1),
         ListTile(
-          leading: Icon(
-            Icons.delete_outline,
+          leading: SvgIcon(
+            Assets.icon.trash,
             color: Theme.of(context).colorScheme.error,
           ),
           title: Text(

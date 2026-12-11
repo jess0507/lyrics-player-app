@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/sheet_header.dart';
 import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
@@ -34,7 +35,7 @@ Future<void> showPlaylistActionsSheet(
               },
             ),
             SheetActionTile(
-              icon: Icons.delete_outline_rounded,
+              svgIcon: Assets.icon.trash,
               label: l10n.playlist_delete,
               color: scheme.error,
               onTap: () {

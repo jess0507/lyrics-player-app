@@ -87,6 +87,7 @@ class LyricsActionTiles extends ConsumerWidget {
         for (final action in actions)
           SheetActionTile(
             icon: action.icon,
+            svgIcon: action.svgIcon,
             label: busy && action.usesBackgroundTask
                 ? '${action.label(l10n, synced: synced)}'
                       '${l10n.lyrics_action_running_suffix}'

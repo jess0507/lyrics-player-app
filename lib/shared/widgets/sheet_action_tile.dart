@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:seek_player/gen/assets.gen.dart';
+import 'package:seek_player/shared/widgets/svg_icon.dart';
+
 /// 底部表單的一列:圖示 + 文字(可帶副標與列尾 widget)。字級、字重、間距與
 /// 圓角比照排序表單的選項列(`TrackSortOptionTile`),全 app 的底部表單共用,
 /// 看起來才是同一套。
@@ -16,7 +19,8 @@ class SheetActionTile extends StatelessWidget {
 
   const SheetActionTile({
     super.key,
-    required this.icon,
+    this.icon,
+    this.svgIcon,
     required this.label,
     required this.onTap,
     this.subtitle,
@@ -25,9 +29,16 @@ class SheetActionTile extends StatelessWidget {
     this.iconSize,
     this.labelFontSize,
     this.trailing,
-  });
+  }) : assert(
+         icon != null || svgIcon != null,
+         'SheetActionTile 需要 icon 或 svgIcon 其中之一',
+       );
 
-  final IconData icon;
+  /// Material 圖示;有給 [svgIcon] 時不使用。
+  final IconData? icon;
+
+  /// SVG 資源圖示(例如垃圾桶);有給時優先於 [icon]。
+  final SvgGenImage? svgIcon;
   final String label;
   final VoidCallback? onTap;
 
@@ -56,6 +67,9 @@ class SheetActionTile extends StatelessWidget {
     final base = this.color ?? theme.colorScheme.outline;
     final color = enabled ? base : base.withValues(alpha: 0.38);
     final iconColor = this.iconColor ?? color;
+    final resolvedIconColor = enabled
+        ? iconColor
+        : iconColor.withValues(alpha: 0.38);
     return Padding(
       // 與排序表單相同:表單左右留 12,列內再留 12。
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -70,11 +84,10 @@ class SheetActionTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                icon,
-                size: iconSize,
-                color: enabled ? iconColor : iconColor.withValues(alpha: 0.38),
-              ),
+              if (svgIcon case final svgIcon?)
+                SvgIcon(svgIcon, size: iconSize, color: resolvedIconColor)
+              else
+                Icon(icon, size: iconSize, color: resolvedIconColor),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
