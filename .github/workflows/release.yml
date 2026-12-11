@@ -126,10 +126,13 @@ jobs:
 
       # 建置並向 Shorebird 註冊 release(baseline);AAB 照常產在 flutter build 的輸出路徑。
       # --artifact apk 會額外產出 APK,供直接下載側載測試。
+      # --flutter-version 必須固定:不指定時 Shorebird 會用最新 stable,新版 Flutter
+      # 提高 Gradle 最低版本(3.50 要求 9.3.1)會讓建置失敗。升級前先確認
+      # android/gradle/wrapper 的 Gradle 版本符合該 Flutter 的要求。
       - name: Shorebird release
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
-        run: shorebird release android --artifact apk -- --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.build }}
+        run: shorebird release android --flutter-version=3.47.9 --artifact apk -- --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.build }}
 
       - name: Cleanup secrets
         if: always()
