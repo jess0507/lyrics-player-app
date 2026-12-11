@@ -134,7 +134,7 @@ class _ArtworkPage extends ConsumerWidget {
 }
 
 /// PageView 第二頁:內嵌歌詞;有歌詞時右上角提供滿版入口,無歌詞時
-/// [LyricsView] 自身顯示匯入提示。無曲目時僅顯示底色佔位。
+/// [LyricsView] 自身顯示匯入提示。歌詞不加底色外框,無曲目時留空。
 class _LyricsPage extends ConsumerWidget {
   const _LyricsPage({
     required this.trackId,
@@ -148,23 +148,17 @@ class _LyricsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     final id = trackId;
     if (id == null) {
-      return ColoredBox(color: scheme.surfaceContainerHighest);
+      return const SizedBox.expand();
     }
     final l10n = AppLocalizations.of(context)!;
     final hasLyrics = ref.watch(trackHasLyricsProvider(id));
     return Stack(
       children: [
+        // 歌詞直接疊在播放頁背景上,不加底色外框。
         Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(_kRadius),
-            ),
-            child: LyricsView(trackId: id, title: title ?? ''),
-          ),
+          child: LyricsView(trackId: id, title: title ?? ''),
         ),
         if (hasLyrics && onShowLyrics != null)
           Positioned(
