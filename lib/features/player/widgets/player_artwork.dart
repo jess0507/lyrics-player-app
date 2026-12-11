@@ -19,10 +19,11 @@ class PlayerArtwork extends StatelessWidget {
         ),
         child: Center(
           child: Assets.icon.music.svg(
-            width: 96,
-            height: 96,
+            width: 120,
+            height: 120,
             colorFilter: ColorFilter.mode(
-              active ? scheme.primary : scheme.outline,
+              // 大面積圖示調淡,避免搶過下方的曲名與控制鍵。
+              (active ? scheme.primary : scheme.outline).withValues(alpha: 0.6),
               BlendMode.srcIn,
             ),
           ),
