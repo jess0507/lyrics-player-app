@@ -59,10 +59,10 @@ class PlayModeButton extends StatelessWidget {
 /// 播放模式對應的基礎圖示;[PlayModeButton] 會在「順序播放」上疊加斜線,
 /// 選單等只靠選取狀態(顏色)區分的場景可直接使用此圖示,不需疊線。
 IconData playModeIcon(PlayMode mode) => switch (mode) {
-  PlayMode.sequential => Icons.repeat,
-  PlayMode.repeatAll => Icons.repeat,
-  PlayMode.repeatOne => Icons.repeat_one,
-  PlayMode.shuffle => Icons.shuffle,
+  PlayMode.sequential => Icons.repeat_rounded,
+  PlayMode.repeatAll => Icons.repeat_rounded,
+  PlayMode.repeatOne => Icons.repeat_one_rounded,
+  PlayMode.shuffle => Icons.shuffle_rounded,
 };
 
 /// 播放模式對應的顯示文字。

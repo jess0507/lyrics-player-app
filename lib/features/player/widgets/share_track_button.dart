@@ -34,7 +34,7 @@ class ShareTrackButton extends ConsumerWidget {
       iconSize: iconSize,
       tooltip: l10n.player_share,
       onPressed: enabled ? () => shareTrackFile(context, track.filePath) : null,
-      icon: const Icon(Icons.share_outlined),
+      icon: const Icon(Icons.share_rounded),
     );
   }
 }
