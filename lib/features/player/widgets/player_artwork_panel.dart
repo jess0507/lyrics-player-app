@@ -162,10 +162,16 @@ class _LyricsPage extends ConsumerWidget {
         ),
         if (hasLyrics && onShowLyrics != null)
           Positioned(
-            top: 4,
-            right: 4,
+            top: 0,
+            right: 0,
             child: IconButton(
               tooltip: l10n.lyrics_show,
+              // 只留少量內距、不套最小觸控框,讓圖示靠近右上角又不被邊緣剪裁。
+              padding: const EdgeInsets.all(6),
+              constraints: const BoxConstraints(),
+              style: IconButton.styleFrom(
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               // 與關閉箭頭、「更多」等輔助按鈕同為偏淡的灰。
               color: Theme.of(context).colorScheme.outline,
               icon: const Icon(Icons.fullscreen_rounded),
