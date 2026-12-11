@@ -25,21 +25,42 @@ class AuthService {
   User? get currentUser => _auth.currentUser;
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
-  /// 以 email/密碼登入(帳號需已存在)。
-  Future<void> signInWithEmail(String email, String password) async {
-    final credential = await _auth.signInWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
-    logAnalyticsSignIn(credential, AnalyticsSignInMethod.email);
-  }
+  /// 登入失敗時代表「帳號可能不存在」的 code。新版 SDK 為避免帳號列舉,
+  /// 帳號不存在與密碼錯誤一律回報 invalid-credential,舊版才分得出來。
+  static const _maybeNoAccountCodes = {
+    'invalid-credential',
+    'user-not-found',
+    'INVALID_LOGIN_CREDENTIALS',
+  };
 
-  /// 以 email/密碼註冊新帳號並登入。
-  Future<void> signUpWithEmail(String email, String password) async {
-    final credential = await _auth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+  /// 以 email/密碼登入;帳號不存在時直接以同一組帳密註冊並登入
+  /// (登入與註冊共用同一個入口)。
+  ///
+  /// 先試登入;失敗原因可能是帳號不存在時改試註冊。註冊回報
+  /// email-already-in-use 表示帳號其實存在、是密碼錯,丟回原本的登入錯誤;
+  /// 其他註冊錯誤(如 weak-password)照丟。
+  Future<void> signInWithEmail(String email, String password) async {
+    final UserCredential credential;
+    try {
+      credential = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+    } on FirebaseAuthException catch (signInError) {
+      if (!_maybeNoAccountCodes.contains(signInError.code)) rethrow;
+      final UserCredential created;
+      try {
+        created = await _auth.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'email-already-in-use') throw signInError;
+        rethrow;
+      }
+      logAnalyticsSignIn(created, AnalyticsSignInMethod.email);
+      return;
+    }
     logAnalyticsSignIn(credential, AnalyticsSignInMethod.email);
   }
 
