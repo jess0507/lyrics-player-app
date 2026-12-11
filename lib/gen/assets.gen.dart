@@ -57,6 +57,9 @@ class $AssetsIconGen {
   /// File path: assets/icon/edit.svg
   SvgGenImage get edit => const SvgGenImage('assets/icon/edit.svg');
 
+  /// File path: assets/icon/google.svg
+  SvgGenImage get google => const SvgGenImage('assets/icon/google.svg');
+
   /// File path: assets/icon/heart.svg
   SvgGenImage get heart => const SvgGenImage('assets/icon/heart.svg');
 
@@ -126,6 +129,7 @@ class $AssetsIconGen {
     arrowDown,
     clock,
     edit,
+    google,
     heart,
     heartFilled,
     image,

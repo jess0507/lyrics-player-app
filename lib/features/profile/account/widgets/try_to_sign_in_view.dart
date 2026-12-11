@@ -12,13 +12,19 @@ import 'package:seek_player/core/network/ensure_online.dart';
 import 'package:seek_player/core/sync/sign_in_sync_plan.dart';
 import 'package:seek_player/core/sync/sync_service.dart';
 import 'package:seek_player/features/profile/account/providers/sign_in_in_progress_provider.dart';
+import 'package:seek_player/features/profile/account/widgets/country_code_dropdown.dart';
+import 'package:seek_player/features/profile/account/widgets/sign_in_email_form.dart';
+import 'package:seek_player/features/profile/account/widgets/sign_in_or_divider.dart';
+import 'package:seek_player/features/profile/account/widgets/sign_in_phone_form.dart';
+import 'package:seek_player/features/profile/account/widgets/sign_in_button.dart';
+import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/keyboard.dart';
+import 'package:seek_player/shared/theme/app_theme.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
-import 'package:seek_player/features/profile/account/widgets/country_code_dropdown.dart';
 
 /// 未登入:選擇 Google、手機簡訊 OTP 或 Email/密碼登入。
-/// 選擇手機或 Email 後,於登入選項上方顯示對應的輸入表單。
+/// 選擇手機或 Email 後,才在登入選項下方展開對應的輸入表單。
 class TryToSignInView extends ConsumerStatefulWidget {
   const TryToSignInView({super.key});
 
@@ -114,12 +120,16 @@ class _TryToSignInViewState extends ConsumerState<TryToSignInView> {
     showAppToast(message);
   }
 
-  /// 選擇登入方式(展開對應表單);重新選擇手機時重置驗證碼狀態。
+  /// 選擇登入方式(展開對應表單);離開手機方式時重置驗證碼狀態。
   void _select(_Method method) {
-    logAnalyticsAction(AccountAction.signInMethodSelect, option: method);
+    // 再點一次已展開的方式則收合表單。
+    final next = method == _method ? _Method.none : method;
+    if (next != _Method.none) {
+      logAnalyticsAction(AccountAction.signInMethodSelect, option: next);
+    }
     setState(() {
-      _method = method;
-      if (method != _Method.phone) _verificationId = null;
+      _method = next;
+      if (next != _Method.phone) _verificationId = null;
     });
   }
 
@@ -161,7 +171,8 @@ class _TryToSignInViewState extends ConsumerState<TryToSignInView> {
     await _signIn((auth) => auth.signInWithSmsCode(id, code));
   }
 
-  /// Email/密碼登入。
+  /// Email/密碼登入;帳號不存在時直接註冊(見 [AuthService.signInWithEmail])。
+  /// 新帳號雲端全空,同步判斷會直接把本機資料推上去,不會跳對話框。
   Future<void> _signInEmail() async {
     final email = _email.text.trim();
     final password = _password.text;
@@ -173,20 +184,6 @@ class _TryToSignInViewState extends ConsumerState<TryToSignInView> {
   /// (見 [_signIn] 以 currentUser 區分)。
   Future<void> _signInGoogle() => _signIn((auth) => auth.signInWithGoogle());
 
-  /// 以 email/密碼註冊新帳號(成功即自動登入)。新帳號雲端全空,同步判斷
-  /// 會直接把本機資料推上去,不會跳對話框。
-  Future<void> _signUpEmail() async {
-    final l10n = AppLocalizations.of(context)!;
-    final email = _email.text.trim();
-    final password = _password.text;
-    if (email.isEmpty || password.isEmpty) return;
-    await _signIn(
-      (auth) => auth.signUpWithEmail(email, password),
-      failureMessage: l10n.account_sign_up_failed,
-      showSuccessMessage: false,
-    );
-  }
-
   /// 登入,並在同一個 loading 內完成登入後的同步判斷
   /// ([SyncService.prepareSignInSync]);判斷完成前帳戶頁持續顯示本視圖
   /// (見 [signInInProgressProvider]),結束後才切到已登入畫面。
@@ -196,7 +193,6 @@ class _TryToSignInViewState extends ConsumerState<TryToSignInView> {
   Future<void> _signIn(
     Future<void> Function(AuthService auth) action, {
     String? failureMessage,
-    bool showSuccessMessage = true,
   }) async {
     final l10n = AppLocalizations.of(context)!;
     final auth = _auth;
@@ -216,7 +212,7 @@ class _TryToSignInViewState extends ConsumerState<TryToSignInView> {
       signingIn.state = false;
     }
     if (!ok || auth.currentUser == null) return;
-    if (showSuccessMessage) showAppToast(l10n.account_sign_in_success);
+    showAppToast(l10n.account_sign_in_success);
 
     final p = plan;
     if (p == null) return;
@@ -259,158 +255,140 @@ class _TryToSignInViewState extends ConsumerState<TryToSignInView> {
   }
 
   Widget _signInList(AppLocalizations l10n) {
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text(
-          l10n.account_signed_out_message,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-        const SizedBox(height: 24),
-        // 選擇方式後,對應輸入表單顯示於登入選項上方。
-        if (_method == _Method.phone) ...[
-          _phoneForm(l10n),
-          const SizedBox(height: 24),
-          const Divider(),
-          const SizedBox(height: 8),
-        ] else if (_method == _Method.email) ...[
-          _emailForm(l10n),
-          const SizedBox(height: 24),
-          const Divider(),
-          const SizedBox(height: 8),
-        ],
-        // 登入方式選項:Google → Facebook → 手機 OTP → Email 登入連結。
-        OutlinedButton.icon(
-          onPressed: _busy ? null : _signInGoogle,
-          icon: const Icon(Icons.account_circle),
-          label: Text(l10n.account_sign_in_google),
-        ),
-        const SizedBox(height: 8),
-        // Facebook 登入暫時隱藏(Meta App / Firebase Console 尚未設定),
-        // 啟用方式見 tasks/auth-supported-methods.md。
-        // OutlinedButton.icon(
-        //   onPressed: _busy ? null : () => _run(_auth.signInWithFacebook),
-        //   icon: const Icon(Icons.facebook),
-        //   label: Text(l10n.account_sign_in_facebook),
-        // ),
-        // const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: _busy ? null : () => _select(_Method.phone),
-          icon: const Icon(Icons.sms_outlined),
-          label: Text(l10n.account_method_phone),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: _busy ? null : () => _select(_Method.email),
-          icon: const Icon(Icons.mail_outline),
-          label: Text(l10n.account_method_email),
-        ),
-      ],
-    );
-  }
-
-  /// 手機 OTP 表單:先輸入號碼寄送驗證碼,寄出後改為輸入驗證碼完成登入。
-  Widget _phoneForm(AppLocalizations l10n) {
-    final codeSent = _verificationId != null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 132,
-              child: CountryCodeDropdown(
-                value: _dialCode,
-                enabled: !codeSent,
-                onChanged: (c) => setState(() => _dialCode = c),
-              ),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Theme(
+      // 表單輸入框(含國碼下拉)共用:圓角矩形、填底、以 hint 取代浮動標籤。
+      data: theme.copyWith(inputDecorationTheme: _inputTheme(theme)),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+        children: [
+          // 頂部置中的 app logo(深 / 淺色各一張,同關於頁)。
+          Center(
+            child: CircleAvatar(
+              radius: 48,
+              backgroundColor: Colors.transparent,
+              backgroundImage:
+                  (theme.brightness == Brightness.dark
+                          ? Assets.icon.appLogoDark
+                          : Assets.icon.appLogoPng)
+                      .provider(),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: TextField(
-                controller: _phone,
-                enabled: !codeSent,
-                keyboardType: TextInputType.phone,
-                onTapOutside: dismissKeyboardOnTapOutside,
-                decoration: InputDecoration(
-                  labelText: l10n.account_phone,
-                  border: const OutlineInputBorder(),
+          ),
+          const SizedBox(height: 24),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.account_sign_in,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.account_signed_out_message,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.outline,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          // 登入方式選項:Google → 手機 OTP → Email。
+          SignInButton(
+            icon: Assets.icon.google.svg(width: 20, height: 20),
+            label: l10n.account_sign_in_google,
+            onPressed: _busy ? null : _signInGoogle,
+          ),
+          const SizedBox(height: 12),
+          // Facebook 登入暫時隱藏(Meta App / Firebase Console 尚未設定),
+          // 啟用方式見 tasks/auth-supported-methods.md;啟用時比照其他選項
+          // 加一顆呼叫 `_auth.signInWithFacebook` 的 SignInButton。
+          SignInButton(
+            icon: const Icon(Icons.sms_rounded, size: 22),
+            label: l10n.account_method_phone,
+            selected: _method == _Method.phone,
+            onPressed: _busy ? null : () => _select(_Method.phone),
+          ),
+          const SizedBox(height: 12),
+          SignInButton(
+            icon: const Icon(Icons.mail_rounded, size: 22),
+            label: l10n.account_method_email,
+            selected: _method == _Method.email,
+            onPressed: _busy ? null : () => _select(_Method.email),
+          ),
+          // 選擇手機 / Email 後,輸入表單才在選項下方展開;再點一次收合。
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: switch (_method) {
+              _Method.none => const SizedBox(width: double.infinity),
+              _Method.phone => _formSection(
+                SignInPhoneForm(
+                  phoneController: _phone,
+                  smsCodeController: _smsCode,
+                  dialCode: _dialCode,
+                  onDialCodeChanged: (c) => setState(() => _dialCode = c),
+                  codeSent: _verificationId != null,
+                  busy: _busy,
+                  onSendCode: _sendOtp,
+                  onVerifyCode: _verifyOtp,
                 ),
               ),
-            ),
-          ],
-        ),
-        if (!codeSent) ...[
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _busy ? null : _sendOtp,
-            child: Text(l10n.account_send_code),
-          ),
-        ] else ...[
-          const SizedBox(height: 12),
-          TextField(
-            controller: _smsCode,
-            keyboardType: TextInputType.number,
-            onTapOutside: dismissKeyboardOnTapOutside,
-            decoration: InputDecoration(
-              labelText: l10n.account_sms_code,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _busy ? null : _verifyOtp,
-            child: Text(l10n.account_verify_code),
+              _Method.email => _formSection(
+                SignInEmailForm(
+                  emailController: _email,
+                  passwordController: _password,
+                  busy: _busy,
+                  onSignIn: _signInEmail,
+                  onResetPassword: _resetPassword,
+                ),
+              ),
+            },
           ),
         ],
+      ),
+    );
+  }
+
+  /// 展開的表單區塊:上方先放「或」分隔線。
+  Widget _formSection(Widget form) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 24),
+        const SignInOrDivider(),
+        const SizedBox(height: 24),
+        form,
       ],
     );
   }
 
-  /// Email/密碼表單:可登入既有帳號或註冊新帳號,並提供忘記密碼。
-  Widget _emailForm(AppLocalizations l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextField(
-          controller: _email,
-          keyboardType: TextInputType.emailAddress,
-          autocorrect: false,
-          onTapOutside: dismissKeyboardOnTapOutside,
-          decoration: InputDecoration(
-            labelText: l10n.account_email,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _password,
-          obscureText: true,
-          onTapOutside: dismissKeyboardOnTapOutside,
-          decoration: InputDecoration(
-            labelText: l10n.account_password,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        FilledButton(
-          onPressed: _busy ? null : _signInEmail,
-          child: Text(l10n.account_sign_in),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton(
-          onPressed: _busy ? null : _signUpEmail,
-          child: Text(l10n.account_sign_up),
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TextButton(
-            onPressed: _busy ? null : _resetPassword,
-            child: Text(l10n.account_forgot_password),
-          ),
-        ),
-      ],
+  /// 輸入框樣式:圓角矩形、卡片底色填滿、細灰外框,聚焦時外框轉為淡主題色。
+  InputDecorationTheme _inputTheme(ThemeData theme) {
+    final scheme = theme.colorScheme;
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(SignInButton.radius),
+      borderSide: BorderSide(color: color),
+    );
+    return InputDecorationTheme(
+      filled: true,
+      fillColor: AppTheme.cardColor(scheme),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      hintStyle: theme.textTheme.bodyLarge?.copyWith(
+        color: scheme.outline,
+        fontWeight: FontWeight.w500,
+      ),
+      border: border(scheme.outlineVariant),
+      enabledBorder: border(scheme.outlineVariant),
+      disabledBorder: border(scheme.outlineVariant.withValues(alpha: 0.5)),
+      focusedBorder: border(scheme.primary.withValues(alpha: 0.6)),
     );
   }
 }

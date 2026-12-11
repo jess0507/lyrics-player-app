@@ -54,7 +54,12 @@ class CountryCodeDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return DropdownButtonFormField<DialCode>(
       initialValue: value,
-      decoration: const InputDecoration(border: OutlineInputBorder()),
+      // 外框樣式沿用上層的 inputDecorationTheme(與登入表單的輸入框一致)。
+      borderRadius: BorderRadius.circular(12),
+      icon: Icon(
+        Icons.keyboard_arrow_down_rounded,
+        color: Theme.of(context).colorScheme.outline,
+      ),
       items: [
         for (final c in kDialCodes)
           DropdownMenuItem(value: c, child: Text('${c.iso} ${c.code}')),
