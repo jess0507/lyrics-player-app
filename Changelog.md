@@ -12,6 +12,17 @@
   - scroll 隱藏top bar 
   - search page
   - filter
+  - playlists:長按卡片開操作表單(重新命名 / 刪除)
+  - playlists:詳情頁可刪除播放清單
+  - playlists:曲目表單一鍵加入 / 移除最愛
+  - playlists:清單底部「新增歌曲」列
+  - library:播放清單與資料夾可排序
+    - 含依最近播放排序
+  - library:下拉重新掃描本地音樂
+  - library:新增播放清單卡片、清單預覽卡片
+  - player:更多選單分區,新增「製作歌詞」
+  - search:沒有搜尋紀錄時顯示提示
+  - sync:書籤同步
 - bug
   - 先上搜尋關鍵字不要省略標點符號, 可能會影響原文, ex. Don't
   - 修復通知播放器"關閉"按鈕
@@ -32,6 +43,31 @@
   - hide rescan
   - show app name in app bar
   - app launcher logo
+  - nav:分頁順序改為媒體庫 / 搜尋 / 工具 / 我的
+    - 圖示改版、導覽列略矮
+    - 分頁根頁按返回回到媒體庫
+  - 鍵盤開啟時畫面不再跳動
+    - 導覽列、播放頁、歌詞編輯列
+  - 底部表單統一樣式,蓋住底部導覽列
+  - dialog 統一樣式與按鈕
+  - 頂欄標題縮小,返回鍵改 chevron
+  - 全 app 隱藏 tooltip
+  - 圖示:垃圾桶改自訂圖示,more / 清空改圓角版
+  - playlists:排序移到頂欄,移除頁內搜尋
+  - playlists:詳情頁更多選單改為底部表單
+  - playlists:新增歌曲頁「全選」改為清單上方一列
+  - playlists:點已加入的清單可移除曲目
+  - library:「本地音樂」改名「歌曲」
+  - library:本地音樂排序依資料夾記住
+  - player:歌詞鍵先開歌詞頁
+  - player:啟動時預載第一首
+  - player:播放通知可滑掉
+  - player:避免重複的播放紀錄
+  - profile:項目分組成卡片,顯示目前設定值
+    - 帳號頁移除備份區塊
+  - tools:工具改為單一卡片內的列表
+    - 「編輯歌詞」改名「檢視 / 編輯歌詞」
+  - 曲目資訊 dialog 文字更易讀
 - analysis
   - `library_action` 新增 `switch_section`(音訊頁區塊切換)
   - crash:回報可附加資訊、可標為 fatal
@@ -40,6 +76,8 @@
   - 新增 `update_action` 事件
     - 商店更新:顯示 / 更新 / 稍後
     - 熱更新:顯示 / 重啟 / 稍後
+  - 新增書籤事件:新增 / 跳轉 / 更多
+  - 新增 `folders`、書籤產出頁來源
 
 ## 1.2.18 patch 2(261125)
 - 修正player點擊、拖曳進度條
