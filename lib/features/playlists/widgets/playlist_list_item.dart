@@ -44,8 +44,6 @@ class PlaylistListItem extends ConsumerWidget {
       // 「書籤」不是曲目,沒有書籤時不套用「沒有歌曲」的說明。
       emptyLabel: playlist.isBookmarks ? null : l10n.playlist_track_count(0),
       icon: playlistTypeIcon(playlist, scheme),
-      onRename: editable ? onRename : null,
-      onDelete: editable ? onDelete : null,
       // 長按開操作表單(重新命名 / 刪除);系統清單不能改,不開。
       onLongPress: editable
           ? () => showPlaylistActionsSheet(
