@@ -85,5 +85,11 @@
 - **實作盡量拆成多個 commit**:type(feat / fix / refactor / docs / ci…)不同、
   scope 不同、或能獨立說明的改動各自成 commit;測試跟著它測的實作,
   被依賴的先 commit。拆不乾淨的才合在一起。
+- **整理還沒 push 的 commit**:commit 完後回頭看 `@{u}..HEAD`,把在做同一件事的
+  (後面修正 / 調整 / 還原前面的、同一目的被拆開的、訊息與內容不符的)併在一起,
+  訊息描述最終結果;type / scope 不同、翻譯與實作不合併。
+  - 可以用 `--amend` 與非互動的 rebase,但**只限還沒 push 的 commit**,
+    已經 push 的一律不改寫。
+  - 改寫前後 `git diff` 必須為空;有衝突就 abort 並回報,不要硬解。
 - 含示範 / 暫時性程式碼(`DEMO` 等)時先停下來確認,不要直接 commit。
 - 不要切 branch,不要 push,除非使用者要求。

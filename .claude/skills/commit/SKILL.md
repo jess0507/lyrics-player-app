@@ -1,12 +1,13 @@
 ---
 name: commit
-description: 把目前的變更整理成多個 commit:翻譯(lib/l10n)與實作分開,實作再依目的拆成數個獨立 commit。當使用者說「commit」「幫我 commit」「/commit」時使用。不 push、不切 branch、不打 tag。
+description: 把目前的變更整理成多個 commit:翻譯(lib/l10n)與實作分開,實作再依目的拆成數個獨立 commit;還沒 push 的舊 commit 可一併整理,把同一件事的改動併回去。當使用者說「commit」「幫我 commit」「/commit」時使用。不 push、不切 branch、不打 tag。
 ---
 
 # Commit 流程
 
 目標:把 working tree 的變更拆成**數個各自只做一件事**的 commit,
-翻譯永遠獨立且排在最前面。規範以專案 `CLAUDE.md` 的「Commit 慣例」為準,
+翻譯永遠獨立且排在最前面;同時把**還沒 push** 的舊 commit 一併整理,
+讓同一件事只留下一個 commit。規範以專案 `CLAUDE.md` 的「Commit 慣例」為準,
 本 skill 是其可執行版本,兩邊有變動時要同步。
 
 使用者在 `/commit` 後面帶的文字視為額外指示(例如「只 commit 更新 dialog 的部分」
@@ -19,6 +20,8 @@ description: 把目前的變更整理成多個 commit:翻譯(lib/l10n)與實作�
 - `git status --short`(含 untracked)
 - `git diff` 與 `git diff --cached`
 - `git log --oneline -10`(對齊近期的訊息風格與 scope 命名)
+- `git log --oneline @{u}..HEAD`(還沒 push 的 commit,第 6 步整理的範圍;
+  沒有 upstream 時這個指令會失敗,視為沒有可整理的 commit)
 
 沒有任何變更就回覆「沒有可 commit 的變更」並結束。
 使用者已經自己 stage 了一部分時,只處理已 stage 的內容,其餘不動,並在回報中說明。
@@ -80,13 +83,54 @@ description: 把目前的變更整理成多個 commit:翻譯(lib/l10n)與實作�
 
 - 逐組 `git add <明確的路徑>`(不要用 `git add -A` / `git add .`)後 `git commit`。
 - 每個 commit 完成後確認 `git status`,最後應該是乾淨的(除了刻意排除的檔案)。
-- **不要**:push、切 branch、打 tag、`--amend`、rebase、`--no-verify`。
-  使用者明確要求時才做。
+- **不要**:push、切 branch、打 tag、`--no-verify`。使用者明確要求時才做。
+- `--amend`、rebase 只能用在**還沒 push** 的 commit,而且只依第 6 步的規則使用;
+  已經 push 的 commit 一律不改寫。
 
-## 6. 回報
+## 6. 整理還沒 push 的 commit
+
+新的 commit 建好之後,回頭看 `@{u}..HEAD` 範圍內的 commit(含剛建立的),
+把**在做同一件事**的併在一起。只動這個範圍,已經 push 的 commit 一律不碰。
+
+### 6.1 什麼情況要合併
+
+- **後面的 commit 是在修正 / 調整 / 還原前面的 commit**:同一個 widget、同一項樣式
+  反覆改(「加了 padding」→「拿掉 padding」、「換圖示」→「再換一次」)→ 併回前面那個,
+  訊息改成描述**最終結果**。前後抵銷到沒有任何 diff 的,整個消掉。
+- **同一個目的被拆在多個 commit**:例如漏掉的檔案後來才補上、同一組資產分兩次加入。
+- **訊息與內容不符**的 commit:併入正確的那個,或改寫訊息。
+
+不合併的情況:
+
+- type 或 scope 不同(`feat` 與 `refactor`、`player` 與 `playlists`)。
+- 翻譯 commit 與實作 commit(翻譯永遠獨立)。
+- 只是碰到同一個檔案,但目的不同、各自能獨立說明。
+- 合併後 summary 會需要「and」連接兩件不相干的事。
+
+拿不準時不合併,在回報中列為「可以考慮合併」讓使用者決定。
+
+### 6.2 怎麼做
+
+- 動手前確認 working tree 乾淨,並記下 `git rev-parse HEAD`(改寫前的位置)。
+- 只併最新一個 commit 時用 `git commit --amend`;其他情況用非互動的 rebase:
+  `GIT_SEQUENCE_EDITOR=<改寫 todo 的 script> git rebase -i <範圍的前一個 commit>`,
+  在 todo 裡調整順序並標成 `fixup` / `squash` / `reword`
+  (不要開互動式編輯器)。rebase 的起點不可早於 `@{u}`。
+- 被依賴的仍排在前面:合併後每個 commit 單獨 checkout 都要能編譯。
+- 發生衝突、或調整順序會讓中間的 commit 壞掉時:`git rebase --abort` 回到原狀,
+  放棄這一組合併並在回報中說明,不要硬解。
+- 完成後驗證:
+  - `git diff <改寫前的 HEAD> HEAD` 必須是**空的**(只整理歷史,不改內容);
+    不是空的就 `git reset --hard <改寫前的 HEAD>` 還原並回報。
+  - 再跑一次 `fvm flutter analyze`。
+- 沒有 upstream、或範圍內沒有可合併的 commit 時跳過這一步。
+
+## 7. 回報
 
 列出這次建立的 commit(hash + 訊息),一行一個,依建立順序。另外說明:
 
+- 第 6 步合併 / 改寫了哪些既有的 commit(原本的 hash 與訊息 → 併到哪一個),
+  以及看起來可以合併但沒有動的。
 - 沒有 commit 的檔案及原因。
 - 沒有拆開的改動及原因。
 - 目前領先遠端幾個 commit(提醒尚未 push)。
