@@ -964,6 +964,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get playlist_select_all => 'Pilih semua';
 
   @override
+  String playlist_add_tracks_count(int count) {
+    return 'Tambahkan $count lagu';
+  }
+
+  @override
   String get playlist_deselect_all => 'Batalkan semua';
 
   @override

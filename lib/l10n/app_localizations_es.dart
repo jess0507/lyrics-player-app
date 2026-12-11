@@ -975,6 +975,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get playlist_select_all => 'Seleccionar todo';
 
   @override
+  String playlist_add_tracks_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadir $count canciones',
+      one: 'Añadir 1 canción',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get playlist_deselect_all => 'Deseleccionar todo';
 
   @override

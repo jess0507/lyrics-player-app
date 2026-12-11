@@ -966,6 +966,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playlist_select_all => 'Выбрать все';
 
   @override
+  String playlist_add_tracks_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавить $count песни',
+      many: 'Добавить $count песен',
+      few: 'Добавить $count песни',
+      one: 'Добавить $count песню',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get playlist_deselect_all => 'Снять выбор';
 
   @override

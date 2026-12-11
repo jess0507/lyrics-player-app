@@ -913,6 +913,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlist_select_all => '全選';
 
   @override
+  String playlist_add_tracks_count(int count) {
+    return '加入 $count 首歌曲';
+  }
+
+  @override
   String get playlist_deselect_all => '取消全選';
 
   @override
@@ -1968,6 +1973,11 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get playlist_select_all => '全选';
 
   @override
+  String playlist_add_tracks_count(int count) {
+    return '添加 $count 首歌曲';
+  }
+
+  @override
   String get playlist_deselect_all => '取消全选';
 
   @override
@@ -3021,6 +3031,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get playlist_select_all => '全選';
+
+  @override
+  String playlist_add_tracks_count(int count) {
+    return '加入 $count 首歌曲';
+  }
 
   @override
   String get playlist_deselect_all => '取消全選';

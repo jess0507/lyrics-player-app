@@ -969,6 +969,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playlist_select_all => 'Chọn tất cả';
 
   @override
+  String playlist_add_tracks_count(int count) {
+    return 'Thêm $count bài hát';
+  }
+
+  @override
   String get playlist_deselect_all => 'Bỏ chọn tất cả';
 
   @override

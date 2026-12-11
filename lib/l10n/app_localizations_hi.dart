@@ -968,6 +968,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get playlist_select_all => 'सभी चुनें';
 
   @override
+  String playlist_add_tracks_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count गाने जोड़ें',
+      one: '1 गाना जोड़ें',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get playlist_deselect_all => 'सभी का चयन हटाएं';
 
   @override

@@ -922,6 +922,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playlist_select_all => 'すべて選択';
 
   @override
+  String playlist_add_tracks_count(int count) {
+    return '$count 曲を追加';
+  }
+
+  @override
   String get playlist_deselect_all => 'すべて選択解除';
 
   @override

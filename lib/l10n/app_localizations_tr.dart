@@ -968,6 +968,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playlist_select_all => 'Tümünü seç';
 
   @override
+  String playlist_add_tracks_count(int count) {
+    return '$count şarkı ekle';
+  }
+
+  @override
   String get playlist_deselect_all => 'Tüm seçimi kaldır';
 
   @override

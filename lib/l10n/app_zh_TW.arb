@@ -294,6 +294,7 @@
   "playlist_edit_tracks": "編輯播放清單",
   "playlist_all_added": "音樂庫的曲目都已加入這個播放清單",
   "playlist_select_all": "全選",
+  "playlist_add_tracks_count": "加入 {count} 首歌曲",
   "playlist_deselect_all": "取消全選",
   "playlist_remove_all": "全部移除",
   "playlist_remove_all_confirm": "要從這個播放清單移除列出的所有曲目嗎?",

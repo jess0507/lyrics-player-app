@@ -1893,6 +1893,12 @@ abstract class AppLocalizations {
   /// **'Select all'**
   String get playlist_select_all;
 
+  /// No description provided for @playlist_add_tracks_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 song} other{Add {count} songs}}'**
+  String playlist_add_tracks_count(int count);
+
   /// No description provided for @playlist_deselect_all.
   ///
   /// In en, this message translates to:

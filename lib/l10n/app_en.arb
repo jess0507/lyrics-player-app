@@ -370,6 +370,14 @@
   "playlist_edit_tracks": "Edit playlist",
   "playlist_all_added": "All songs are already in this playlist",
   "playlist_select_all": "Select all",
+  "playlist_add_tracks_count": "{count, plural, =1{Add 1 song} other{Add {count} songs}}",
+  "@playlist_add_tracks_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "playlist_deselect_all": "Deselect all",
   "playlist_remove_all": "Remove all",
   "playlist_remove_all_confirm": "Remove all listed songs from this playlist?",

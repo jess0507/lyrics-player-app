@@ -927,6 +927,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playlist_select_all => '모두 선택';
 
   @override
+  String playlist_add_tracks_count(int count) {
+    return '$count곡 추가';
+  }
+
+  @override
   String get playlist_deselect_all => '모두 선택 해제';
 
   @override

@@ -294,6 +294,7 @@
   "playlist_edit_tracks": "Editar lista",
   "playlist_all_added": "Todas las canciones ya están en esta lista",
   "playlist_select_all": "Seleccionar todo",
+  "playlist_add_tracks_count": "{count, plural, =1{Añadir 1 canción} other{Añadir {count} canciones}}",
   "playlist_deselect_all": "Deseleccionar todo",
   "playlist_remove_all": "Quitar todo",
   "playlist_remove_all_confirm": "¿Quitar todas las canciones mostradas de esta lista?",
