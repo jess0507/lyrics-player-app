@@ -9,7 +9,7 @@ import 'package:seek_player/features/playlists/services/playlist_repository.dart
 import 'package:seek_player/features/playlists/widgets/playlist_add_tracks_list.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_edit_tracks_list.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_remove_all_button.dart';
-import 'package:seek_player/features/playlists/widgets/playlist_select_all_button.dart';
+import 'package:seek_player/features/playlists/widgets/playlist_select_all_tile.dart';
 import 'package:seek_player/features/tools/models/track_picker_source.dart';
 import 'package:seek_player/features/tools/models/track_picker_state.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
@@ -245,16 +245,17 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
                 playlistId: widget.playlistId,
                 tracks: visibleTracks,
                 analyticsSource: _analyticsSource,
-              )
-            else
-              PlaylistSelectAllButton(
-                playlistId: widget.playlistId,
-                tracks: visibleTracks,
-                addedIds: addedIds,
-                analyticsSource: _analyticsSource,
               ),
           ],
         ),
+        // 「新增歌曲」版面:清單上方固定一列「全選」。
+        if (!widget.reorderable && visibleTracks.isNotEmpty)
+          PlaylistSelectAllTile(
+            playlistId: widget.playlistId,
+            tracks: visibleTracks,
+            addedIds: addedIds,
+            analyticsSource: _analyticsSource,
+          ),
         Expanded(
           child: visibleTracks.isEmpty
               ? Center(child: Text(l10n.playlist_search_no_result))
