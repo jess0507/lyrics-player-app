@@ -63,7 +63,7 @@ enum PlayerMenuAction {
   editCover;
 
   IconData get icon => switch (this) {
-    hideLyrics => Icons.fullscreen_exit,
+    hideLyrics => Icons.fullscreen_exit_rounded,
     playMode => Icons.repeat,
     speed => Icons.speed,
     seekStep => Icons.fast_forward,
