@@ -16,11 +16,13 @@ import 'package:seek_player/features/player/widgets/player_dismiss_drag.dart';
 import 'package:seek_player/features/player/widgets/player_track_header.dart';
 import 'package:seek_player/features/player/widgets/secondary_controls.dart';
 import 'package:seek_player/features/player/widgets/seek_bar.dart';
+import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/models/player_default_tab.dart';
 import 'package:seek_player/shared/providers/settings_controller.dart';
 import 'package:seek_player/shared/widgets/keyboard_overlay_scope.dart';
 import 'package:seek_player/shared/widgets/marquee_text.dart';
+import 'package:seek_player/shared/widgets/svg_icon.dart';
 
 class PlayerPage extends ConsumerWidget {
   const PlayerPage({super.key});
@@ -63,7 +65,7 @@ class PlayerPage extends ConsumerWidget {
               titleSpacing: NavigationToolbar.kMiddleSpacing,
               // 左上往下的箭頭:點擊收回成 mini player。
               leading: IconButton(
-                icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                icon: SvgIcon(Assets.icon.arrowDown),
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: () {
                   logAnalyticsAction(PlayerAction.closePlayer);

@@ -48,6 +48,9 @@ class $AssetsIconGen {
   AssetGenImage get appLogoIcon =>
       const AssetGenImage('assets/icon/app_logo_icon.png');
 
+  /// File path: assets/icon/arrow_down.svg
+  SvgGenImage get arrowDown => const SvgGenImage('assets/icon/arrow_down.svg');
+
   /// File path: assets/icon/clock.svg
   SvgGenImage get clock => const SvgGenImage('assets/icon/clock.svg');
 
@@ -113,6 +116,7 @@ class $AssetsIconGen {
     appLogoAndroid12Dark,
     appLogoDark,
     appLogoIcon,
+    arrowDown,
     clock,
     edit,
     image,
