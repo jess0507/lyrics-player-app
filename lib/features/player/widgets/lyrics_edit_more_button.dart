@@ -23,7 +23,7 @@ class LyricsEditMoreButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return PopupMenuButton<LyricsEditMoreAction>(
       enabled: enabled,
-      icon: const Icon(Icons.more_vert),
+      icon: const Icon(Icons.more_vert_rounded),
       onSelected: (action) => onSelected(context, action),
       itemBuilder: (context) => [
         PopupMenuItem(

@@ -71,7 +71,7 @@ class SecondaryControls extends ConsumerWidget {
                     );
                   }
                 : null,
-            icon: const Icon(Icons.more_vert),
+            icon: const Icon(Icons.more_vert_rounded),
           ),
         ],
       ),
