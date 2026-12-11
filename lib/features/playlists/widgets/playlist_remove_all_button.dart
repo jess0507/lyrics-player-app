@@ -54,7 +54,7 @@ class PlaylistRemoveAllButton extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     return IconButton(
       tooltip: l10n.playlist_remove_all,
-      icon: const Icon(Icons.delete_sweep_outlined),
+      icon: const Icon(Icons.delete_sweep_rounded),
       onPressed: tracks.isEmpty ? null : () => _confirmRemoveAll(context, ref),
     );
   }
