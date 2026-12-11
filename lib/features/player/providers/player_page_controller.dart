@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seek_player/features/player/player_page.dart';
+import 'package:seek_player/features/player/player_page_route.dart';
 
 /// 全螢幕播放頁的開關狀態與展開邏輯(viewmodel)。
 ///
@@ -9,7 +10,8 @@ class PlayerPageController extends Notifier<bool> {
   @override
   bool build() => false;
 
-  /// 由下往上滑入全螢幕播放頁;若已開啟則忽略。
+  /// 淡入全螢幕播放頁(可往下拖曳收回,見 [PlayerPageRoute]);
+  /// 若已開啟則忽略。
   ///
   /// 用一般 page route 而非滿版 bottom sheet:route 不會像
   /// `useSafeArea: false` 的 sheet 把頂部 inset 清掉(免去補 padding 的
@@ -18,24 +20,10 @@ class PlayerPageController extends Notifier<bool> {
     if (state) return;
     state = true;
     try {
-      await Navigator.of(context, rootNavigator: true).push(
-        PageRouteBuilder<void>(
-          transitionDuration: const Duration(milliseconds: 300),
-          reverseTransitionDuration: const Duration(milliseconds: 250),
-          pageBuilder: (context, animation, secondaryAnimation) =>
-              const PlayerPage(),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              SlideTransition(
-                position: animation.drive(
-                  Tween(
-                    begin: const Offset(0, 1),
-                    end: Offset.zero,
-                  ).chain(CurveTween(curve: Curves.easeOutCubic)),
-                ),
-                child: child,
-              ),
-        ),
-      );
+      await Navigator.of(
+        context,
+        rootNavigator: true,
+      ).push(PlayerPageRoute(builder: (context) => const PlayerPage()));
     } finally {
       state = false;
     }
