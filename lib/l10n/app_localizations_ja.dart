@@ -418,9 +418,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get account_sign_in => 'サインイン';
 
   @override
-  String get account_sign_up => '新規登録';
-
-  @override
   String get account_sign_in_google => 'Googleでサインイン';
 
   @override
@@ -485,9 +482,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get account_sign_in_failed => 'ログインに失敗しました。後でもう一度お試しください。';
 
   @override
-  String get account_sign_up_failed => '登録に失敗しました。もう一度お試しください。';
-
-  @override
   String get account_sign_in_success => 'ログインしました';
 
   @override
@@ -501,6 +495,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get account_operation_failed => '処理に失敗しました。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get account_or => 'または';
 
   @override
   String get common_cancel => 'キャンセル';

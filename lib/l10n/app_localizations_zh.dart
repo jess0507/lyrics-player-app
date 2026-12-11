@@ -415,9 +415,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get account_sign_in => '登入';
 
   @override
-  String get account_sign_up => '註冊';
-
-  @override
   String get account_sign_in_google => '使用 Google 登入';
 
   @override
@@ -481,9 +478,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get account_sign_in_failed => '登入失敗,請稍後再試';
 
   @override
-  String get account_sign_up_failed => '註冊失敗,請再試一次。';
-
-  @override
   String get account_sign_in_success => '登入成功';
 
   @override
@@ -497,6 +491,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get account_operation_failed => '操作失敗,請稍後再試。';
+
+  @override
+  String get account_or => '或';
 
   @override
   String get common_cancel => '取消';
@@ -1475,9 +1472,6 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get account_sign_in => '登录';
 
   @override
-  String get account_sign_up => '注册';
-
-  @override
   String get account_sign_in_google => '使用 Google 登录';
 
   @override
@@ -1541,9 +1535,6 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get account_sign_in_failed => '登录失败,请稍后再试';
 
   @override
-  String get account_sign_up_failed => '注册失败,请重试。';
-
-  @override
   String get account_sign_in_success => '登录成功';
 
   @override
@@ -1557,6 +1548,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get account_operation_failed => '操作失败,请稍后再试。';
+
+  @override
+  String get account_or => '或';
 
   @override
   String get common_cancel => '取消';
@@ -2535,9 +2529,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get account_sign_in => '登入';
 
   @override
-  String get account_sign_up => '註冊';
-
-  @override
   String get account_sign_in_google => '使用 Google 登入';
 
   @override
@@ -2601,9 +2592,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get account_sign_in_failed => '登入失敗,請稍後再試';
 
   @override
-  String get account_sign_up_failed => '註冊失敗,請再試一次。';
-
-  @override
   String get account_sign_in_success => '登入成功';
 
   @override
@@ -2617,6 +2605,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get account_operation_failed => '操作失敗,請稍後再試。';
+
+  @override
+  String get account_or => '或';
 
   @override
   String get common_cancel => '取消';

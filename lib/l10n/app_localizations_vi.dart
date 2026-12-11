@@ -428,9 +428,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get account_sign_in => 'Đăng nhập';
 
   @override
-  String get account_sign_up => 'Đăng ký';
-
-  @override
   String get account_sign_in_google => 'Đăng nhập bằng Google';
 
   @override
@@ -500,10 +497,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đăng nhập thất bại. Vui lòng thử lại sau.';
 
   @override
-  String get account_sign_up_failed =>
-      'Đăng ký không thành công. Vui lòng thử lại.';
-
-  @override
   String get account_sign_in_success => 'Đã đăng nhập';
 
   @override
@@ -520,6 +513,9 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get account_operation_failed =>
       'Thao tác không thành công. Vui lòng thử lại sau.';
+
+  @override
+  String get account_or => 'hoặc';
 
   @override
   String get common_cancel => 'Hủy';

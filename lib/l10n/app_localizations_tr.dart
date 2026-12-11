@@ -429,9 +429,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get account_sign_in => 'Oturum aç';
 
   @override
-  String get account_sign_up => 'Kaydol';
-
-  @override
   String get account_sign_in_google => 'Google ile oturum aç';
 
   @override
@@ -499,10 +496,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Giriş yapılamadı. Lütfen daha sonra tekrar deneyin.';
 
   @override
-  String get account_sign_up_failed =>
-      'Kayıt olunamadı. Lütfen tekrar deneyin.';
-
-  @override
   String get account_sign_in_success => 'Giriş yapıldı';
 
   @override
@@ -518,6 +511,9 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get account_operation_failed =>
       'İşlem başarısız oldu. Lütfen daha sonra tekrar deneyin.';
+
+  @override
+  String get account_or => 'veya';
 
   @override
   String get common_cancel => 'İptal';

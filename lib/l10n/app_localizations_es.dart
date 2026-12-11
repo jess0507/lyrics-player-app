@@ -428,9 +428,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get account_sign_in => 'Iniciar sesión';
 
   @override
-  String get account_sign_up => 'Registrarse';
-
-  @override
   String get account_sign_in_google => 'Iniciar sesión con Google';
 
   @override
@@ -501,10 +498,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.';
 
   @override
-  String get account_sign_up_failed =>
-      'No se pudo registrar. Inténtalo de nuevo.';
-
-  @override
   String get account_sign_in_success => 'Sesión iniciada';
 
   @override
@@ -520,6 +513,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get account_operation_failed =>
       'La operación falló. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get account_or => 'o';
 
   @override
   String get common_cancel => 'Cancelar';

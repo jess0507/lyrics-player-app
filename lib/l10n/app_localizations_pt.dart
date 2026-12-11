@@ -428,9 +428,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get account_sign_in => 'Entrar';
 
   @override
-  String get account_sign_up => 'Cadastrar-se';
-
-  @override
   String get account_sign_in_google => 'Entrar com o Google';
 
   @override
@@ -499,9 +496,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Falha ao entrar. Tente novamente mais tarde.';
 
   @override
-  String get account_sign_up_failed => 'Falha ao cadastrar. Tente novamente.';
-
-  @override
   String get account_sign_in_success => 'Sessão iniciada';
 
   @override
@@ -517,6 +511,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get account_operation_failed =>
       'A operação falhou. Tente novamente mais tarde.';
+
+  @override
+  String get account_or => 'ou';
 
   @override
   String get common_cancel => 'Cancelar';

@@ -429,9 +429,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get account_sign_in => 'Masuk';
 
   @override
-  String get account_sign_up => 'Daftar';
-
-  @override
   String get account_sign_in_google => 'Masuk dengan Google';
 
   @override
@@ -500,9 +497,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get account_sign_in_failed => 'Gagal masuk. Coba lagi nanti.';
 
   @override
-  String get account_sign_up_failed => 'Gagal mendaftar. Silakan coba lagi.';
-
-  @override
   String get account_sign_in_success => 'Berhasil masuk';
 
   @override
@@ -517,6 +511,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get account_operation_failed =>
       'Operasi gagal. Silakan coba lagi nanti.';
+
+  @override
+  String get account_or => 'atau';
 
   @override
   String get common_cancel => 'Batal';

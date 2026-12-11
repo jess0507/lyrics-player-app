@@ -431,9 +431,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get account_sign_in => 'Anmelden';
 
   @override
-  String get account_sign_up => 'Registrieren';
-
-  @override
   String get account_sign_in_google => 'Mit Google anmelden';
 
   @override
@@ -503,10 +500,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Anmeldung fehlgeschlagen. Bitte versuche es später erneut.';
 
   @override
-  String get account_sign_up_failed =>
-      'Registrierung fehlgeschlagen. Bitte versuche es erneut.';
-
-  @override
   String get account_sign_in_success => 'Erfolgreich angemeldet';
 
   @override
@@ -522,6 +515,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get account_operation_failed =>
       'Vorgang fehlgeschlagen. Bitte versuche es später erneut.';
+
+  @override
+  String get account_or => 'oder';
 
   @override
   String get common_cancel => 'Abbrechen';

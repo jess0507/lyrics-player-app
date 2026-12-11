@@ -428,9 +428,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get account_sign_in => 'Sign in';
 
   @override
-  String get account_sign_up => 'Sign up';
-
-  @override
   String get account_sign_in_google => 'Sign in with Google';
 
   @override
@@ -498,9 +495,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign-in failed. Please try again later.';
 
   @override
-  String get account_sign_up_failed => 'Sign-up failed. Please try again.';
-
-  @override
   String get account_sign_in_success => 'Signed in';
 
   @override
@@ -516,6 +510,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get account_operation_failed =>
       'The operation failed. Please try again later.';
+
+  @override
+  String get account_or => 'or';
 
   @override
   String get common_cancel => 'Cancel';

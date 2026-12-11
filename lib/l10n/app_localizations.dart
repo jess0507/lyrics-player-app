@@ -912,12 +912,6 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get account_sign_in;
 
-  /// No description provided for @account_sign_up.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign up'**
-  String get account_sign_up;
-
   /// No description provided for @account_sign_in_google.
   ///
   /// In en, this message translates to:
@@ -1044,12 +1038,6 @@ abstract class AppLocalizations {
   /// **'Sign-in failed. Please try again later.'**
   String get account_sign_in_failed;
 
-  /// No description provided for @account_sign_up_failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign-up failed. Please try again.'**
-  String get account_sign_up_failed;
-
   /// No description provided for @account_sign_in_success.
   ///
   /// In en, this message translates to:
@@ -1079,6 +1067,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The operation failed. Please try again later.'**
   String get account_operation_failed;
+
+  /// No description provided for @account_or.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get account_or;
 
   /// No description provided for @common_cancel.
   ///

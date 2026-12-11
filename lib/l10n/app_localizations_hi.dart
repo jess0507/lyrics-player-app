@@ -428,9 +428,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get account_sign_in => 'साइन इन';
 
   @override
-  String get account_sign_up => 'साइन अप';
-
-  @override
   String get account_sign_in_google => 'Google से साइन इन करें';
 
   @override
@@ -499,10 +496,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'साइन इन विफल रहा। कृपया बाद में फिर से प्रयास करें।';
 
   @override
-  String get account_sign_up_failed =>
-      'साइन अप विफल रहा। कृपया पुनः प्रयास करें।';
-
-  @override
   String get account_sign_in_success => 'साइन इन हो गया';
 
   @override
@@ -518,6 +511,9 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get account_operation_failed =>
       'कार्रवाई विफल रही। कृपया बाद में पुनः प्रयास करें।';
+
+  @override
+  String get account_or => 'या';
 
   @override
   String get common_cancel => 'रद्द करें';

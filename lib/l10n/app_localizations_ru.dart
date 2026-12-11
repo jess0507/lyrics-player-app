@@ -428,9 +428,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get account_sign_in => 'Войти';
 
   @override
-  String get account_sign_up => 'Зарегистрироваться';
-
-  @override
   String get account_sign_in_google => 'Войти через Google';
 
   @override
@@ -497,10 +494,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось войти. Повторите попытку позже.';
 
   @override
-  String get account_sign_up_failed =>
-      'Не удалось зарегистрироваться. Попробуйте ещё раз.';
-
-  @override
   String get account_sign_in_success => 'Вы вошли в аккаунт';
 
   @override
@@ -516,6 +509,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get account_operation_failed =>
       'Не удалось выполнить операцию. Повторите попытку позже.';
+
+  @override
+  String get account_or => 'или';
 
   @override
   String get common_cancel => 'Отмена';

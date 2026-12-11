@@ -427,9 +427,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get account_sign_in => 'تسجيل الدخول';
 
   @override
-  String get account_sign_up => 'إنشاء حساب';
-
-  @override
   String get account_sign_in_google => 'تسجيل الدخول بحساب Google';
 
   @override
@@ -496,10 +493,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'فشل تسجيل الدخول. يرجى المحاولة لاحقًا.';
 
   @override
-  String get account_sign_up_failed =>
-      'فشل إنشاء الحساب. يرجى المحاولة مرة أخرى.';
-
-  @override
   String get account_sign_in_success => 'تم تسجيل الدخول';
 
   @override
@@ -514,6 +507,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get account_operation_failed => 'فشلت العملية. يرجى المحاولة لاحقًا.';
+
+  @override
+  String get account_or => 'أو';
 
   @override
   String get common_cancel => 'إلغاء';
