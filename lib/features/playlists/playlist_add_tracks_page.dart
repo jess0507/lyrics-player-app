@@ -4,9 +4,11 @@ import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
-import 'package:seek_player/features/playlists/providers/playlist_track_id_set_provider.dart';
+import 'package:seek_player/features/music_list/models/track.dart';
+import 'package:seek_player/features/playlists/providers/playlist_track_ids_provider.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_add_tracks_list.dart';
+import 'package:seek_player/features/playlists/widgets/playlist_confirm_button.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_edit_tracks_list.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_remove_all_button.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_select_all_tile.dart';
@@ -26,10 +28,12 @@ import 'package:seek_player/shared/widgets/keyboard_overlay_scope.dart';
 ///
 /// [reorderable] 為 true 時顯示可拖曳排序的「編輯播放清單」版面
 /// ([PlaylistEditTracksList]),只列出已加入的曲目；
-/// 否則為單純新增/移除曲目的「增加項目」版面([PlaylistAddTracksList]),
-/// 只列出進入本頁「當下」尚未加入的曲目
-/// （進頁後的快照,頁面內加入/移除都不會讓項目消失或重新出現）。
+/// 否則為勾選曲目的「新增歌曲」版面([PlaylistAddTracksList]),
+/// 只列出進入本頁「當下」尚未加入的曲目。
 /// 兩種版面上方都有資料夾 / 搜尋 / 排序工具列。
+///
+/// 勾選、移除、拖曳排序都只是頁面內的暫存,按下底部的確認鈕才一次寫回
+/// 播放清單;直接返回則放棄這次的變更。
 Future<void> showPlaylistAddTracksPage(
   BuildContext context,
   int playlistId, {
@@ -88,6 +92,15 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
   TrackPickerController get _picker =>
       ref.read(trackPickerControllerProvider(_source).notifier);
 
+  /// 「新增歌曲」:已勾選、尚未寫入的 trackId(依勾選順序)。
+  final _selected = <String>{};
+
+  /// 「編輯播放清單」:已標記移除、尚未寫入的 trackId。
+  final _removed = <String>{};
+
+  /// 「編輯播放清單」:拖曳後的清單順序;null 代表沒拖曳過(維持原順序)。
+  List<String>? _draftOrder;
+
   var _searching = false;
   final _searchController = TextEditingController();
 
@@ -130,36 +143,133 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
     }
   });
 
+  void _toggleSelected(String trackId) {
+    final selected = _selected.contains(trackId);
+    logAnalyticsAction(
+      selected ? PlaylistAction.removeTrack : PlaylistAction.addTrack,
+      source: _analyticsSource,
+    );
+    setState(() {
+      if (!_selected.remove(trackId)) _selected.add(trackId);
+    });
+  }
+
+  /// 全選 / 取消全選目前列出的 [tracks](其他篩選條件下勾選的不受影響)。
+  void _toggleSelectAll(List<Track> tracks, bool allSelected) {
+    logAnalyticsAction(
+      allSelected
+          ? PlaylistAction.deselectAllTracks
+          : PlaylistAction.selectAllTracks,
+      source: _analyticsSource,
+    );
+    setState(() {
+      final ids = tracks.map((t) => t.trackId);
+      if (allSelected) {
+        _selected.removeAll(ids);
+      } else {
+        _selected.addAll(ids);
+      }
+    });
+  }
+
+  /// 把勾選的曲目一次加入播放清單後離開本頁。
+  Future<void> _applySelected() async {
+    final navigator = Navigator.of(context);
+    await ref
+        .read(playlistRepositoryProvider)
+        .addTracks(widget.playlistId, _selected.toList());
+    navigator.pop();
+  }
+
+  void _removeDraft(String trackId) {
+    logAnalyticsAction(PlaylistAction.removeTrack, source: _analyticsSource);
+    setState(() => _removed.add(trackId));
+  }
+
+  void _removeAllDraft(List<Track> tracks) {
+    logAnalyticsAction(
+      PlaylistAction.removeAllTracks,
+      source: _analyticsSource,
+    );
+    setState(() => _removed.addAll(tracks.map((t) => t.trackId)));
+  }
+
+  void _reorderDraft(List<String> trackIds) {
+    logAnalyticsAction(PlaylistAction.reorderTracks);
+    setState(() => _draftOrder = trackIds);
+  }
+
+  /// 「編輯播放清單」要顯示的曲目:[picker] 篩選排序後的結果扣掉已標記移除者;
+  /// 依清單順序排序時套用拖曳後的順序。
+  List<Track> _draftTracks(TrackPickerState picker) {
+    var tracks = picker.visibleTracks;
+    if (_removed.isNotEmpty) {
+      tracks = [
+        for (final t in tracks)
+          if (!_removed.contains(t.trackId)) t,
+      ];
+    }
+    final order = _draftOrder;
+    if (order == null || picker.sort.field != TrackSortField.custom) {
+      return tracks;
+    }
+    final position = {for (var i = 0; i < order.length; i++) order[i]: i};
+    final indexed = [
+      for (var i = 0; i < tracks.length; i++)
+        (
+          // 拖曳後才出現的曲目(別處加入)排在最後,彼此維持原順序。
+          position[tracks[i].trackId] ?? order.length + i,
+          tracks[i],
+        ),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    return [for (final e in indexed) e.$2];
+  }
+
+  bool get _editDirty => _removed.isNotEmpty || _draftOrder != null;
+
+  /// 把移除與排序的結果一次寫回播放清單後離開本頁。
+  Future<void> _applyEdits() async {
+    final navigator = Navigator.of(context);
+    final current = ref.read(playlistTrackIdsProvider(widget.playlistId));
+    var ids = current;
+    final order = _draftOrder;
+    if (order != null) {
+      final currentSet = current.toSet();
+      final orderSet = order.toSet();
+      ids = [
+        for (final id in order)
+          if (currentSet.contains(id)) id,
+        // 不在拖曳清單裡的(檔案已不在音樂庫、或編輯期間別處加入)保留在最後。
+        for (final id in current)
+          if (!orderSet.contains(id)) id,
+      ];
+    }
+    ids = [
+      for (final id in ids)
+        if (!_removed.contains(id)) id,
+    ];
+    await ref
+        .read(playlistRepositoryProvider)
+        .setTrackIds(widget.playlistId, ids);
+    navigator.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final libraryEmpty = ref.watch(
       musicLibraryProvider.select((l) => l.valueOrNull?.isEmpty ?? true),
     );
-    // 只在這個清單的曲目變動時更新(其他清單的變動不重建本頁)。
-    final addedIds = ref.watch(playlistTrackIdSetProvider(widget.playlistId));
     final audio = ref.watch(audioPlayerServiceProvider);
     // 資料夾分組、篩選、排序都在 controller 算好,這裡只負責畫。
     final picker = ref.watch(trackPickerControllerProvider(_source));
-
-    void toggle(String trackId, bool added) {
-      final repo = ref.read(playlistRepositoryProvider);
-      logAnalyticsAction(
-        added ? PlaylistAction.removeTrack : PlaylistAction.addTrack,
-        source: _analyticsSource,
-      );
-      if (added) {
-        repo.removeTrack(widget.playlistId, trackId);
-      } else {
-        repo.addTrack(widget.playlistId, trackId);
-      }
-    }
 
     final searching = _searching;
 
     return KeyboardOverlayScope(
       child: PopScope(
-        // 搜尋中按返回只關閉搜尋、回到原本的頂欄,不離開本頁。
+        // 搜尋中按返回只關閉搜尋、回到原本的頂欄,不離開本頁,
+        // 已勾選 / 編輯的內容也不受影響。
         canPop: !searching,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _toggleSearch();
@@ -198,28 +308,27 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
                               ? l10n.playlist_empty
                               : l10n.playlist_all_added,
                         )
-                      : _buildFilteredList(
-                          l10n,
-                          picker,
-                          addedIds,
-                          audio,
-                          toggle,
-                        ),
+                      : _buildFilteredList(l10n, picker, audio),
                 ),
         ),
       ),
     );
   }
 
-  /// 工具列(資料夾 / 搜尋 / 排序)+ [picker] 篩選、排序後的清單。
+  /// 工具列(資料夾 / 搜尋 / 排序)+ [picker] 篩選、排序後的清單 + 底部確認鈕。
   Widget _buildFilteredList(
     AppLocalizations l10n,
     TrackPickerState picker,
-    Set<String> addedIds,
     AudioPlayerService audio,
-    void Function(String trackId, bool added) toggle,
   ) {
-    final visibleTracks = picker.visibleTracks;
+    final reorderable = widget.reorderable;
+    final visibleTracks = reorderable
+        ? _draftTracks(picker)
+        : picker.visibleTracks;
+    final allSelected =
+        !reorderable &&
+        visibleTracks.isNotEmpty &&
+        visibleTracks.every((t) => _selected.contains(t.trackId));
     return Column(
       children: [
         TrackPickerToolbar(
@@ -240,41 +349,58 @@ class _PlaylistAddTracksPageState extends ConsumerState<PlaylistAddTracksPage> {
           onSearch: _toggleSearch,
           onSort: _editSort,
           actions: [
-            if (widget.reorderable)
+            if (reorderable)
               PlaylistRemoveAllButton(
-                playlistId: widget.playlistId,
-                tracks: visibleTracks,
-                analyticsSource: _analyticsSource,
+                onRemoveAll: visibleTracks.isEmpty
+                    ? null
+                    : () => _removeAllDraft(visibleTracks),
               ),
           ],
         ),
         // 「新增歌曲」版面:清單上方固定一列「全選」。
-        if (!widget.reorderable && visibleTracks.isNotEmpty)
+        if (!reorderable && visibleTracks.isNotEmpty)
           PlaylistSelectAllTile(
-            playlistId: widget.playlistId,
-            tracks: visibleTracks,
-            addedIds: addedIds,
-            analyticsSource: _analyticsSource,
+            allSelected: allSelected,
+            onTap: () => _toggleSelectAll(visibleTracks, allSelected),
           ),
         Expanded(
           child: visibleTracks.isEmpty
-              ? Center(child: Text(l10n.playlist_search_no_result))
-              : widget.reorderable
+              ? Center(
+                  child: Text(
+                    // 編輯中把曲目全移除(未搜尋 / 篩選)時顯示空清單訊息。
+                    reorderable && picker.query.isEmpty && picker.folder == null
+                        ? l10n.playlist_empty
+                        : l10n.playlist_search_no_result,
+                  ),
+                )
+              : reorderable
               ? PlaylistEditTracksList(
-                  playlistId: widget.playlistId,
                   addedTracks: visibleTracks,
                   audio: audio,
                   // 顯示內容等於完整清單順序時才能拖曳排序。
                   reorderable: picker.isFullOrder,
-                  onRemove: (trackId) => toggle(trackId, true),
+                  onRemove: _removeDraft,
+                  onReorder: _reorderDraft,
                 )
               : PlaylistAddTracksList(
                   tracks: visibleTracks,
-                  addedIds: addedIds,
+                  selectedIds: _selected,
                   audio: audio,
-                  onToggle: toggle,
+                  onToggle: _toggleSelected,
                 ),
         ),
+        // 按下才一次寫回播放清單;沒有勾選 / 沒有變更時停用。
+        reorderable
+            ? PlaylistConfirmButton(
+                label: l10n.common_save,
+                onPressed: _editDirty ? _applyEdits : null,
+              )
+            : PlaylistConfirmButton(
+                label: _selected.isEmpty
+                    ? l10n.playlist_add_tracks
+                    : l10n.playlist_add_tracks_count(_selected.length),
+                onPressed: _selected.isEmpty ? null : _applySelected,
+              ),
       ],
     );
   }
