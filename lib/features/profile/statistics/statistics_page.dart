@@ -16,6 +16,7 @@ import 'package:seek_player/features/profile/statistics/services/statistics_serv
 // import 'package:seek_player/core/backup/google_drive_backup_service.dart'; // Google Drive 備份暫停
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/format.dart';
+import 'package:seek_player/shared/theme/app_theme.dart';
 import 'package:seek_player/features/profile/statistics/widgets/listen_time_chart.dart';
 import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 
@@ -70,6 +71,7 @@ class StatisticsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
     final stats = ref.watch(statisticsControllerProvider);
     final top = ref.watch(selectedTopTracksProvider);
     final selected = ref.watch(selectedStatProvider);
@@ -120,7 +122,18 @@ class StatisticsPage extends ConsumerWidget {
                 const SizedBox(height: 8),
                 for (var i = 0; i < top.length; i++)
                   ListTile(
-                    leading: CircleAvatar(child: Text('${i + 1}')),
+                    leading: CircleAvatar(
+                      backgroundColor: AppTheme.tintedSurface(scheme),
+                      foregroundColor: scheme.primary,
+                      child: Text(
+                        '${i + 1}',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                      ),
+                    ),
                     title: Text(
                       top[i].title,
                       maxLines: 1,
