@@ -4,7 +4,9 @@ import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/core/permissions/permission_service.dart';
+import 'package:seek_player/features/library/models/library_section.dart';
 import 'package:seek_player/features/library/providers/folder_last_played_controller.dart';
+import 'package:seek_player/features/library/providers/library_section_controller.dart';
 import 'package:seek_player/features/library/providers/local_music_tracks_provider.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/providers/music_library.dart';
@@ -80,6 +82,14 @@ class _LocalMusicTrackListState extends ConsumerState<LocalMusicTrackList> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // 「媒體庫」的歌曲區塊:每次切回來就靜默重掃一次,新增 / 刪除的檔案不必
+    // 手動下拉也會更新。不彈權限、不記事件,清單保留到掃描結束才換。
+    if (widget.folderPath == null) {
+      ref.listen(librarySectionProvider, (previous, section) {
+        if (section != LibrarySection.localMusic || previous == section) return;
+        ref.read(musicLibraryProvider.notifier).refreshIfGranted();
+      });
+    }
     // 篩選資料夾與排序都在 provider 算好,這裡只負責畫。
     final tracks = ref.watch(localMusicTracksProvider(widget.folderPath));
     if (tracks.isEmpty) {

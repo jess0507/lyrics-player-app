@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:seek_player/features/library/widgets/songs_rescan_on_return.dart';
 import 'package:seek_player/features/mini_player/mini_player.dart';
 import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
@@ -32,7 +33,11 @@ class ScaffoldWithNav extends StatelessWidget {
         // 媒體庫當首頁:其他分頁的根頁按返回鍵先回媒體庫。
         body: BackToLibraryScope(
           navigationShell: navigationShell,
-          child: navigationShell,
+          // 回到媒體庫且停在歌曲區塊時,靜默重掃一次音樂庫。
+          child: SongsRescanOnReturn(
+            onLibrary: navigationShell.currentIndex == kLibraryBranchIndex,
+            child: navigationShell,
+          ),
         ),
         // 底部導覽不含播放器；mini player 疊在導覽列上方。
         bottomNavigationBar: Column(

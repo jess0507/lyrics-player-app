@@ -41,6 +41,16 @@ class MusicLibrary extends AsyncNotifier<List<Track>> {
     if (state.hasValue) _backfillCoverColors();
   }
 
+  /// 不打擾使用者的重新掃描(例如切到歌曲區塊時):不彈權限對話框,未授權或
+  /// 已有掃描在跑就略過。掃描期間保留原本的清單,結束後才換成新結果。
+  Future<void> refreshIfGranted() async {
+    if (state.isLoading) return;
+    if (!await Permission.audio.isGranted) return;
+    // 等權限查詢的期間可能已有別的掃描開始。
+    if (state.isLoading) return;
+    await refresh();
+  }
+
   /// 載入音樂後,背景補算既有封面尚未快取的主色(fire-and-forget,
   /// 不阻塞清單)。避免播放頁切歌時才即時解析封面圖造成卡頓。
   void _backfillCoverColors() {
