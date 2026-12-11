@@ -166,6 +166,8 @@ class _LyricsPage extends ConsumerWidget {
             right: 4,
             child: IconButton(
               tooltip: l10n.lyrics_show,
+              // 與關閉箭頭、「更多」等輔助按鈕同為偏淡的灰。
+              color: Theme.of(context).colorScheme.outline,
               icon: const Icon(Icons.fullscreen_rounded),
               onPressed: onShowLyrics,
             ),
