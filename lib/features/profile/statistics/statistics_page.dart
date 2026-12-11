@@ -91,8 +91,6 @@ class StatisticsPage extends ConsumerWidget {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const ListenTimeChart(),
-                const SizedBox(height: 24),
                 Row(
                   children: [
                     Expanded(
@@ -131,6 +129,8 @@ class StatisticsPage extends ConsumerWidget {
                     subtitle: Text(formatDuration(top[i].listenTime)),
                     trailing: Text('×${top[i].playCount}'),
                   ),
+                const SizedBox(height: 24),
+                const ListenTimeChart(),
               ],
             ),
     );
