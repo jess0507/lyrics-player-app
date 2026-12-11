@@ -13,6 +13,7 @@ import 'package:seek_player/features/player/widgets/player_artwork_panel.dart';
 import 'package:seek_player/features/player/widgets/player_background.dart';
 import 'package:seek_player/features/player/widgets/player_controls.dart';
 import 'package:seek_player/features/player/widgets/player_dismiss_drag.dart';
+import 'package:seek_player/features/player/widgets/player_track_header.dart';
 import 'package:seek_player/features/player/widgets/secondary_controls.dart';
 import 'package:seek_player/features/player/widgets/seek_bar.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
@@ -60,33 +61,37 @@ class PlayerPage extends ConsumerWidget {
               centerTitle: true,
               // 置中的跑馬燈標題保留與兩側按鈕的間距(主題已將其歸零)。
               titleSpacing: NavigationToolbar.kMiddleSpacing,
-              // 左上往下的箭頭：點擊收回成 mini player。
+              // 左上往下的箭頭:點擊收回成 mini player。
               leading: IconButton(
-                icon: const Icon(Icons.keyboard_arrow_down),
+                icon: const Icon(Icons.keyboard_arrow_down_rounded),
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: () {
                   logAnalyticsAction(PlayerAction.closePlayer);
                   Navigator.of(context).pop();
                 },
               ),
-              // 標題顯示目前曲名 / 檔名與演出者，過長時跑馬燈滾動。
-              title: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  MarqueeText(
-                    title,
-                    // 不沿用主題的頂欄大字級,兩行曲名 / 演出者需較小字。
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  if (artist.isNotEmpty)
-                    Text(
-                      artist,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
+              // 只有滿版歌詞在頂欄顯示曲名 / 演出者(過長時跑馬燈滾動);
+              // 一般版面的曲名在封面下方([PlayerTrackHeader])。
+              title: !showLyrics
+                  ? null
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        MarqueeText(
+                          title,
+                          // 不沿用主題的頂欄大字級,兩行曲名 / 演出者需較小字。
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                        if (artist.isNotEmpty)
+                          Text(
+                            artist,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.outline,
+                                ),
+                          ),
+                      ],
                     ),
-                ],
-              ),
               // 歌詞模式下,操作選單(含次控制列功能與關閉歌詞)移到右上角。
               actions: [
                 if (showLyrics)
@@ -112,6 +117,8 @@ class PlayerPage extends ConsumerWidget {
                       hasTrack: hasTrack,
                       trackId: mediaItem?.id,
                       title: mediaItem?.title,
+                      displayTitle: title,
+                      artist: artist,
                       initialTab: defaultTab,
                       onShowLyrics: hasTrack
                           ? () {
@@ -132,7 +139,7 @@ class PlayerPage extends ConsumerWidget {
   }
 }
 
-/// 一般播放版面:封面 / 歌詞 PageView、次控制列、進度條、主控制列。
+/// 一般播放版面:封面 / 歌詞 PageView、曲名列、進度條、主控制列、次控制列。
 /// 持有封面面板的 [PageController],讓次控制列的歌詞按鈕也能切到歌詞頁;
 /// 起始頁由 [initialTab] 決定(內嵌歌詞分頁 → 第二頁,其餘 → 封面)。
 class _PlayerLayout extends StatefulWidget {
@@ -141,6 +148,8 @@ class _PlayerLayout extends StatefulWidget {
     required this.hasTrack,
     required this.trackId,
     required this.title,
+    required this.displayTitle,
+    required this.artist,
     required this.initialTab,
     required this.onShowLyrics,
   });
@@ -149,6 +158,10 @@ class _PlayerLayout extends StatefulWidget {
   final bool hasTrack;
   final String? trackId;
   final String? title;
+
+  /// 顯示用的曲名(無曲目時為「未播放」提示)與演出者。
+  final String displayTitle;
+  final String artist;
   final PlayerDefaultTab initialTab;
   final VoidCallback? onShowLyrics;
 
@@ -171,26 +184,39 @@ class _PlayerLayoutState extends State<_PlayerLayout> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Spacer(),
-        Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: PlayerArtworkPanel(
-            active: widget.hasTrack,
-            controller: _pageController,
-            trackId: widget.trackId,
-            title: widget.title,
-            onShowLyrics: widget.onShowLyrics,
+        // 封面與曲名靠上排列,多出來的高度留在曲名與進度條之間;
+        // 高度不足時由封面縮小讓位。
+        Expanded(
+          child: Column(
+            children: [
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: PlayerArtworkPanel(
+                    active: widget.hasTrack,
+                    controller: _pageController,
+                    trackId: widget.trackId,
+                    title: widget.title,
+                    onShowLyrics: widget.onShowLyrics,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              PlayerTrackHeader(
+                audio: widget.audio,
+                enabled: widget.hasTrack,
+                displayTitle: widget.displayTitle,
+                artist: widget.artist,
+                trackId: widget.trackId,
+                title: widget.title,
+              ),
+            ],
           ),
         ),
-        const Spacer(),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0),
-          child: SeekBar(audio: widget.audio, enabled: widget.hasTrack),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0),
-          child: PlayerControls(audio: widget.audio, enabled: widget.hasTrack),
-        ),
+        SeekBar(audio: widget.audio, enabled: widget.hasTrack),
+        const SizedBox(height: 12),
+        PlayerControls(audio: widget.audio, enabled: widget.hasTrack),
+        const SizedBox(height: 4),
         SecondaryControls(
           audio: widget.audio,
           enabled: widget.hasTrack,

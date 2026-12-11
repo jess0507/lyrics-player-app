@@ -8,6 +8,9 @@ import 'package:seek_player/features/lyrics/providers/track_has_lyrics_provider.
 import 'package:seek_player/features/player/widgets/lyrics_view.dart';
 import 'package:seek_player/features/player/widgets/player_artwork.dart';
 
+/// 封面 / 內嵌歌詞容器的圓角。
+const _kRadius = 24.0;
+
 /// 播放頁中央視覺區:水平 PageView,第一頁專輯封面、第二頁歌詞容器,
 /// 左右滑動切換。歌詞頁已有歌詞時右上角提供進入滿版歌詞的按鈕
 /// ([onShowLyrics]),否則由 [LyricsView] 顯示匯入提示。滿版歌詞本身由
@@ -34,20 +37,23 @@ class PlayerArtworkPanel extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AspectRatio(
-          aspectRatio: 1,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: PageView(
-              controller: controller,
-              children: [
-                _ArtworkPage(active: active, trackId: trackId),
-                _LyricsPage(
-                  trackId: trackId,
-                  title: title,
-                  onShowLyrics: onShowLyrics,
-                ),
-              ],
+        // 高度不足(矮螢幕)時封面跟著縮小,不擠掉下方的曲名與控制列。
+        Flexible(
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(_kRadius),
+              child: PageView(
+                controller: controller,
+                children: [
+                  _ArtworkPage(active: active, trackId: trackId),
+                  _LyricsPage(
+                    trackId: trackId,
+                    title: title,
+                    onShowLyrics: onShowLyrics,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -155,7 +161,7 @@ class _LyricsPage extends ConsumerWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(_kRadius),
             ),
             child: LyricsView(trackId: id, title: title ?? ''),
           ),
@@ -166,7 +172,7 @@ class _LyricsPage extends ConsumerWidget {
             right: 4,
             child: IconButton(
               tooltip: l10n.lyrics_show,
-              icon: const Icon(Icons.fullscreen),
+              icon: const Icon(Icons.fullscreen_rounded),
               onPressed: onShowLyrics,
             ),
           ),

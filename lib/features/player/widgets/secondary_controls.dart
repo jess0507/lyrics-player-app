@@ -9,16 +9,18 @@ import 'package:seek_player/features/player/services/open_tool_editor.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/features/player/widgets/lyrics_entry_sheet.dart';
 import 'package:seek_player/features/player/widgets/play_mode_button.dart';
-import 'package:seek_player/features/player/widgets/player_menu_sheet.dart';
 import 'package:seek_player/features/player/widgets/share_track_button.dart';
 import 'package:seek_player/features/tools/models/tool_kind.dart';
 
 /// 次控制列圖示的固定大小。
-const _kIconSize = 20.0;
+const _kIconSize = 24.0;
 
-/// 次控制列:播放模式、分享、歌詞(先切到歌詞頁;已在歌詞頁時再點,無歌詞進製作歌詞頁、
-/// 有歌詞開選單選編輯 / 製作歌詞),其餘動作(播放速度、
-/// 快轉間隔、歌詞字體大小、歌詞對齊方式、加入播放清單、加入書籤、這首歌的書籤、編輯封面)收進「更多」選單。
+/// 左右兩個圖示按鈕的佔位寬度;固定寬度讓中間的歌詞按鈕保持置中。
+const _kSideSlot = 48.0;
+
+/// 次控制列:左側分享、中間歌詞文字按鈕(先切到歌詞頁;已在歌詞頁時再點,
+/// 無歌詞進製作歌詞頁、有歌詞開選單選編輯 / 製作歌詞)、右側播放模式。
+/// 其餘動作收進曲名列的「更多」選單([PlayerTrackHeader])。
 class SecondaryControls extends ConsumerWidget {
   const SecondaryControls({
     super.key,
@@ -45,40 +47,33 @@ class SecondaryControls extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lyrics = _buildLyrics(context, ref);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20.0),
+      // 左右 12:加上 IconButton 自身 12 的內距,圖示對齊 24 的頁緣。
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          PlayModeButton(audio: audio, enabled: enabled, iconSize: _kIconSize),
-          ShareTrackButton(
-            enabled: enabled,
-            trackId: trackId,
-            iconSize: _kIconSize,
+          SizedBox(
+            width: _kSideSlot,
+            child: ShareTrackButton(
+              enabled: enabled,
+              trackId: trackId,
+              iconSize: _kIconSize,
+            ),
           ),
-          ?lyrics,
-          IconButton(
-            iconSize: _kIconSize,
-            tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-            onPressed: enabled
-                ? () {
-                    logAnalyticsAction(PlayerAction.moreMenuOpen);
-                    showPlayerMenuSheet(
-                      context,
-                      ref,
-                      audio: audio,
-                      trackId: trackId,
-                      title: title,
-                    );
-                  }
-                : null,
-            icon: const Icon(Icons.more_vert_rounded),
+          Expanded(child: Center(child: lyrics)),
+          SizedBox(
+            width: _kSideSlot,
+            child: PlayModeButton(
+              audio: audio,
+              enabled: enabled,
+              iconSize: _kIconSize,
+            ),
           ),
         ],
       ),
     );
   }
 
-  /// 歌詞按鈕:有曲目時提供。先把封面面板切到歌詞頁;已經在歌詞頁時再點,
+  /// 歌詞文字按鈕:有曲目時提供。先把封面面板切到歌詞頁;已經在歌詞頁時再點,
   /// 該曲沒有歌詞就進「工具 › 製作歌詞」的該曲編輯頁([LyricsEditorPage]),
   /// 已有歌詞則開 bottom sheet 選「編輯歌詞」或「製作歌詞」
   /// ([showLyricsEntrySheet])。
@@ -88,9 +83,14 @@ class SecondaryControls extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final hasLyrics = ref.watch(trackHasLyricsProvider(id));
     final showPage = onShowLyricsPage;
-    return IconButton(
-      iconSize: _kIconSize,
-      tooltip: l10n.lyrics_show,
+    final theme = Theme.of(context);
+    return TextButton(
+      style: TextButton.styleFrom(
+        foregroundColor: theme.colorScheme.onSurfaceVariant,
+        textStyle: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       onPressed: !enabled
           ? null
           : () {
@@ -119,7 +119,7 @@ class SecondaryControls extends ConsumerWidget {
                 trackId: id,
               );
             },
-      icon: const Icon(Icons.lyrics_outlined),
+      child: Text(l10n.settings_player_tab_embedded_lyrics),
     );
   }
 }
