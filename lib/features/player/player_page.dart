@@ -183,11 +183,13 @@ class _PlayerLayoutState extends State<_PlayerLayout> {
   @override
   Widget build(BuildContext context) {
     return Column(
+      // 多出來的高度平均分給進度條、主控制列、次控制列這三列的上方。
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // 封面與曲名靠上排列,多出來的高度留在曲名與進度條之間;
-        // 高度不足時由封面縮小讓位。
-        Expanded(
+        // 封面與曲名只佔自身需要的高度;高度不足時由封面縮小讓位。
+        Flexible(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
                 child: Padding(
@@ -214,9 +216,7 @@ class _PlayerLayoutState extends State<_PlayerLayout> {
           ),
         ),
         SeekBar(audio: widget.audio, enabled: widget.hasTrack),
-        const SizedBox(height: 12),
         PlayerControls(audio: widget.audio, enabled: widget.hasTrack),
-        const SizedBox(height: 4),
         SecondaryControls(
           audio: widget.audio,
           enabled: widget.hasTrack,
