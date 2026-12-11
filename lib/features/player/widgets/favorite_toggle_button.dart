@@ -5,7 +5,9 @@ import 'package:seek_player/core/analytics/analytics_events.dart';
 import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/features/playlists/providers/playlists_provider.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
+import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/shared/widgets/svg_icon.dart';
 
 /// 播放頁曲名列的愛心按鈕:一鍵把目前曲目加入「我的最愛」,已在裡面則移除。
 /// 狀態直接由愛心的空心 / 實心呈現,不另外跳提示。
@@ -64,9 +66,7 @@ class FavoriteToggleButton extends ConsumerWidget {
                 repository.addTrack(favoritesId, id);
               }
             },
-      icon: Icon(
-        isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-      ),
+      icon: SvgIcon(isFavorite ? Assets.icon.heartFilled : Assets.icon.heart),
     );
   }
 }

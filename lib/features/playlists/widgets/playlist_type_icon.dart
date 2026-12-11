@@ -7,8 +7,8 @@ import 'package:seek_player/shared/widgets/svg_icon.dart';
 /// 使用者清單沒有專屬圖示,回傳 null。
 Widget? playlistTypeIcon(PlaylistEntity playlist, ColorScheme scheme) {
   if (playlist.isFavorites) {
-    return Icon(
-      Icons.favorite_rounded,
+    return SvgIcon(
+      Assets.icon.heartFilled,
       color: scheme.error.withValues(alpha: 0.6),
     );
   }

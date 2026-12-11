@@ -9,6 +9,7 @@ import 'package:seek_player/features/playlists/services/playlist_repository.dart
 import 'package:seek_player/l10n/app_localizations.dart';
 import 'package:seek_player/shared/widgets/app_toast.dart';
 import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
+import 'package:seek_player/gen/assets.gen.dart';
 
 /// 曲目操作表單最上面的一列:一鍵把 [track] 加入「我的最愛」,已在裡面則改為移除。
 /// 省去先開「加入播放清單」再點「我的最愛」的兩步。
@@ -39,7 +40,7 @@ class FavoriteToggleTile extends ConsumerWidget {
     final isFavorite = favorites.trackIds.contains(track.trackId);
 
     return SheetActionTile(
-      icon: isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+      svgIcon: isFavorite ? Assets.icon.heartFilled : Assets.icon.heart,
       label: isFavorite
           ? l10n.playlist_remove_from_favorites
           : l10n.playlist_add_to_favorites,

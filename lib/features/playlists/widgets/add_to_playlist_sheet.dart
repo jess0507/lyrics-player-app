@@ -13,6 +13,7 @@ import 'package:seek_player/features/playlists/providers/playlists_provider.dart
 import 'package:seek_player/features/playlists/widgets/playlist_name_dialog.dart';
 import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
 import 'package:seek_player/shared/widgets/sheet_header.dart';
+import 'package:seek_player/gen/assets.gen.dart';
 
 /// 顯示「加入播放清單」底部表單:列出所有清單(含「我的最愛」),點選即把
 /// [track] 加入;已在清單內(打勾)的再點一次則移除。並提供「新增播放清單」入口。
@@ -110,9 +111,11 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                 final displayName = playlistDisplayName(playlist, l10n);
                 final alreadyIn = playlist.trackIds.contains(track.trackId);
                 return SheetActionTile(
-                  icon: playlist.isFavorites
-                      ? Icons.favorite_rounded
-                      : Icons.queue_music_rounded,
+                  // 「我的最愛」用自訂的愛心 SVG,其餘清單用 Material 圖示。
+                  icon: playlist.isFavorites ? null : Icons.queue_music_rounded,
+                  svgIcon: playlist.isFavorites
+                      ? Assets.icon.heartFilled
+                      : null,
                   label: displayName,
                   // 已加入的清單比照排序表單的選中項:主題色 + 列尾打勾。
                   color: alreadyIn ? scheme.primary : null,
