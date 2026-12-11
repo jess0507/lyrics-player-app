@@ -38,9 +38,21 @@ class PlaylistEditTracksList extends StatelessWidget {
       itemCount: addedTracks.length,
       itemBuilder: (context, index) {
         final track = addedTracks[index];
-        const handle = Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
-          child: Icon(Icons.drag_handle),
+        // 左右不留白、加寬,整塊都是可按住拖曳的範圍。
+        // 透明底讓圖示以外的空白處也接得到觸控。
+        final handle = ColoredBox(
+          color: Colors.transparent,
+          child: SizedBox(
+            width: 56,
+            height: 40,
+            child: Icon(
+              Icons.drag_handle_rounded,
+              // 與播放頁「更多」等輔助按鈕同為偏淡的灰;不能拖曳時再調淡。
+              color: reorderable
+                  ? scheme.outline
+                  : scheme.outline.withValues(alpha: 0.38),
+            ),
+          ),
         );
         return Row(
           key: ValueKey(track.trackId),
@@ -58,12 +70,7 @@ class PlaylistEditTracksList extends StatelessWidget {
             ),
             reorderable
                 ? ReorderableDragStartListener(index: index, child: handle)
-                : IconTheme.merge(
-                    data: IconThemeData(
-                      color: scheme.onSurface.withValues(alpha: 0.38),
-                    ),
-                    child: handle,
-                  ),
+                : handle,
           ],
         );
       },
