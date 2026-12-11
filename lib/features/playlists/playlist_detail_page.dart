@@ -13,13 +13,16 @@ import 'package:seek_player/features/playlists/services/playlist_repository.dart
 import 'package:seek_player/shared/widgets/dialog_action_button.dart';
 import 'package:seek_player/shared/widgets/more_menu_button.dart';
 import 'package:seek_player/features/library/widgets/library_sort_button.dart';
+import 'package:seek_player/features/playlists/widgets/playlist_delete_dialog.dart';
 import 'package:seek_player/features/playlists/widgets/playlist_detail_track_list.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
 import 'package:seek_player/features/tools/widgets/track_sort_sheet.dart';
+import 'package:seek_player/gen/assets.gen.dart';
 import 'package:seek_player/l10n/app_localizations.dart';
 
 /// 單一播放清單內容:頂端靠左為清單名稱,右側為排序按鈕與更多選單(新增 /
-/// 編輯;最近播放為清空,不可排序);其下為曲目清單。
+/// 編輯 / 刪除播放清單;最近播放為清空,不可排序),清單有沒有曲目都一樣;
+/// 其下為曲目清單。
 class PlaylistDetailPage extends ConsumerStatefulWidget {
   const PlaylistDetailPage({
     super.key,
@@ -131,6 +134,17 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     await ref.read(playlistRepositoryProvider).clearRecentlyPlayed();
   }
 
+  /// 確認後刪除整份播放清單(不動清單裡的歌曲)並離開本頁。
+  Future<void> _deletePlaylist() async {
+    final confirmed = await showPlaylistDeleteDialog(context);
+    if (!confirmed || !mounted) return;
+    logAnalyticsAction(PlaylistAction.delete);
+    // 先離開再刪:避免清單消失後本頁短暫以 fallback 標題重建。
+    final repository = ref.read(playlistRepositoryProvider);
+    Navigator.of(context).pop();
+    await repository.delete(playlistId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -159,16 +173,22 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
       appBar: AppBar(
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
-          // 清單為空時沒有東西可排序;「最近播放」固定依播放時間,不可排序。
-          if (hasTracks && !isRecentlyPlayed)
-            LibrarySortButton(onPressed: _editSort),
+          // 清單有沒有曲目都顯示;「最近播放」固定依播放時間,不可排序。
+          if (!isRecentlyPlayed) LibrarySortButton(onPressed: _editSort),
           // 沒有選項時(例如「有歌詞」)更多按鈕自動隱藏。
           MoreMenuButton(
+            title: title,
             entries: _menuEntries(
               l10n,
               hasTracks: hasTracks,
               isRecentlyPlayed: isRecentlyPlayed,
               isWithLyrics: isWithLyrics,
+              // 系統清單(最愛 / 最近播放 / 有歌詞 / 書籤)不可刪除。
+              deletable:
+                  info != null &&
+                  !info.isFavorites &&
+                  !isRecentlyPlayed &&
+                  !isWithLyrics,
             ),
           ),
         ],
@@ -185,34 +205,35 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     );
   }
 
-  /// 頂欄更多選單的選項(排序以外的操作)。
+  /// 頂欄更多按鈕底部表單的選項(排序以外的操作)。
   List<MoreMenuEntry> _menuEntries(
     AppLocalizations l10n, {
     required bool hasTracks,
     required bool isRecentlyPlayed,
     required bool isWithLyrics,
+    required bool deletable,
   }) => [
-    // 「最近播放」只能整份清空;清單為空時沒有東西可清。
+    // 「最近播放」只能整份清空;清單為空時沒有東西可清,選項停用但按鈕仍在。
     if (isRecentlyPlayed) ...[
-      if (hasTracks)
-        MoreMenuEntry(
-          icon: const Icon(Icons.delete_sweep_outlined),
-          label: l10n.playlist_clear_recently_played,
-          onSelected: _clearRecentlyPlayed,
-        ),
+      MoreMenuEntry(
+        icon: Icons.delete_sweep_rounded,
+        label: l10n.playlist_clear_recently_played,
+        onSelected: _clearRecentlyPlayed,
+        enabled: hasTracks,
+      ),
     ]
     // 「有歌詞」的內容由歌詞自動決定,不可增加項目 / 編輯。
     else if (!isWithLyrics) ...[
       // 新增往上展開挑選曲目頁。
       MoreMenuEntry(
-        icon: const Icon(Icons.add),
+        icon: Icons.add_circle_outline_rounded,
         label: l10n.playlist_add_tracks,
         onSelected: _onAddTracksPressed,
       ),
       // 往上展開同一張挑選曲目頁,調整已加入曲目的順序;清單為空時不顯示。
       if (hasTracks)
         MoreMenuEntry(
-          icon: const Icon(Icons.edit),
+          icon: Icons.edit_rounded,
           label: l10n.playlist_edit,
           onSelected: () {
             logAnalyticsAction(PlaylistAction.openEditTracks);
@@ -220,5 +241,13 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
           },
         ),
     ],
+    // 使用者自建的清單可整份刪除(先確認),刪除後離開本頁。
+    if (deletable)
+      MoreMenuEntry(
+        svgIcon: Assets.icon.trash,
+        label: l10n.playlist_delete,
+        destructive: true,
+        onSelected: _deletePlaylist,
+      ),
   ];
 }
