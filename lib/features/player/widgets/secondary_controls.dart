@@ -46,6 +46,8 @@ class SecondaryControls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lyrics = _buildLyrics(context, ref);
+    // 輔助按鈕一律用偏淡的灰,與曲名列的「更多」同色。
+    final iconColor = Theme.of(context).colorScheme.outline;
     return Padding(
       // 左右 12:加上 IconButton 自身 12 的內距,圖示對齊 24 的頁緣。
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -57,6 +59,7 @@ class SecondaryControls extends ConsumerWidget {
               enabled: enabled,
               trackId: trackId,
               iconSize: _kIconSize,
+              color: iconColor,
             ),
           ),
           Expanded(child: Center(child: lyrics)),
@@ -66,6 +69,7 @@ class SecondaryControls extends ConsumerWidget {
               audio: audio,
               enabled: enabled,
               iconSize: _kIconSize,
+              color: iconColor,
             ),
           ),
         ],
@@ -86,7 +90,7 @@ class SecondaryControls extends ConsumerWidget {
     final theme = Theme.of(context);
     return TextButton(
       style: TextButton.styleFrom(
-        foregroundColor: theme.colorScheme.onSurfaceVariant,
+        foregroundColor: theme.colorScheme.outline,
         textStyle: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w500,
         ),

@@ -15,11 +15,16 @@ class PlayModeButton extends StatelessWidget {
     required this.audio,
     required this.enabled,
     this.iconSize = 20.0,
+    this.color,
   });
 
   final AudioPlayerService audio;
   final bool enabled;
   final double iconSize;
+
+  /// 圖示顏色;null 時用 [IconButton] 的預設色(非順序播放時為主題色)。
+  /// 指定後各模式同色,只靠圖示形狀與斜線區分。
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +35,7 @@ class PlayModeButton extends StatelessWidget {
         final mode = snapshot.data ?? PlayMode.repeatAll;
         return IconButton(
           iconSize: iconSize,
+          color: color,
           isSelected: mode != PlayMode.sequential,
           tooltip: playModeLabel(l10n, mode),
           onPressed: enabled

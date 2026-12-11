@@ -65,6 +65,8 @@ class PlayerPage extends ConsumerWidget {
               titleSpacing: NavigationToolbar.kMiddleSpacing,
               // 左上往下的箭頭:點擊收回成 mini player。
               leading: IconButton(
+                // 與「更多」等輔助按鈕同為偏淡的灰。
+                color: Theme.of(context).colorScheme.outline,
                 icon: SvgIcon(Assets.icon.arrowDown),
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: () {

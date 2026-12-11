@@ -23,6 +23,7 @@ class LyricsModeMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return IconButton(
       tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+      color: Theme.of(context).colorScheme.outline,
       icon: const Icon(Icons.more_vert_rounded),
       onPressed: () => showPlayerMenuSheet(
         context,

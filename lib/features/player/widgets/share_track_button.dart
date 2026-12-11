@@ -15,11 +15,15 @@ class ShareTrackButton extends ConsumerWidget {
     required this.enabled,
     required this.trackId,
     this.iconSize = 20.0,
+    this.color,
   });
 
   final bool enabled;
   final String? trackId;
   final double iconSize;
+
+  /// 圖示顏色;null 時用 [IconButton] 的預設色。
+  final Color? color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,6 +36,7 @@ class ShareTrackButton extends ConsumerWidget {
 
     return IconButton(
       iconSize: iconSize,
+      color: color,
       tooltip: l10n.player_share,
       onPressed: enabled ? () => shareTrackFile(context, track.filePath) : null,
       icon: const Icon(Icons.share_rounded),
