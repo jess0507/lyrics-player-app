@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:on_audio_query/on_audio_query.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:seek_player/core/permissions/permission_dialogs.dart';
@@ -8,9 +11,41 @@ import 'package:seek_player/core/permissions/permission_dialogs.dart';
 class PermissionService {
   const PermissionService();
 
+  /// Android 13(API 33)起讀取音訊檔改用 `READ_MEDIA_AUDIO`。
+  static const _androidMediaPermissionsSdk = 33;
+
+  static Future<Permission>? _audioReadPermission;
+
+  /// 讀取本機音訊實際要檢查的權限:Android 13+ 是 [Permission.audio]
+  /// (`READ_MEDIA_AUDIO`),Android 12 以下是 [Permission.storage]
+  /// (`READ_EXTERNAL_STORAGE`)。permission_handler 在 Android 12 以下對
+  /// [Permission.audio] 一律回 denied,不能直接拿來判斷。
+  Future<Permission> audioReadPermission() =>
+      _audioReadPermission ??= _resolveAudioReadPermission();
+
+  static Future<Permission> _resolveAudioReadPermission() async {
+    if (!Platform.isAndroid) return Permission.audio;
+    try {
+      final device = await OnAudioQuery().queryDeviceInfo();
+      return device.version >= _androidMediaPermissionsSdk
+          ? Permission.audio
+          : Permission.storage;
+    } catch (_) {
+      // 查不到系統版本時不快取,下次再查;先當作新版 Android。
+      _audioReadPermission = null;
+      return Permission.audio;
+    }
+  }
+
+  /// 是否已取得讀取本機音訊的權限(不彈任何對話框)。
+  Future<bool> hasAudioPermission() async {
+    final status = await (await audioReadPermission()).status;
+    return status.isGranted || status.isLimited;
+  }
+
   /// 確保已取得讀取本機音訊的權限。回傳是否已授權。
   Future<bool> ensureAudioPermission(BuildContext context) async {
-    final permission = Permission.audio;
+    final permission = await audioReadPermission();
     var status = await permission.status;
     if (status.isGranted || status.isLimited) return true;
 

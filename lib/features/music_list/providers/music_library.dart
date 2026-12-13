@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:seek_player/core/permissions/permission_service.dart';
 import 'package:seek_player/core/storage/track_entity_migration.dart';
 import 'package:seek_player/features/cover/services/cover_import_service.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
@@ -17,7 +17,7 @@ class MusicLibrary extends AsyncNotifier<List<Track>> {
   Future<List<Track>> build() async {
     // build 不主動彈權限對話框;已授權才掃描,否則回空清單,
     // 待使用者於列表頁透過 refresh() 觸發授權流程。
-    if (await Permission.audio.isGranted) {
+    if (await permissionService.hasAudioPermission()) {
       final tracks = await _scan();
       _backfillCoverColors();
       return tracks;
@@ -45,7 +45,7 @@ class MusicLibrary extends AsyncNotifier<List<Track>> {
   /// 已有掃描在跑就略過。掃描期間保留原本的清單,結束後才換成新結果。
   Future<void> refreshIfGranted() async {
     if (state.isLoading) return;
-    if (!await Permission.audio.isGranted) return;
+    if (!await permissionService.hasAudioPermission()) return;
     // 等權限查詢的期間可能已有別的掃描開始。
     if (state.isLoading) return;
     await refresh();

@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:seek_player/core/backup/backup_state_store.dart';
 import 'package:seek_player/core/crash_reporter.dart';
+import 'package:seek_player/core/permissions/permission_service.dart';
 import 'package:seek_player/core/storage/isar_service.dart';
 import 'package:seek_player/core/storage/preferences_service.dart';
 import 'package:seek_player/features/cover/models/track_cover_entity.dart';
@@ -65,7 +65,7 @@ class TrackEntityMigration extends Notifier<TrackEntityMigrationStatus> {
   }
 
   Future<void> _run() async {
-    if (!await Permission.audio.isGranted) {
+    if (!await permissionService.hasAudioPermission()) {
       state = TrackEntityMigrationStatus.deferred;
       return;
     }
