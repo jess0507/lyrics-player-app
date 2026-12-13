@@ -23,7 +23,7 @@ import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart
 /// 備份走 `user/{uid}/backupLyrics`,見 LyricsSync)。
 ///
 /// 本服務補上這段空窗:狀態轉終態時,done 的話把文件內容直接存回本機
-/// Isar(同一份文件已含 content/format/title,見後端 `_save_lyrics_snapshot`),
+/// 資料庫(同一份文件已含 content/format/title,見後端 `_save_lyrics_snapshot`),
 /// 兩種終態(done / failed)都會發最終確認通知(原生通知 + app 內
 /// toast,見 [_notifyResult]),並把該 trackId 從本地待處理清單移除。
 /// 寫回的新歌詞 entity 不帶 jobId;失敗則以 [LyricsRepository.clearJob] 收尾。
@@ -131,7 +131,7 @@ class LyricsPendingSyncService {
     await _ref.read(lyricsPendingSyncStoreProvider.notifier).remove(trackId);
   }
 
-  /// 存回本機 Isar,成功回 true。
+  /// 存回本機資料庫,成功回 true。
   ///
   /// 任務種類寫成 [LyricsEntity.kind] 以區分產生 / 對時:以任務文件上後端寫的
   /// `kind` 為準;舊版後端沒有這個欄位時退回本機待同步紀錄的 [mode],

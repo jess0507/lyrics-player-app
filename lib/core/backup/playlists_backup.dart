@@ -9,7 +9,7 @@ import 'package:seek_player/features/playlists/services/playlist_repository.dart
 /// `{ "playlists": [ {id, name, isFavorites, isRecentlyPlayed, createdAt,
 /// trackIds, recentlyPlayed: [{trackId, playedAt}], sortField, sortDescending,
 /// lastPlayedAt} ] }`,
-/// id 即本機 Isar id,時間一律毫秒 int。整份快照語意(last-write-wins)。
+/// id 即本機列 id,時間一律毫秒 int。整份快照語意(last-write-wins)。
 class PlaylistsBackup implements DomainBackup {
   PlaylistsBackup(this._ref);
 
@@ -26,8 +26,8 @@ class PlaylistsBackup implements DomainBackup {
       _ref.read(backupStateStoreProvider).playlistModifiedAt;
 
   @override
-  Map<String, dynamic> encode() =>
-      encodePlaylists(_ref.read(playlistRepositoryProvider).getAllSync());
+  Future<Map<String, dynamic>> encode() async =>
+      encodePlaylists(await _ref.read(playlistRepositoryProvider).getAll());
 
   @override
   Future<void> restore(Map<String, dynamic> json) => _ref

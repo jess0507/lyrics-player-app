@@ -13,8 +13,11 @@ import 'package:seek_player/core/analytics/analytics_reporter.dart';
 import 'package:seek_player/core/backup/backup_state_store.dart';
 import 'package:seek_player/core/crash_reporter.dart';
 import 'package:seek_player/core/firebase_available_provider.dart';
-import 'package:seek_player/core/storage/isar_service.dart';
+import 'package:seek_player/core/storage/app_database.dart';
+import 'package:seek_player/core/storage/app_database_provider.dart';
+import 'package:seek_player/core/storage/legacy_isar/legacy_isar_import.dart';
 import 'package:seek_player/core/storage/preferences_service.dart';
+import 'package:seek_player/core/storage/track_entity_migration.dart';
 import 'package:seek_player/features/bookmarks/services/bookmark_repository.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 import 'package:seek_player/firebase_options.dart';
@@ -80,24 +83,30 @@ Future<void> main() async {
   }
 
   final prefs = await PreferencesService.create();
-  final isar = await openIsar();
+  final db = await openAppDatabase();
+  // 舊版 Isar 資料一次性匯入 drift(之後的啟動直接略過)。
+  final imported = await importLegacyIsarIfNeeded(db, prefs);
+  if (imported == LegacyIsarImportResult.noLegacyData) {
+    // 全新安裝沒有舊格式 trackId 的資料,不必跑 TrackEntityMigration。
+    await prefs.setBool(trackIdentityMigrationDoneKey, true);
+  }
   final backupState = BackupStateStore(prefs);
 
   // 確保預設「我的最愛」/「最近播放」/「有歌詞」/「書籤」清單存在(DB 內存名僅作 fallback,
   // UI 顯示在地化名稱)。
-  final playlistRepository = PlaylistRepository(isar, backupState);
+  final playlistRepository = PlaylistRepository(db, backupState);
   await playlistRepository.ensureDefaultFavorites();
   await playlistRepository.ensureDefaultRecentlyPlayed();
   await playlistRepository.ensureDefaultReservedPlaylists();
 
   // 替加入 uuid 欄位之前建立的舊書籤補上 uuid。
-  BookmarkRepository(isar, backupState).ensureUuids();
+  await BookmarkRepository(db, backupState).ensureUuids();
 
   runApp(
     ProviderScope(
       overrides: [
         preferencesServiceProvider.overrideWithValue(prefs),
-        isarProvider.overrideWithValue(isar),
+        appDatabaseProvider.overrideWithValue(db),
         firebaseAvailableProvider.overrideWithValue(firebaseAvailable),
       ],
       child: const SeekPlayerApp(),

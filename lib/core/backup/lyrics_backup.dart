@@ -27,24 +27,24 @@ class LyricsBackup implements DomainBackup {
 
   /// 一次性補記,讓下一個同步班次把存量歌詞推上雲端(GoogleDriveBackupService 的
   /// 推送判斷:本機 lyricsModifiedAt 為 null 時不會觸發推送)。
-  void markExistingPending() {
+  Future<void> markExistingPending() async {
     final store = _ref.read(backupStateStoreProvider);
     if (store.lyricsModifiedAt != null) return;
-    if (_ref.read(lyricsRepositoryProvider).getAllSync().isEmpty) return;
+    if ((await _ref.read(lyricsRepositoryProvider).getAll()).isEmpty) return;
     debugPrint('[Backup] 補記存量歌詞為待推送');
     store.markLyricsModified();
   }
 
   @override
-  Map<String, dynamic> encode() =>
-      encodeLyrics(_ref.read(lyricsRepositoryProvider).getAllSync());
+  Future<Map<String, dynamic>> encode() async =>
+      encodeLyrics(await _ref.read(lyricsRepositoryProvider).getAll());
 
   @override
   Future<void> restore(Map<String, dynamic> json) async {
     await _ref
         .read(lyricsRepositoryProvider)
         .restoreFromRemote(decodeLyrics(json));
-    // 歌詞顯示 provider 不走 Isar watch,還原後手動作廢重讀。
+    // 歌詞顯示 provider 不走資料庫的 watch,還原後手動作廢重讀。
     _ref.invalidate(trackLyricsProvider);
   }
 

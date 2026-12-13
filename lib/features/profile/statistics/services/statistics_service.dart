@@ -1,20 +1,27 @@
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:isar_community/isar.dart';
-import 'package:seek_player/core/storage/isar_service.dart';
 import 'package:seek_player/core/backup/backup_state_store.dart';
+import 'package:seek_player/core/storage/app_database.dart';
+import 'package:seek_player/core/storage/app_database_provider.dart';
+import 'package:seek_player/core/storage/entity_companions.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/profile/statistics/models/daily_track_stat_entity.dart';
 import 'package:seek_player/features/profile/statistics/models/period_stat_entity.dart';
 
-/// 聆聽統計：由 Isar 的每日 × 每首歌記錄導出的 view。
+/// 聆聽統計：由資料庫的每日 × 每首歌記錄導出的 view。
 ///
 /// 不存任何總和——累計總量、排行、每日總量皆於讀取時由 [days] 聚合導出，
 /// 本機與雲端結構對稱，不會有「總計與明細對不上」的問題。
 class StatisticsData {
-  const StatisticsData(this.days);
+  const StatisticsData(this.days, [this.months = const []]);
 
   /// 每日 × 每首歌的記錄（依日期升冪）。
   final List<DailyTrackStatEntity> days;
+
+  /// 月粒度 totals（依 period 升冪），與 [days] 同交易維護。只有整份統計
+  /// （[statisticsControllerProvider] 的 state）帶這份資料；[onDay] 等導出
+  /// 的子集為空。
+  final List<PeriodStatEntity> months;
 
   int get totalPlayCount => days.fold(0, (sum, d) => sum + d.playCount);
 
@@ -121,114 +128,160 @@ class DailyTotal {
   final Duration listenTime;
 }
 
+/// 統計的讀寫。整份統計載入後留在記憶體([state]),查詢都由 state 導出;
+/// 寫入先更新 state,再把變動的列寫回資料庫。
+///
+/// 資料庫是非同步的:provider 建立時 state 先是空的,載入完成後才換成實際
+/// 資料。需要完整資料的呼叫端(雲端同步 / 備份)先 `await` [ensureLoaded];
+/// 本類別的寫入方法都會自己等載入完成。
 class StatisticsController extends Notifier<StatisticsData> {
-  Isar get _isar => ref.read(isarProvider);
-  IsarCollection<DailyTrackStatEntity> get _days => _isar.dailyTrackStatEntitys;
-  IsarCollection<PeriodStatEntity> get _periods => _isar.periodStatEntitys;
+  AppDatabase get _db => ref.read(appDatabaseProvider);
+  $DailyTrackStatsTable get _days => _db.dailyTrackStats;
+  $PeriodStatsTable get _periods => _db.periodStats;
+
+  late Future<void> _loaded;
 
   @override
   StatisticsData build() {
-    return _load();
+    _loaded = _load();
+    return const StatisticsData([]);
   }
 
-  StatisticsData _load() =>
-      StatisticsData(_days.where().sortByDay().findAllSync());
+  /// 等資料庫內的統計載入 state。
+  Future<void> ensureLoaded() => _loaded;
+
+  Future<void> _load() async {
+    final days =
+        await (_db.select(_days)..orderBy([
+              (t) => OrderingTerm.asc(t.day),
+              (t) => OrderingTerm.asc(t.id),
+            ]))
+            .get();
+    final months = await (_db.select(
+      _periods,
+    )..orderBy([(t) => OrderingTerm.asc(t.period)])).get();
+    state = StatisticsData(days, months);
+  }
 
   /// 一首曲目開始播放時呼叫。
-  void recordPlay(Track track) => _record(track, playCount: 1);
+  Future<void> recordPlay(Track track) => _record(track, playCount: 1);
 
   /// 累加該曲目當日的聆聽時長（播放期間定期取樣）。
-  void addListenTime(Track track, Duration duration) {
+  Future<void> addListenTime(Track track, Duration duration) async {
     if (duration <= Duration.zero) return;
-    _record(track, listenMs: duration.inMilliseconds);
+    await _record(track, listenMs: duration.inMilliseconds);
   }
 
-  /// 同一個交易內 upsert 兩筆：每曲明細（今天, trackId）與本月 month total
-  /// ——明細與月總量必成對，不會出現只寫一半的狀態。
+  /// 累加兩筆：每曲明細（今天, trackId）與本月 month total，寫回時在同一個
+  /// 交易內——明細與月總量必成對，不會出現只寫一半的狀態。
   /// day total 不另存：day 數據就是明細本身，週/月視圖直接由明細聚合。
-  void _record(Track track, {int playCount = 0, int listenMs = 0}) {
+  ///
+  /// 只把這一筆增量套進 state，不全量重讀（addListenTime 每 5 秒取樣一次）。
+  Future<void> _record(
+    Track track, {
+    int playCount = 0,
+    int listenMs = 0,
+  }) async {
+    await _loaded;
     final now = DateTime.now();
     final today = dayKey(now);
-    late DailyTrackStatEntity entity;
-    _isar.writeTxnSync(() {
-      entity =
-          (_days
-                    .where()
-                    .dayTrackIdEqualTo(today, track.trackId)
-                    .findFirstSync() ??
-                (DailyTrackStatEntity()
-                  ..day = today
-                  ..trackId = track.trackId))
-            ..title = track.title
-            ..playCount += playCount
-            ..listenMs += listenMs;
-      _days.putSync(entity);
-      _bumpMonthSync(monthKey(now), playCount, listenMs);
+
+    final days = [...state.days];
+    // 今天的記錄在升冪清單尾端，從後面找。
+    final i = days.lastIndexWhere(
+      (d) => d.day == today && d.trackId == track.trackId,
+    );
+    final day = DailyTrackStatEntity()
+      ..day = today
+      ..trackId = track.trackId
+      ..title = track.title
+      ..playCount = (i >= 0 ? days[i].playCount : 0) + playCount
+      ..listenMs = (i >= 0 ? days[i].listenMs : 0) + listenMs;
+    if (i >= 0) {
+      days[i] = day;
+    } else {
+      days.add(day); // 新記錄必為今天，接在升冪清單尾端即仍有序
+    }
+
+    final period = monthKey(now);
+    final months = [...state.months];
+    final j = months.indexWhere((m) => m.period == period);
+    final month = PeriodStatEntity()
+      ..period = period
+      ..playCount = (j >= 0 ? months[j].playCount : 0) + playCount
+      ..listenMs = (j >= 0 ? months[j].listenMs : 0) + listenMs;
+    if (j >= 0) {
+      months[j] = month;
+    } else {
+      months
+        ..add(month)
+        ..sort((a, b) => a.period.compareTo(b.period));
+    }
+
+    state = StatisticsData(days, months);
+    ref.read(backupStateStoreProvider).markStatsModified();
+    await _db.transaction(() async {
+      await _putDay(day);
+      await _putMonth(month);
     });
-    _commit(entity);
   }
 
-  /// 累加指定月份 total（須在 writeTxnSync 內呼叫）。
-  void _bumpMonthSync(String period, int playCount, int listenMs) {
-    final entity =
-        _periods.getByPeriodSync(period) ??
-        (PeriodStatEntity()..period = period);
-    _periods.putSync(
-      entity
-        ..playCount += playCount
-        ..listenMs += listenMs,
-    );
+  /// 以 (day, trackId) upsert 一筆明細。
+  Future<void> _putDay(DailyTrackStatEntity day) {
+    final row = day.toCompanion().copyWith(id: const Value.absent());
+    return _db
+        .into(_days)
+        .insert(
+          row,
+          onConflict: DoUpdate((_) => row, target: [_days.day, _days.trackId]),
+        );
+  }
+
+  /// 以 period upsert 一筆月總量。
+  Future<void> _putMonth(PeriodStatEntity month) {
+    final row = month.toCompanion().copyWith(id: const Value.absent());
+    return _db
+        .into(_periods)
+        .insert(
+          row,
+          onConflict: DoUpdate((_) => row, target: [_periods.period]),
+        );
   }
 
   /// 月粒度 totals（依 period 升冪），供備份上傳（`statistics.json` 每月的
-  /// playCount / listenMs，見 StatisticsBackup）。
-  List<PeriodStatEntity> monthlyTotals() =>
-      _periods.where().sortByPeriod().findAllSync();
+  /// playCount / listenMs，見 StatisticsBackup）。呼叫前先 [ensureLoaded]。
+  List<PeriodStatEntity> monthlyTotals() => state.months;
 
-  /// 定向重算：只重算指定日所屬的 month bucket（明細索引範圍查詢聚合後
-  /// upsert 覆寫）。用於「已知哪幾天的明細被批次改動」的場合。
-  void recomputePeriods(Iterable<String> dayKeys) {
-    final months = {for (final d in dayKeys) d.substring(0, 7)};
-    _isar.writeTxnSync(() {
-      for (final month in months) {
-        _putComputedMonthSync(
-          month,
-          _days.filter().dayStartsWith('$month-').findAllSync(),
+  /// 定向重算：只重算指定日所屬的 month bucket（讀資料庫內該月的明細聚合後
+  /// 覆寫，沒有明細的月份歸零），完成後重新載入 state。
+  /// 用於「已知哪幾天的明細被批次改動」的場合。
+  Future<void> recomputePeriods(Iterable<String> dayKeys) async {
+    await _loaded;
+    final periods = {for (final d in dayKeys) d.substring(0, 7)};
+    await _db.transaction(() async {
+      for (final period in periods) {
+        final records = await (_db.select(
+          _days,
+        )..where((t) => t.day.like('$period-%'))).get();
+        await _putMonth(
+          _aggregateMonthTotals(records).firstOrNull ??
+              (PeriodStatEntity()..period = period),
         );
       }
     });
-  }
-
-  /// 以明細聚合結果覆寫單一月份 total（須在 writeTxnSync 內呼叫）。
-  void _putComputedMonthSync(
-    String period,
-    List<DailyTrackStatEntity> records,
-  ) {
-    var playCount = 0;
-    var listenMs = 0;
-    for (final r in records) {
-      playCount += r.playCount;
-      listenMs += r.listenMs;
-    }
-    final entity =
-        _periods.getByPeriodSync(period) ??
-        (PeriodStatEntity()..period = period);
-    _periods.putSync(
-      entity
-        ..playCount = playCount
-        ..listenMs = listenMs,
-    );
+    await _load();
   }
 
   /// 清空本機統計（明細與期間 totals 同交易清空）。
   /// 雲端備份的刪除由呼叫端透過 GoogleDriveBackupService 處理。
-  void reset() {
-    _isar.writeTxnSync(() {
-      _days.clearSync();
-      _periods.clearSync();
-    });
+  Future<void> reset() async {
+    await _loaded;
     state = const StatisticsData([]);
     ref.read(backupStateStoreProvider).markStatsModified();
+    await _db.transaction(() async {
+      await _db.delete(_days).go();
+      await _db.delete(_periods).go();
+    });
   }
 
   /// 還原雲端備份（整份覆寫本機）。
@@ -239,22 +292,33 @@ class StatisticsController extends Notifier<StatisticsData> {
   /// day 數據即明細本身，隨 [entities] 一併落地，兩種情形都不需另外重建。
   ///
   /// 還原不算本機變更：不更新 lastModifiedAt，避免還原後馬上又觸發上傳。
-  void restoreFromRemote(
+  Future<void> restoreFromRemote(
     List<DailyTrackStatEntity> entities, {
     List<PeriodStatEntity>? monthlyTotals,
-  }) {
-    final months = monthlyTotals ?? _aggregateMonthTotals(entities);
-    _isar.writeTxnSync(() {
-      _days.clearSync();
-      // 一天一曲一筆(非 unique index,見 DailyTrackStatEntity.day),
-      // 同 (day, trackId) 以後面那筆為準。
-      _days.putAllSync(
-        {for (final e in entities) (e.day, e.trackId): e}.values.toList(),
-      );
-      _periods.clearSync();
-      _periods.putAllSync(months);
+  }) async {
+    await _loaded;
+    // 一天一曲一筆、一個月一筆（唯一索引），重複的以後面那筆為準。
+    final days = {for (final e in entities) (e.day, e.trackId): e}.values;
+    final months = {
+      for (final m in monthlyTotals ?? _aggregateMonthTotals(days)) m.period: m,
+    }.values;
+    await _db.transaction(() async {
+      await _db.delete(_days).go();
+      await _db.delete(_periods).go();
+      await _db.batch((batch) {
+        // id 是本機列號，不沿用外來的。
+        batch
+          ..insertAll(_days, [
+            for (final d in days)
+              d.toCompanion().copyWith(id: const Value.absent()),
+          ])
+          ..insertAll(_periods, [
+            for (final m in months)
+              m.toCompanion().copyWith(id: const Value.absent()),
+          ]);
+      });
     });
-    state = _load();
+    await _load();
   }
 
   /// 由明細在記憶體單趟聚合出月粒度 totals（v2 還原重建用）。
@@ -289,22 +353,6 @@ class StatisticsController extends Notifier<StatisticsData> {
   static String yearKey(DateTime t) => t.year.toString().padLeft(4, '0');
 
   static String _pad(int n) => n.toString().padLeft(2, '0');
-
-  /// 寫入後把單筆 upsert 增量套進 state，不全量重讀
-  /// （addListenTime 每 5 秒取樣一次，資料量大時全量重讀划不來）。
-  void _commit(DailyTrackStatEntity entity) {
-    final days = [...state.days];
-    final i = days.indexWhere(
-      (d) => d.day == entity.day && d.trackId == entity.trackId,
-    );
-    if (i >= 0) {
-      days[i] = entity;
-    } else {
-      days.add(entity); // 新記錄必為今天，接在升冪清單尾端即仍有序
-    }
-    state = StatisticsData(days);
-    ref.read(backupStateStoreProvider).markStatsModified();
-  }
 }
 
 final statisticsControllerProvider =

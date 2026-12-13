@@ -15,7 +15,7 @@ class _FakeMusicLibrary extends MusicLibrary {
   Future<List<Track>> build() async => const [];
 }
 
-/// 測試不開 Isar:一次性遷移視為已完成,不蓋 loading。
+/// 測試不開資料庫:一次性遷移視為已完成,不蓋 loading。
 class _DoneMigration extends TrackEntityMigration {
   @override
   TrackEntityMigrationStatus build() => TrackEntityMigrationStatus.done;
@@ -32,7 +32,7 @@ void main() {
           preferencesServiceProvider.overrideWithValue(prefs),
           musicLibraryProvider.overrideWith(_FakeMusicLibrary.new),
           trackEntityMigrationProvider.overrideWith(_DoneMigration.new),
-          // 播放紀錄取自 Isar 統計,測試不開 Isar,回傳空結果。
+          // 播放紀錄取自資料庫的統計,測試不開資料庫,回傳空結果。
           trackPlayStatsProvider.overrideWithValue(const {}),
         ],
         child: const SeekPlayerApp(),

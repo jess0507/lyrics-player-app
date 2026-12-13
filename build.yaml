@@ -1,0 +1,11 @@
+# build_runner 設定。產生指令:dart run build_runner build --delete-conflicting-outputs
+targets:
+  $default:
+    builders:
+      # drift 只處理資料庫類別與資料表定義所在的檔案。
+      # lib/core/storage/legacy_isar/ 下的 *.isar.dart 是凍結的 Isar 產物,不重新產生。
+      drift_dev:
+        generate_for:
+          - lib/core/storage/app_database.dart
+          - lib/core/storage/app_database_tables.dart
+          - lib/core/storage/app_database_converters.dart

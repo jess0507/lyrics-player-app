@@ -95,7 +95,7 @@ class MediaStoreMusicSource implements MusicLibrarySource {
   /// mtime 都沒變就沿用,其餘(新檔、內容變動)讀全檔重算;計算期間更新
   /// [libraryHashProgressProvider],讓 UI 顯示「更新音樂庫」進度。
   Future<Map<String, String>> _resolveTrackIds(List<SongModel> songs) async {
-    final existing = _ref
+    final existing = await _ref
         .read(trackRepositoryProvider)
         .findAllByPath(songs.map((s) => s.data));
     final result = <String, String>{};

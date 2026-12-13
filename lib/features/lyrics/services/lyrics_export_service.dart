@@ -20,7 +20,9 @@ class LyricsExportService {
     required String trackId,
     required String title,
   }) async {
-    final entity = _ref.read(lyricsRepositoryProvider).findByTrackId(trackId);
+    final entity = await _ref
+        .read(lyricsRepositoryProvider)
+        .findByTrackId(trackId);
     if (entity == null || entity.content.isEmpty) return false;
 
     final path = await FilePickerGuard.run(

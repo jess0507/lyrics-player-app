@@ -16,7 +16,7 @@ final trackCoverColorProvider = FutureProvider.family<Color?, String>((
   trackId,
 ) async {
   final repo = ref.watch(trackCoverRepositoryProvider);
-  final entity = repo.findByTrackId(trackId);
+  final entity = await repo.findByTrackId(trackId);
   if (entity == null) return null;
   final cached = entity.coverColorValue;
   if (cached != null) return Color(cached);

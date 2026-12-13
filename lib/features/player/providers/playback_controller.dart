@@ -143,13 +143,13 @@ class PlaybackController {
       } catch (e, s) {
         reportError(e, s, reason: 'PlaybackController 通知列封面解析失敗');
       }
+      final lastPlayedId = await ref
+          .read(playlistRepositoryProvider)
+          .lastPlayedTrackId();
       // 等待期間使用者已自行播放,就不要蓋掉他的佇列。
       if (_playRequests > 0) return;
       _queue = List.unmodifiable(tracks);
       _preloaded = true;
-      final lastPlayedId = ref
-          .read(playlistRepositoryProvider)
-          .lastPlayedTrackIdSync();
       final lastIndex = lastPlayedId == null
           ? -1
           : tracks.indexWhere((t) => t.trackId == lastPlayedId);

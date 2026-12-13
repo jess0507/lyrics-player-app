@@ -17,7 +17,7 @@ import 'package:seek_player/shared/widgets/empty_state_view.dart';
 import 'package:seek_player/shared/widgets/rescan_button.dart';
 import 'package:seek_player/shared/widgets/track_list_tile.dart';
 
-/// 本地音樂的曲目清單(不含頂欄):內容即裝置音樂庫的曲目,不落地 Isar、不參與
+/// 本地音樂的曲目清單(不含頂欄):內容即裝置音樂庫的曲目,不落地資料庫、不參與
 /// 同步,直接由 music library 衍生。唯讀 — 不可新增 / 移除 / 手動調整順序,
 /// 僅能下拉重新掃描、逐首播放與開啟曲目操作選單(加入清單、檢視資訊)。
 /// 依 localMusicSortProvider 記下的排序顯示,全部曲目與每個資料夾各記各的;

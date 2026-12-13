@@ -1,5 +1,5 @@
 /// 內部統一歌詞模型。四種來源格式(LRC / SRT / VTT / TXT)都收斂到這裡,
-/// 顯示計畫(`lyrics-display.md`)亦 import 本檔。純資料類,不依賴 Isar。
+/// 顯示計畫(`lyrics-display.md`)亦 import 本檔。純資料類,不依賴資料庫。
 class Lyrics {
   const Lyrics({required this.lines, required this.synced});
 

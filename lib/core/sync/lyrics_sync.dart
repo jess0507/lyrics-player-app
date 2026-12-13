@@ -35,16 +35,16 @@ class LyricsSync {
 
   /// 一次性補記,讓下一個同步班次把存量歌詞推上雲端(SyncService 的
   /// _shouldPush:本機 lyricsModifiedAt 為 null 時不會觸發推送)。
-  void markExistingPending() {
+  Future<void> markExistingPending() async {
     if (_store.lyricsModifiedAt != null) return;
-    if (_ref.read(lyricsRepositoryProvider).getAllSync().isEmpty) return;
+    if ((await _ref.read(lyricsRepositoryProvider).getAll()).isEmpty) return;
     debugPrint('[Sync] 補記存量歌詞為待推送');
     _store.markLyricsModified();
   }
 
   /// 本機是否有歌詞。
-  bool hasLocalData() =>
-      _ref.read(lyricsRepositoryProvider).getAllSync().isNotEmpty;
+  Future<bool> hasLocalData() async =>
+      (await _ref.read(lyricsRepositoryProvider).getAll()).isNotEmpty;
 
   /// 雲端 `backupLyrics` 子集合是否非空。
   Future<bool> hasRemoteData(
@@ -55,7 +55,7 @@ class LyricsSync {
   /// 歌詞全量推送 [userDoc] 的 `backupLyrics` 子集合:先刪本機沒有的雲端
   /// 文件,再整批重寫本機所有歌詞。
   Future<void> push(DocumentReference<Map<String, dynamic>> userDoc) async {
-    final local = _ref.read(lyricsRepositoryProvider).getAllSync();
+    final local = await _ref.read(lyricsRepositoryProvider).getAll();
     final col = userDoc.collection(collectionName);
     final cloudIds = (await col.get()).docs.map((d) => d.id).toSet();
 
@@ -107,7 +107,7 @@ class LyricsSync {
     await _ref
         .read(lyricsRepositoryProvider)
         .restoreFromRemote(await _fetchRemote(userDoc));
-    // 歌詞顯示 provider 不走 Isar watch,還原後手動作廢重讀。
+    // 歌詞顯示 provider 不走資料庫的 watch,還原後手動作廢重讀。
     _ref.invalidate(trackLyricsProvider);
   }
 
@@ -115,7 +115,7 @@ class LyricsSync {
   Future<void> merge(DocumentReference<Map<String, dynamic>> userDoc) async {
     final remote = await _fetchRemote(userDoc);
     final repo = _ref.read(lyricsRepositoryProvider);
-    await repo.restoreFromRemote(mergeLyrics(repo.getAllSync(), remote));
+    await repo.restoreFromRemote(mergeLyrics(await repo.getAll(), remote));
     _ref.invalidate(trackLyricsProvider);
   }
 
@@ -126,9 +126,9 @@ class LyricsSync {
   ) async {
     final docs = await userDoc.collection(collectionName).get();
     final entities = docs.toLyricsEntities();
-    final available = _ref.read(trackRepositoryProvider).availableTrackIds([
-      for (final e in entities) e.trackId,
-    ]);
+    final available = await _ref
+        .read(trackRepositoryProvider)
+        .availableTrackIds([for (final e in entities) e.trackId]);
     return [
       for (final e in entities)
         if (available.contains(e.trackId)) e,

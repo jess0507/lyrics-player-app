@@ -1,14 +1,27 @@
-import 'package:isar_community/isar.dart';
+import 'package:seek_player/core/storage/unsaved_id.dart';
 import 'package:seek_player/features/tools/models/track_sort.dart';
-
-part 'playlist_entity.g.dart';
 
 /// 一個使用者播放清單。曲目以 trackId(音檔全檔 SHA-256)的有序清單保存;
 /// 顯示時再回 music library 解析成 [Track]。
 /// 隨 Google Drive 備份連結備份至使用者的 Drive `playlists.json`(見 GoogleDriveBackupService)。
-@collection
 class PlaylistEntity {
-  Id id = Isar.autoIncrement;
+  PlaylistEntity();
+
+  /// drift 讀出資料列時使用(見 AppDatabase 的 `@UseRowClass`)。
+  PlaylistEntity.fromRow({
+    required this.id,
+    required this.name,
+    required this.trackIds,
+    required this.createdAt,
+    required this.isFavorites,
+    required this.isRecentlyPlayed,
+    required this.recentlyPlayed,
+    required this.lastPlayedAt,
+    required this.sortField,
+    required this.sortDescending,
+  });
+
+  int id = unsavedId;
 
   /// 清單名稱。「我的最愛」此欄僅作 fallback,UI 以 [isFavorites] 顯示在地化名稱。
   late String name;
@@ -20,13 +33,11 @@ class PlaylistEntity {
   late DateTime createdAt;
 
   /// 預設「我的最愛」清單:每裝置唯一、不可刪除 / 改名,永遠排在最前。
-  @Index()
   bool isFavorites = false;
 
   /// 預設「最近播放」清單:每裝置唯一、不可編輯,由播放行為自動維護
   /// (見 [PlaylistRepository.recordRecentlyPlayed]),僅能整份清除。
   /// 曲目與播放時間記在 [recentlyPlayed],[trackIds] 此清單不使用。
-  @Index()
   bool isRecentlyPlayed = false;
 
   /// 「最近播放」清單專用:依播放時間新到舊排序,同曲重播會移到最前面。
@@ -45,7 +56,6 @@ class PlaylistEntity {
 
   /// 詳細頁要套用的排序:有紀錄用紀錄,否則依清單順序。紀錄的欄位不在
   /// 播放清單的排序選項內時也回清單順序。
-  @ignore
   TrackSort get sort {
     const fallback = TrackSort(field: TrackSortField.custom);
     final stored = TrackSort.fromStored(
@@ -74,7 +84,7 @@ abstract final class SystemPlaylistIds {
   static const bookmarks = -2;
 }
 
-/// 系統清單的辨識(不進 Isar schema)。
+/// 系統清單的辨識(不是資料表欄位)。
 extension PlaylistEntitySystem on PlaylistEntity {
   /// 預設「有歌詞」清單:以保留 id 辨識,不可刪除 / 改名。
   bool get isWithLyrics => id == SystemPlaylistIds.withLyrics;
@@ -89,7 +99,6 @@ extension PlaylistEntitySystem on PlaylistEntity {
 }
 
 /// 「最近播放」單筆紀錄:曲目與播放當下時間。
-@embedded
 class RecentlyPlayedEntry {
   /// 曲目身份 trackId(音檔全檔 SHA-256)。
   late String trackId;

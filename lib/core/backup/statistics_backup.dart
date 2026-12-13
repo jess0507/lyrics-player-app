@@ -27,14 +27,19 @@ class StatisticsBackup implements DomainBackup {
       _ref.read(backupStateStoreProvider).statsModifiedAt;
 
   @override
-  Map<String, dynamic> encode() => encodeStatistics(
-    _ref.read(statisticsControllerProvider).days,
-    _ref.read(statisticsControllerProvider.notifier).monthlyTotals(),
-  );
+  Future<Map<String, dynamic>> encode() async {
+    final controller = _ref.read(statisticsControllerProvider.notifier);
+    // 統計是非同步載入記憶體的,等載入完成才讀,否則會把空資料備份上去。
+    await controller.ensureLoaded();
+    return encodeStatistics(
+      _ref.read(statisticsControllerProvider).days,
+      controller.monthlyTotals(),
+    );
+  }
 
   @override
   Future<void> restore(Map<String, dynamic> json) async {
-    _ref
+    await _ref
         .read(statisticsControllerProvider.notifier)
         .restoreFromRemote(
           decodeDailyStats(json),

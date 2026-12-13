@@ -14,7 +14,9 @@ class TrackAudioResolver {
 
   /// 解析 [trackId] 對應的音檔路徑;找不到或檔案已不存在回 null。
   Future<String?> resolve(String trackId) async {
-    final entity = _ref.read(trackRepositoryProvider).findByTrackId(trackId);
+    final entity = await _ref
+        .read(trackRepositoryProvider)
+        .findByTrackId(trackId);
     final path = entity?.path;
     if (path != null && File(path).existsSync()) return path;
     debugPrint('[TrackAudioResolver] 找不到 trackId=$trackId 對應音檔');

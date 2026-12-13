@@ -10,7 +10,9 @@ final trackCoverProvider = FutureProvider.family<File?, String>((
   ref,
   trackId,
 ) async {
-  final entity = ref.watch(trackCoverRepositoryProvider).findByTrackId(trackId);
+  final entity = await ref
+      .watch(trackCoverRepositoryProvider)
+      .findByTrackId(trackId);
   if (entity == null) return null;
   final file = File(entity.coverImagePath!);
   return file.existsSync() ? file : null;

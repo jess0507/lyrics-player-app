@@ -3,40 +3,35 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:isar_community/isar.dart';
 
-import 'package:seek_player/core/storage/isar_service.dart';
+import 'package:seek_player/core/storage/app_database.dart';
+import 'package:seek_player/core/storage/app_database_provider.dart';
+import 'package:seek_player/core/storage/entity_companions.dart';
 import 'package:seek_player/features/cover/providers/track_cover_color_provider.dart';
 import 'package:seek_player/features/cover/services/track_cover_repository.dart';
 import 'package:seek_player/features/music_list/models/track_entity.dart';
 
-import '../../helpers/isar_test_core.dart';
+import '../../helpers/test_database.dart';
 import '../../helpers/test_image.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Directory tempDir;
-  late Isar isar;
+  late AppDatabase db;
   late ProviderContainer container;
-
-  setUpAll(initializeIsarCoreForTest);
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('cover_color_provider');
-    isar = await Isar.open(
-      [TrackEntitySchema],
-      directory: tempDir.path,
-      name: 'test',
-    );
+    db = openTestDatabase();
     container = ProviderContainer(
-      overrides: [isarProvider.overrideWithValue(isar)],
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
     );
   });
 
   tearDown(() async {
     container.dispose();
-    await isar.close();
+    await db.close();
     await tempDir.delete(recursive: true);
   });
 
@@ -47,19 +42,20 @@ void main() {
     String trackId, {
     required String imagePath,
     int? colorValue,
-  }) => isar.writeTxn(
-    () => isar.trackEntitys.putByPath(
-      TrackEntity()
-        ..path = '/music/$trackId.mp3'
-        ..trackId = trackId
-        ..sizeBytes = 0
-        ..modifiedMs = 0
-        ..coverImagePath = imagePath
-        ..coverColorValue = colorValue
-        ..addedAt = DateTime(2026)
-        ..updatedAt = DateTime(2026),
-    ),
-  );
+  }) => db
+      .into(db.tracks)
+      .insert(
+        (TrackEntity()
+              ..path = '/music/$trackId.mp3'
+              ..trackId = trackId
+              ..sizeBytes = 0
+              ..modifiedMs = 0
+              ..coverImagePath = imagePath
+              ..coverColorValue = colorValue
+              ..addedAt = DateTime(2026)
+              ..updatedAt = DateTime(2026))
+            .toCompanion(),
+      );
 
   Future<Color?> readColor(String trackId) =>
       container.read(trackCoverColorProvider(trackId).future);
@@ -86,7 +82,7 @@ void main() {
     final color = await readColor('t2');
 
     expect(color, isNotNull);
-    final cached = repo().findByTrackId('t2')!.coverColorValue;
+    final cached = (await repo().findByTrackId('t2'))!.coverColorValue;
     expect(cached, isNotNull);
     expect(cached, color!.toARGB32());
   });
@@ -95,6 +91,6 @@ void main() {
     await insertTrack('t3', imagePath: '${tempDir.path}/gone.png');
 
     expect(await readColor('t3'), isNull);
-    expect(repo().findByTrackId('t3')!.coverColorValue, isNull);
+    expect((await repo().findByTrackId('t3'))!.coverColorValue, isNull);
   });
 }

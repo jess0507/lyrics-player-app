@@ -23,17 +23,17 @@ class NotificationArtworkResolver {
 
   /// 回傳 trackId → artUri;查無封面的曲目不會出現在結果中。
   Future<Map<String, Uri>> resolve(List<Track> tracks) async {
+    final customPaths = await _covers.coverPathsByTrackId();
     final result = <String, Uri>{};
     for (final t in tracks) {
-      final uri = _resolveOne(t);
+      final uri = _resolveOne(t, customPaths[t.trackId]);
       if (uri != null) result[t.trackId] = uri;
     }
     return result;
   }
 
-  Uri? _resolveOne(Track track) {
-    final custom = _covers.findByTrackId(track.trackId);
-    if (custom != null) return Uri.file(custom.coverImagePath!);
+  Uri? _resolveOne(Track track, String? customPath) {
+    if (customPath != null) return Uri.file(customPath);
 
     final albumId = track.albumId;
     if (albumId == null) return null;

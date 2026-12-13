@@ -71,7 +71,7 @@ class CoverImportService {
     await dest.writeAsBytes(bytes, flush: true);
 
     final repo = _ref.read(trackCoverRepositoryProvider);
-    final oldPath = repo.findByTrackId(trackId)?.coverImagePath;
+    final oldPath = (await repo.findByTrackId(trackId))?.coverImagePath;
 
     // 設定當下即算好主色並一併存入,讓播放頁切到本曲時可直接取用。
     final color = await extractCoverColor(dest);
@@ -93,7 +93,7 @@ class CoverImportService {
   /// 移除 [trackId] 的自訂封面(刪圖檔 + 紀錄)。
   Future<void> removeForTrack(String trackId) async {
     final repo = _ref.read(trackCoverRepositoryProvider);
-    await _deleteOldFile(repo.findByTrackId(trackId)?.coverImagePath);
+    await _deleteOldFile((await repo.findByTrackId(trackId))?.coverImagePath);
     await repo.clearCover(trackId);
     _ref.invalidate(trackCoverProvider(trackId));
     _ref.invalidate(trackCoverColorProvider(trackId));
@@ -103,7 +103,7 @@ class CoverImportService {
   /// 造成卡頓。載入音樂後 fire-and-forget 呼叫;best-effort,單張失敗略過。
   Future<void> backfillMissingColors() async {
     final repo = _ref.read(trackCoverRepositoryProvider);
-    for (final entity in repo.findMissingColor()) {
+    for (final entity in await repo.findMissingColor()) {
       final file = File(entity.coverImagePath!);
       if (!file.existsSync()) continue;
       final color = await extractCoverColor(file);

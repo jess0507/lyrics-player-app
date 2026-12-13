@@ -49,7 +49,9 @@ class TrackHashService {
   /// 算 [lines](實際送對時的歌詞行)的 SHA-256 並記到 [trackId] 的 TrackEntity。
   String lyricsSha256(String trackId, List<String> lines) {
     final hash = lyricsLinesSha256(lines);
-    _ref.read(trackRepositoryProvider).setLyricsSha256(trackId, hash);
+    unawaited(
+      _ref.read(trackRepositoryProvider).setLyricsSha256(trackId, hash),
+    );
     return hash;
   }
 }

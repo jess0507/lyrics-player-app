@@ -1,6 +1,9 @@
+// 凍結的 Isar schema:只供 Isar → drift 一次性匯入讀取舊資料,欄位不可再更動
+// (對應的 *.isar.dart 是 isar_community_generator 3.3.2 產生的 *.g.dart 改名而來,
+// generator 已移除;不叫 .g.dart 是避免被 build_runner 當成自己的產物清掉)。
 import 'package:isar_community/isar.dart';
 
-part 'track_fingerprint_entity.g.dart';
+part 'track_fingerprint_entity.isar.dart';
 
 /// 一個本機音訊檔的內容指紋快取(路徑 -> hash)。
 ///
@@ -8,7 +11,6 @@ part 'track_fingerprint_entity.g.dart';
 /// 避免每次掃描都重讀檔案內容(TrackFingerprintService,已移除)。
 /// 已由 TrackEntity.trackId 取代(指紋機制已移除),只保留給 TrackEntityMigration 讀取舊資料。
 /// schema 仍須留在 openIsar() 的清單內(見 isar_service.dart)。
-@Deprecated('改用 TrackEntity;僅供 TrackEntityMigration 讀取舊資料')
 @collection
 class TrackFingerprintEntity {
   Id id = Isar.autoIncrement;

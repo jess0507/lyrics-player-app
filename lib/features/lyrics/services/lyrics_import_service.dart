@@ -28,7 +28,7 @@ class LyricsImportException implements Exception {
       '${message == null ? '' : ', $message'})';
 }
 
-/// 手動匯入歌詞:SAF 選檔 → 大小上限 → 解碼 → 試 parse 驗證 → 存 Isar;
+/// 手動匯入歌詞:SAF 選檔 → 大小上限 → 解碼 → 試 parse 驗證 → 存資料庫;
 /// 或由 [importFromText] 直接存入使用者貼上的文字。
 /// 入口由顯示計畫提供(播放頁歌詞視圖的空狀態按鈕)。
 class LyricsImportService {
@@ -102,7 +102,7 @@ class LyricsImportService {
     );
   }
 
-  /// 試 parse 驗證後存 Isar,並 invalidate [trackLyricsProvider] 讓視圖重讀。
+  /// 試 parse 驗證後存資料庫,並 invalidate [trackLyricsProvider] 讓視圖重讀。
   Future<void> _save({
     required String trackId,
     required String title,

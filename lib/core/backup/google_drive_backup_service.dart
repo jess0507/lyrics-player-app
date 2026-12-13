@@ -55,7 +55,7 @@ class GoogleDriveBackupService {
   BackupBusyController get _busy => ref.read(backupBusyProvider.notifier);
 
   void _init() {
-    ref.read(lyricsBackupProvider).markExistingPending();
+    unawaited(ref.read(lyricsBackupProvider).markExistingPending());
 
     // 啟動只負責取回 session 讓狀態轉為 DriveLinked,不自動同步。
     unawaited(_link.restoreSession());
@@ -217,7 +217,7 @@ class GoogleDriveBackupService {
         continue;
       }
       try {
-        final bytes = utf8.encode(jsonEncode(domain.encode()));
+        final bytes = utf8.encode(jsonEncode(await domain.encode()));
         await _client.upload(
           name: domain.fileName,
           bytes: Uint8List.fromList(bytes),

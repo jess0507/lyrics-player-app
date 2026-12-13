@@ -1,28 +1,42 @@
-import 'package:isar_community/isar.dart';
-
-part 'track_entity.g.dart';
+import 'package:seek_player/core/storage/unsaved_id.dart';
 
 /// 一個實體音訊檔一筆,以 [path] 為唯一鍵;曲目身份是 [trackId]。
 ///
 /// [trackId] = 音檔全檔內容 SHA-256:歌詞、統計、播放清單、雲端同步、AI 歌詞
 /// 任務都以它關聯。內容相同的多個檔案共用同一個 trackId(各自一筆 entity)。
-/// [id] 只是 Isar 主鍵,不對外使用、不存進任何關聯欄位。
+/// [id] 只是資料表主鍵,不對外使用、不存進任何關聯欄位。
 ///
-/// 寫入一律用產生的 `putByPath`(同 path 已存在時更新該筆、保留原 id)。
-/// `putByIndex` 是整筆覆寫,更新時必須先 `getByPath` 讀出舊的那筆、
-/// 在上面改欄位再寫回,否則 [addedAt]、封面等沒帶到的欄位會被蓋掉。
-/// 唯一索引刻意不加 `replace`:誤用一般 `put()` 時直接報錯,而不是換新 id。
-@collection
+/// 寫入一律走 TrackRepository:同 path 已存在時讀出舊的那筆、在上面改欄位
+/// 再寫回(保留原 id、[addedAt]、封面等沒帶到的欄位)。
 class TrackEntity {
-  Id id = Isar.autoIncrement;
+  TrackEntity();
+
+  /// drift 讀出資料列時使用(見 AppDatabase 的 `@UseRowClass`)。
+  TrackEntity.fromRow({
+    required this.id,
+    required this.path,
+    required this.trackId,
+    required this.sizeBytes,
+    required this.modifiedMs,
+    required this.title,
+    required this.artist,
+    required this.album,
+    required this.albumId,
+    required this.durationMs,
+    required this.coverImagePath,
+    required this.coverColorValue,
+    required this.lyricsSha256,
+    required this.addedAt,
+    required this.updatedAt,
+  });
+
+  int id = unsavedId;
 
   /// 實際讀檔用的路徑(MediaStore `_data` 絕對路徑);實體檔案的唯一鍵。
-  @Index(unique: true)
   late String path;
 
   /// 曲目身份:音檔全檔內容 SHA-256(64 碼小寫 hex),與後端同一個定義。
   /// 掃描時算好才寫入;[path] / [sizeBytes] / [modifiedMs] 變動時重算。
-  @Index(type: IndexType.hash)
   late String trackId;
 
   /// metadata 快取失效判斷:兩者皆未變就不重讀 metadata。

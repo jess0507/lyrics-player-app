@@ -21,7 +21,7 @@ class SettingsBackup implements DomainBackup {
       _ref.read(backupStateStoreProvider).settingModifiedAt;
 
   @override
-  Map<String, dynamic> encode() =>
+  Future<Map<String, dynamic>> encode() async =>
       _ref.read(settingsControllerProvider).toRemoteMap();
 
   @override

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:seek_player/core/backup/backup_state_store.dart';
+import 'package:seek_player/core/storage/app_database_provider.dart';
 import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
 import 'package:seek_player/features/lyrics/background/lyrics_background_running.dart';
 // 靜態參照背景進入點,確保其所在 library 被納入 AOT 編譯
@@ -131,13 +132,20 @@ class LyricsBackgroundRunner {
       '${event.stepName != null ? ' step=${event.stepName}' : ''}'
       '${event.errorName != null ? ' error=${event.errorName}' : ''}',
     );
+    if (event.type != LyricsBackgroundEventType.step) {
+      // 背景 isolate 用自己的資料庫連線寫入,這一邊的 watch() 收不到通知:
+      // 任務結束(成功 / 失敗 / 取消都會動到歌詞的 jobId 或內容)時手動標記,
+      // 讓監聽歌詞 / 曲目的查詢重讀。
+      final db = _ref.read(appDatabaseProvider);
+      db.markTablesUpdated([db.trackLyrics, db.tracks]);
+    }
     switch (event.type) {
       case LyricsBackgroundEventType.step:
         final step = event.stepName;
         if (step != null) _active?.onStep?.call(step);
       case LyricsBackgroundEventType.done:
         // 不論任務是否由本 app instance 發起都要刷新:結果已由背景
-        // isolate 寫入 Isar,這裡讓 UI 重讀並標記歌詞待推(回前景時備份)。
+        // isolate 寫入資料庫,這裡讓 UI 重讀並標記歌詞待推(回前景時備份)。
         _ref.invalidate(trackLyricsProvider(event.trackId));
         _ref.read(backupStateStoreProvider).markLyricsModified();
         _complete(const LyricsBackgroundResult(LyricsBackgroundStatus.success));

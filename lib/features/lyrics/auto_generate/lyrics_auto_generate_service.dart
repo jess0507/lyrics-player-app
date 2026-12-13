@@ -65,7 +65,7 @@ class LyricsAutoGenerateException implements Exception {
 /// 歌詞自動產生:讀本機音訊 → 壓縮 → 上傳 GCS → 呼叫 `generate_lyrics`
 /// callable。後端把工作丟進 Cloud Tasks 後**立刻回應,不等轉寫完成**——
 /// `generate` 成功返回只代表「已送出背景處理」,**不保證歌詞已經產生完成**。
-/// 本方法只負責壓縮 / 上傳 / 呼叫 callable 這段,不碰本機 Isar 也不管
+/// 本方法只負責壓縮 / 上傳 / 呼叫 callable 這段,不碰本機資料庫也不管
 /// Firestore 是否已有現成快照;把結果寫回本機統一交給
 /// [LyricsPendingSyncService] 處理——呼叫端(見
 /// `LyricsAutoGenerateController.run`)必須在呼叫本方法**之前**就把

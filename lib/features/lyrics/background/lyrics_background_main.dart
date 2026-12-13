@@ -8,7 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:seek_player/core/crash_reporter.dart';
-import 'package:seek_player/core/storage/isar_service.dart';
+import 'package:seek_player/core/storage/app_database.dart';
+import 'package:seek_player/core/storage/app_database_provider.dart';
 import 'package:seek_player/core/storage/preferences_service.dart';
 import 'package:seek_player/firebase_options.dart';
 import 'package:seek_player/features/lyrics/auto_generate/lyrics_auto_generate_service.dart';
@@ -17,7 +18,7 @@ import 'package:seek_player/features/lyrics/background/lyrics_background_protoco
 
 /// LyricsBackgroundService(Android 前景服務)專用的 Dart 進入點:
 /// 服務建立獨立 FlutterEngine 後執行本函式,在背景 isolate 重建
-/// Firebase / Isar / Riverpod 環境並跑歌詞 pipeline,app 從最近工作列
+/// Firebase / 資料庫 / Riverpod 環境並跑歌詞 pipeline,app 從最近工作列
 /// 滑掉也不中斷(process 由前景服務保活,main isolate 死掉不影響)。
 ///
 /// 與 main isolate 的溝通見 [lyrics_background_protocol.dart] 的說明。
@@ -45,7 +46,7 @@ Future<void> lyricsBackgroundMain() async {
     String? activeTitle,
   }) {
     // main isolate 不在(app 已被滑掉)時 port 查無,靜默略過;
-    // 結果已寫入 Isar,下次開 app 自然讀到。
+    // 結果已寫入資料庫,下次開 app 自然讀到。
     IsolateNameServer.lookupPortByName(lyricsBackgroundPortName)?.send(
       LyricsBackgroundEvent(
         type: type,
@@ -92,12 +93,14 @@ Future<void> lyricsBackgroundMain() async {
   debugPrint('[LyricsBg] auth uid=${FirebaseAuth.instance.currentUser?.uid}');
 
   final prefs = await PreferencesService.create();
-  final isar = await openIsar();
-  debugPrint('[LyricsBg] Isar 已開啟,開始執行 pipeline');
+  // 本 isolate 自己的一條資料庫連線(與 main isolate 共用同一個檔案,
+  // 見 openAppDatabase)。
+  final db = await openAppDatabase();
+  debugPrint('[LyricsBg] 資料庫已開啟,開始執行 pipeline');
   final container = ProviderContainer(
     overrides: [
       preferencesServiceProvider.overrideWithValue(prefs),
-      isarProvider.overrideWithValue(isar),
+      appDatabaseProvider.overrideWithValue(db),
     ],
   );
 
@@ -167,6 +170,7 @@ Future<void> lyricsBackgroundMain() async {
     emit(LyricsBackgroundEventType.error, errorName: 'unknown');
   } finally {
     container.dispose();
+    await db.close();
     // 取消流程可能已請 stop、服務已收掉,channel 呼叫失敗屬預期。
     try {
       await channel.invokeMethod<void>('stop', {

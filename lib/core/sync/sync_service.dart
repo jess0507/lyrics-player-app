@@ -77,8 +77,8 @@ class SyncService {
       debugPrint('[Sync] Firebase 不可用,停用同步');
       return;
     }
-    _lyricsSync.markExistingPending();
-    _bookmarksSync.markExistingPending();
+    unawaited(_lyricsSync.markExistingPending());
+    unawaited(_bookmarksSync.markExistingPending());
 
     final lifecycle = AppLifecycleListener(
       onResume: () {
@@ -93,7 +93,7 @@ class SyncService {
   }
 
   /// 冷啟動跑一次上傳檢查。冷啟動不會觸發上面的 onResume:main() 在
-  /// runApp 前要等 Firebase / Isar 等初始化,本服務建立時 App 早已是
+  /// runApp 前要等 Firebase / 資料庫等初始化,本服務建立時 App 早已是
   /// resumed,AppLifecycleListener 以當下狀態為初值,不會再通知。
   /// 等 Firebase Auth 還原登入狀態的第一個事件,未登入就略過。
   Future<void> _syncOnLaunch() async {
@@ -141,13 +141,14 @@ class SyncService {
 
       final local = {
         SyncDomain.settings: ref.read(settingsSyncProvider).hasLocalData(),
-        SyncDomain.playlists: ref.read(playlistsSyncProvider).hasLocalData(),
-        SyncDomain.statistics: () {
-          ref.read(statisticsSyncProvider).ensureMigrated();
-          return ref.read(statisticsSyncProvider).hasLocalData();
-        }(),
-        SyncDomain.lyrics: _lyricsSync.hasLocalData(),
-        SyncDomain.bookmarks: _bookmarksSync.hasLocalData(),
+        SyncDomain.playlists: await ref
+            .read(playlistsSyncProvider)
+            .hasLocalData(),
+        SyncDomain.statistics: await ref
+            .read(statisticsSyncProvider)
+            .hasLocalData(),
+        SyncDomain.lyrics: await _lyricsSync.hasLocalData(),
+        SyncDomain.bookmarks: await _bookmarksSync.hasLocalData(),
       };
       final remote = {
         SyncDomain.settings: await ref
@@ -294,7 +295,7 @@ class SyncService {
   }
 
   Future<void> _maybeUpload(String uid) async {
-    ref.read(statisticsSyncProvider).ensureMigrated();
+    await ref.read(statisticsSyncProvider).ensureLoaded();
     final timestamps = (await _settingDoc(uid).get()).data() ?? const {};
     final settingChanged = _shouldPush(
       remote: _remoteAt(timestamps, 'settingUpdatedAt'),

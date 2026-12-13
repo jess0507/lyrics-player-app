@@ -28,10 +28,10 @@ class AudioDurationProbe {
       reportError(e, s, reason: '量測歌詞任務音訊長度失敗,改用媒體庫長度');
     }
 
-    final durationMs = _ref
+    final entity = await _ref
         .read(trackRepositoryProvider)
-        .findByTrackId(trackId)
-        ?.durationMs;
+        .findByTrackId(trackId);
+    final durationMs = entity?.durationMs;
     if (durationMs != null && durationMs > 0) return durationMs / 1000;
     return null;
   }

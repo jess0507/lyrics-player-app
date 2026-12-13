@@ -6,7 +6,7 @@ import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
 
 /// 播放清單與 `user/{uid}/playlist` 子集合(一份清單一份文件,docId 為本機
-/// Isar id)的推送與還原(SyncService 調度)。
+/// 本機列 id)的推送與還原(SyncService 調度)。
 class PlaylistsSync {
   PlaylistsSync(this._ref);
 
@@ -15,7 +15,7 @@ class PlaylistsSync {
   /// 全量推送 [userDoc] 的 `playlist` 子集合:先刪本機沒有的雲端清單文件,
   /// 再整批重寫本機所有清單。完整快照語意(last-write-wins,不合併)。
   Future<void> push(DocumentReference<Map<String, dynamic>> userDoc) async {
-    final playlists = _ref.read(playlistRepositoryProvider).getAllSync();
+    final playlists = await _ref.read(playlistRepositoryProvider).getAll();
     final col = userDoc.collection('playlist');
     final cloudIds = (await col.get()).docs.map((d) => d.id).toSet();
     final localIds = {for (final p in playlists) '${p.id}'};
@@ -61,10 +61,10 @@ class PlaylistsSync {
   }
 
   /// 本機是否有使用者資料(預設的空系統清單不算,見 [_hasUserContent])。
-  bool hasLocalData() => _ref
-      .read(playlistRepositoryProvider)
-      .getAllSync()
-      .any((p) => p._hasUserContent);
+  Future<bool> hasLocalData() async =>
+      (await _ref.read(playlistRepositoryProvider).getAll()).any(
+        (p) => p._hasUserContent,
+      );
 
   /// 雲端 `playlist` 子集合是否有使用者資料(判斷同 [hasLocalData])。
   Future<bool> hasRemoteData(
@@ -86,7 +86,7 @@ class PlaylistsSync {
     final remote = await _fetchRemote(userDoc);
     final repo = _ref.read(playlistRepositoryProvider);
     // 本機在 await 之後才讀,縮小與使用者操作交錯的空檔。
-    await repo.restoreFromRemote(mergePlaylists(repo.getAllSync(), remote));
+    await repo.restoreFromRemote(mergePlaylists(await repo.getAll(), remote));
   }
 
   /// 讀雲端 `playlist` 子集合。清單成員 / 最近播放中找不到 track(本機
@@ -96,12 +96,14 @@ class PlaylistsSync {
   ) async {
     final snapshot = await userDoc.collection('playlist').get();
     final playlists = snapshot.toPlaylists();
-    final available = _ref.read(trackRepositoryProvider).availableTrackIds([
-      for (final p in playlists) ...[
-        ...p.trackIds,
-        for (final e in p.recentlyPlayed) e.trackId,
-      ],
-    ]);
+    final available = await _ref
+        .read(trackRepositoryProvider)
+        .availableTrackIds([
+          for (final p in playlists) ...[
+            ...p.trackIds,
+            for (final e in p.recentlyPlayed) e.trackId,
+          ],
+        ]);
     for (final p in playlists) {
       p
         ..trackIds = [
@@ -146,7 +148,7 @@ final playlistsSyncProvider = Provider<PlaylistsSync>(
 );
 
 /// 雲端 `playlist` 子集合快照 -> 播放清單實體的解碼(文件 id 即本機
-/// Isar id),容錯:缺欄位給預設值、id 非數字的文件跳過。
+/// 本機列 id),容錯:缺欄位給預設值、id 非數字的文件跳過。
 extension _RemotePlaylistsDecode on QuerySnapshot<Map<String, dynamic>> {
   List<PlaylistEntity> toPlaylists() => [
     for (final doc in docs)

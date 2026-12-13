@@ -84,7 +84,7 @@ class LyricsAutoAlignException implements Exception {
 /// 後端把工作丟進 Cloud Tasks 後**立刻回應,不等對時完成**(見
 /// `functions/main.py` `align_lyrics`)——`autoAlign` 成功返回只代表「已送出
 /// 背景處理」,**不保證歌詞已經產生完成**。本方法只負責壓縮 / 上傳 / 呼叫
-/// callable 這段,不碰本機 Isar 也不管 Firestore 是否已有現成快照;把結果
+/// callable 這段,不碰本機資料庫也不管 Firestore 是否已有現成快照;把結果
 /// 寫回本機統一交給 [LyricsPendingSyncService] 處理——呼叫端(見
 /// `LyricsAutoAlignController.run`)必須在呼叫本方法**之前**就把 trackId 加進
 /// `lyricsPendingSyncStoreProvider`,該服務才會開始監聽 Firestore 狀態,
@@ -114,7 +114,7 @@ class LyricsAutoAlignService {
     }
 
     final repo = _ref.read(lyricsRepositoryProvider);
-    final entity = repo.findByTrackId(trackId);
+    final entity = await repo.findByTrackId(trackId);
     if (entity == null) {
       throw const LyricsAutoAlignException(LyricsAutoAlignError.noLyrics);
     }

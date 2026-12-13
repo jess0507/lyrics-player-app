@@ -12,7 +12,7 @@ abstract class DomainBackup {
   DateTime? get localModifiedAt;
 
   /// 讀本機資料,產出要上傳的 JSON Map。
-  Map<String, dynamic> encode();
+  Future<Map<String, dynamic>> encode();
 
   /// 以雲端 JSON Map 整份覆寫本機。讀取一律容錯:缺欄位給預設值、
   /// 未知 enum fallback、格式不符的條目跳過。還原不算本機變更

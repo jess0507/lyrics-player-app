@@ -14,17 +14,19 @@ class StatisticsSync {
 
   final Ref _ref;
 
-  /// 讀一次統計 provider,確保 prefs -> Isar 遷移已執行
-  /// (遷移視為本機變更,會更新 statsModifiedAt)。上傳判斷前呼叫。
-  void ensureMigrated() => _ref.read(statisticsControllerProvider);
+  StatisticsController get _controller =>
+      _ref.read(statisticsControllerProvider.notifier);
+
+  /// 等統計從資料庫載入記憶體。讀本機統計(上傳判斷、推送、合併)前呼叫,
+  /// 否則可能讀到載入前的空狀態。
+  Future<void> ensureLoaded() => _controller.ensureLoaded();
 
   /// 本機是否有統計資料(逐日明細或月加總任一非空)。
-  bool hasLocalData() =>
-      _ref.read(statisticsControllerProvider).days.isNotEmpty ||
-      _ref
-          .read(statisticsControllerProvider.notifier)
-          .monthlyTotals()
-          .isNotEmpty;
+  Future<bool> hasLocalData() async {
+    await ensureLoaded();
+    return _ref.read(statisticsControllerProvider).days.isNotEmpty ||
+        _controller.monthlyTotals().isNotEmpty;
+  }
 
   /// 雲端 `monthlyStats` 子集合是否非空。
   Future<bool> hasRemoteData(
@@ -35,6 +37,7 @@ class StatisticsSync {
   /// 全量推送 [userDoc] 的 `monthlyStats` 子集合:先刪本機沒有的雲端月份
   /// 文件,再整批重寫本機所有月份。完整快照語意(不合併、不加總)。
   Future<void> push(DocumentReference<Map<String, dynamic>> userDoc) async {
+    await ensureLoaded();
     final days = _ref.read(statisticsControllerProvider).days;
     final months = _ref
         .read(statisticsControllerProvider.notifier)
@@ -89,34 +92,31 @@ class StatisticsSync {
   /// 以 [userDoc] 的 `monthlyStats` 子集合整份覆寫本機統計(空集合也覆寫)。
   Future<void> restore(DocumentReference<Map<String, dynamic>> userDoc) async {
     final snapshot = await userDoc.collection('monthlyStats').get();
-    _ref
-        .read(statisticsControllerProvider.notifier)
-        .restoreFromRemote(
-          snapshot.toDailyTrackStats(),
-          monthlyTotals: snapshot.toMonthlyTotals(),
-        );
+    await _controller.restoreFromRemote(
+      snapshot.toDailyTrackStats(),
+      monthlyTotals: snapshot.toMonthlyTotals(),
+    );
   }
 
   /// 把雲端統計併進本機(結果寫回本機,不推送),規則見
   /// [mergeDailyStats] / [mergeMonthlyTotals]。
   Future<void> merge(DocumentReference<Map<String, dynamic>> userDoc) async {
     final snapshot = await userDoc.collection('monthlyStats').get();
-    // 本機在 await 之後才讀,與寫回之間不讓出 event loop,播放取樣不會插進來。
+    await ensureLoaded();
+    // 本機在 await 之後才讀,縮小與播放取樣交錯的空檔。
     final remote = snapshot.toDailyTrackStats();
     final days = mergeDailyStats(
       _ref.read(statisticsControllerProvider).days,
       remote,
     );
     final remoteTracks = {for (final r in remote) r.trackId};
-    _ref
-        .read(statisticsControllerProvider.notifier)
-        .restoreFromRemote(
-          days,
-          monthlyTotals: mergeMonthlyTotals(snapshot.toMonthlyTotals(), [
-            for (final d in days)
-              if (!remoteTracks.contains(d.trackId)) d,
-          ]),
-        );
+    await _controller.restoreFromRemote(
+      days,
+      monthlyTotals: mergeMonthlyTotals(snapshot.toMonthlyTotals(), [
+        for (final d in days)
+          if (!remoteTracks.contains(d.trackId)) d,
+      ]),
+    );
   }
 }
 

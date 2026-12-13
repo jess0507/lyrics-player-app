@@ -27,7 +27,7 @@ void main() {
       );
     });
 
-    test('兩台裝置的 Isar id 相同但 uuid 不同:視為不同書籤,都保留', () {
+    test('兩台裝置的本機列 id 相同但 uuid 不同:視為不同書籤,都保留', () {
       final merged = mergeBookmarks(
         [_bookmark('local', id: 1)],
         [_bookmark('remote', id: 1)],

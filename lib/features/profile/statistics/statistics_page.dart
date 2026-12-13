@@ -62,7 +62,8 @@ class StatisticsPage extends ConsumerWidget {
           : AnalyticsResult.cancelled,
     );
     if (confirmed != true) return;
-    ref.read(statisticsControllerProvider.notifier).reset();
+    // 先等本機清空,接著的上傳才會推歸零後的快照。
+    await ref.read(statisticsControllerProvider.notifier).reset();
     // 背景覆寫雲端備份為歸零快照；失敗等下次同步達成最終一致。
     // unawaited(ref.read(googleDriveBackupServiceProvider).uploadAfterReset());
     unawaited(ref.read(syncServiceProvider).uploadAfterReset());

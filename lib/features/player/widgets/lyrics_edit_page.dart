@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -76,20 +78,43 @@ class _LyricsEditPageState extends ConsumerState<LyricsEditPage> {
   /// false 為預覽(唯讀);點文字後進入編輯。
   late bool _editing;
 
+  /// 正在從資料庫讀本曲現有的歌詞(沒帶 initialContent 時);讀完才顯示內容。
+  bool _loading = false;
+
   @override
   void initState() {
     super.initState();
     final trackId = widget.trackId;
-    final content =
-        widget.initialContent ??
-        (trackId == null
-            ? null
-            : ref
-                  .read(lyricsRepositoryProvider)
-                  .findByTrackId(trackId)
-                  ?.content);
-    _controller = TextEditingController(text: content ?? '');
-    _editing = !widget.readOnly && _controller.text.trim().isEmpty;
+    final initial = widget.initialContent;
+    _controller = TextEditingController(text: initial ?? '');
+    _editing = _startsEditing;
+    if (initial == null && trackId != null) {
+      _loading = true;
+      unawaited(_loadExisting(trackId));
+    }
+  }
+
+  /// 沒有內容(且不是唯讀)時直接進入編輯。
+  bool get _startsEditing =>
+      !widget.readOnly && _controller.text.trim().isEmpty;
+
+  Future<void> _loadExisting(String trackId) async {
+    String? content;
+    try {
+      final entity = await ref
+          .read(lyricsRepositoryProvider)
+          .findByTrackId(trackId);
+      content = entity?.content;
+    } catch (e, s) {
+      // 讀不到就當作沒有歌詞,從空白開始編輯。
+      reportError(e, s, reason: '編輯歌詞:讀取現有歌詞失敗');
+    }
+    if (!mounted) return;
+    setState(() {
+      _controller.text = content ?? '';
+      _editing = _startsEditing;
+      _loading = false;
+    });
   }
 
   @override
@@ -208,6 +233,18 @@ class _LyricsEditPageState extends ConsumerState<LyricsEditPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final fontSize = ref.watch(lyricsEditFontSizeProvider);
+    if (_loading) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
