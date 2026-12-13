@@ -33,6 +33,22 @@ void reportError(
   );
 }
 
+/// 把 [keys] 寫成 Crashlytics 自訂金鑰,之後的回報(含 crash)都會帶上。
+///
+/// Firebase 未初始化時安靜略過;寫入失敗也不往外拋,以免蓋掉呼叫端
+/// 正在處理的原始錯誤。
+Future<void> setCrashKeys(Map<String, String> keys) async {
+  debugPrint('[setCrashKeys] $keys');
+  if (Firebase.apps.isEmpty) return;
+  try {
+    for (final entry in keys.entries) {
+      await FirebaseCrashlytics.instance.setCustomKey(entry.key, entry.value);
+    }
+  } catch (e) {
+    debugPrint('[setCrashKeys] 寫入失敗: $e');
+  }
+}
+
 /// 將登入使用者的 uid 綁定到 Crashlytics,之後的回報都會帶上該識別。
 ///
 /// 登出時清空。僅記 uid 不記 email,避免把 PII 傳進 Crashlytics。
