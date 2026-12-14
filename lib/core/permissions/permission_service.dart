@@ -16,6 +16,11 @@ class PermissionService {
 
   static Future<Permission>? _audioReadPermission;
 
+  /// 清掉 [audioReadPermission] 的快取。測試的每個案例各有自己的假時鐘,
+  /// 沿用上一個案例留下的 Future 會永遠等不到結果,所以每個案例開始前重設。
+  @visibleForTesting
+  static void debugResetAudioReadPermission() => _audioReadPermission = null;
+
   /// 讀取本機音訊實際要檢查的權限:Android 13+ 是 [Permission.audio]
   /// (`READ_MEDIA_AUDIO`),Android 12 以下是 [Permission.storage]
   /// (`READ_EXTERNAL_STORAGE`)。permission_handler 在 Android 12 以下對

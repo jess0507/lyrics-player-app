@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:seek_player/core/audio/audio_player_service.dart';
+import 'package:seek_player/core/storage/preferences_service.dart';
+import 'package:seek_player/features/bookmarks/models/bookmark_entity.dart';
+import 'package:seek_player/features/bookmarks/providers/bookmark_entities_provider.dart';
+import 'package:seek_player/features/cover/providers/track_artwork_provider.dart';
+import 'package:seek_player/features/lyrics/models/lyrics_entity.dart';
+import 'package:seek_player/features/music_list/models/track.dart';
+import 'package:seek_player/features/music_list/providers/music_library.dart';
+import 'package:seek_player/features/output/providers/lyrics_entities_provider.dart';
+import 'package:seek_player/features/player/providers/current_media_item_provider.dart';
+import 'package:seek_player/features/player/providers/current_track_id_provider.dart';
+import 'package:seek_player/features/player/providers/playback_controller.dart';
+import 'package:seek_player/features/playlists/models/playlist_entity.dart';
+import 'package:seek_player/features/playlists/services/playlist_repository.dart';
+import 'package:seek_player/features/tools/models/track_file_stat.dart';
+import 'package:seek_player/features/tools/models/track_play_stat.dart';
+import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
+import 'package:seek_player/features/tools/providers/track_play_stats_provider.dart';
+import 'package:seek_player/l10n/app_localizations.dart';
+import 'package:seek_player/router/app_router.dart';
+import 'package:seek_player/shared/l10n_lookup.dart';
+import 'package:seek_player/shared/theme/app_theme.dart';
+import 'package:seek_player/shared/widgets/track_list_tile.dart';
+
+import 'fake_audio_player_service.dart';
+import 'fake_music_library.dart';
+import 'fake_playback_controller.dart';
+import 'fake_playlist_repository.dart';
+import 'mock_permission_channel.dart';
+
+/// 「媒體庫」停在哪個區塊的偏好設定 key 與值(見 LibrarySectionController)。
+const librarySectionPrefKey = 'library.section';
+const librarySectionPlaylists = 'playlists';
+
+/// 「全部歌曲」排序的偏好設定 key(見 LocalMusicSortController)。
+const songsSortPrefKey = 'library.sort.all';
+
+/// 一個測試畫面要用到的假資料。
+class TestAppData {
+  const TestAppData({
+    this.tracks = const [],
+    this.libraryLoading,
+    this.playlists = const [],
+    this.fileStats = const {},
+    this.playStats = const {},
+    this.bookmarks = const [],
+    this.lyrics = const [],
+    this.currentTrackId,
+    this.prefs = const {},
+    this.audioPermissionGranted = true,
+  });
+
+  /// 音樂庫掃到的曲目(依掃描順序)。
+  final List<Track> tracks;
+
+  /// 不為 null 時音樂庫停在載入中,直到這個 Future 完成([tracks] 不使用)。
+  final Future<List<Track>>? libraryLoading;
+
+  /// 播放清單 repository 的初始內容。
+  final List<PlaylistEntity> playlists;
+
+  /// 檔案 stat(`filePath → stat`),「加入時間」排序用。
+  final Map<String, TrackFileStat> fileStats;
+
+  /// 播放紀錄(`trackId → 紀錄`),「最近播放 / 播放次數」排序用。
+  final Map<String, TrackPlayStat> playStats;
+
+  /// 本機全部書籤。
+  final List<BookmarkEntity> bookmarks;
+
+  /// 本機全部有內容的歌詞。
+  final List<LyricsEntity> lyrics;
+
+  /// 目前播放中的曲目;null 為沒有在播放。
+  final String? currentTrackId;
+
+  /// SharedPreferences 的初始內容(例如一開始停在哪個區塊、記住的排序)。
+  final Map<String, Object> prefs;
+
+  /// 讀取音訊的權限是否已授權。
+  final bool audioPermissionGranted;
+}
+
+/// [pumpApp] 起好的測試 app:各個 fake 與常用物件。
+class TestApp {
+  TestApp({
+    required this.container,
+    required this.library,
+    required this.playlists,
+    required this.playback,
+    required this.prefs,
+  });
+
+  final ProviderContainer container;
+  final FakeMusicLibrary library;
+  final FakePlaylistRepository playlists;
+  final FakePlaybackController playback;
+  final PreferencesService prefs;
+
+  GoRouter get router => container.read(routerProvider);
+}
+
+/// 測試畫面的語系與字串:斷言用 `l10n.xxx` 取字串,不寫死英文。
+const testLocale = Locale('en');
+final AppLocalizations l10n = lookupL10n(testLocale);
+
+/// 以 [data] 的假資料起 app(真的 router、主題與 l10n),給 [location] 則先
+/// 導到該路由;[settle] 為 false 時不等動畫結束(畫面有轉圈等無限動畫時用)。
+///
+/// 畫面尺寸設為 400×1000 的手機比例,清單不必捲動就看得到全部項目。
+Future<TestApp> pumpApp(
+  WidgetTester tester,
+  TestAppData data, {
+  String? location,
+  bool settle = true,
+}) async {
+  tester.view
+    ..physicalSize = const Size(1200, 3000)
+    ..devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+
+  mockAudioPermission(tester, granted: data.audioPermissionGranted);
+  SharedPreferences.setMockInitialValues({...data.prefs});
+  final prefs = await PreferencesService.create();
+
+  final loading = data.libraryLoading;
+  final library = loading == null
+      ? FakeMusicLibrary(data.tracks)
+      : FakeMusicLibrary.loading(loading);
+  final playlists = FakePlaylistRepository(data.playlists);
+  final playback = FakePlaybackController();
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        preferencesServiceProvider.overrideWithValue(prefs),
+        musicLibraryProvider.overrideWith(() => library),
+        playlistRepositoryProvider.overrideWithValue(playlists),
+        playbackControllerProvider.overrideWithValue(playback),
+        audioPlayerServiceProvider.overrideWithValue(FakeAudioPlayerService()),
+        // 不送出任何曲目:mini player 不顯示。
+        currentMediaItemProvider.overrideWith((ref) => const Stream.empty()),
+        currentTrackIdProvider.overrideWithValue(data.currentTrackId),
+        trackFileStatsProvider.overrideWith((ref) async => data.fileStats),
+        trackPlayStatsProvider.overrideWithValue(data.playStats),
+        // 不走內嵌封面的 plugin,縮圖一律顯示佔位圖。
+        trackArtworkProvider.overrideWith((ref, trackId) async => null),
+        bookmarkEntitiesProvider.overrideWith(
+          (ref) => Stream.value(data.bookmarks),
+        ),
+        lyricsEntitiesProvider.overrideWith((ref) => Stream.value(data.lyrics)),
+      ],
+      child: const _TestApp(),
+    ),
+  );
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(_TestApp)),
+  );
+  final app = TestApp(
+    container: container,
+    library: library,
+    playlists: playlists,
+    playback: playback,
+    prefs: prefs,
+  );
+
+  // 第一幀之後 stream / future 的 provider 才有值。
+  await tester.pump();
+  if (location != null) app.router.go(location);
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
+  return app;
+}
+
+/// 精簡版的 app 外殼:只有 router、主題與 l10n,不啟動同步、背景歌詞任務等
+/// 常駐服務(那些在 SeekPlayerApp)。
+class _TestApp extends ConsumerWidget {
+  const _TestApp();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
+      routerConfig: ref.watch(routerProvider),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: testLocale,
+      theme: AppTheme.light(AppColorSeed.defaultSeed),
+      // 比照正式 app:關掉 Tooltip 的氣泡,長按才不會冒出提示文字。
+      builder: (context, child) =>
+          TooltipVisibility(visible: false, child: child!),
+    );
+  }
+}
+
+/// 畫面上曲目列的標題,由上到下。
+List<String> trackTitles(WidgetTester tester) => [
+  for (final tile in tester.widgetList<TrackListTile>(
+    find.byType(TrackListTile),
+  ))
+    tile.track.title,
+];
+
+/// 目前開著的底部表單裡的 [matching]。
+Finder inSheet(Finder matching) =>
+    find.descendant(of: find.byType(BottomSheet), matching: matching);
+
+/// 目前開著的對話框裡的 [matching]。
+Finder inDialog(Finder matching) =>
+    find.descendant(of: find.byType(AlertDialog), matching: matching);
+
+/// 點一下 [finder] 並等動畫結束。
+Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// 長按 [finder] 並等動畫結束。
+Future<void> longPressAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.longPress(finder);
+  await tester.pumpAndSettle();
+}
+
+/// 確認畫面上有內容為 [message] 的 toast,並等它消失
+/// (toast 會停留幾秒,不等完測試結束時會有殘留的 timer)。
+Future<void> expectToast(WidgetTester tester, String message) async {
+  expect(find.text(message), findsOneWidget);
+  await tester.pump(const Duration(seconds: 4));
+  await tester.pumpAndSettle();
+  expect(find.text(message), findsNothing);
+}
