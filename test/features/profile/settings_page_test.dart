@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:seek_player/features/profile/settings/language_page.dart';
+import 'package:seek_player/shared/l10n_lookup.dart';
 import 'package:seek_player/shared/models/player_default_tab.dart';
 import 'package:seek_player/shared/providers/settings_controller.dart';
 import 'package:seek_player/shared/theme/app_theme.dart';
@@ -28,11 +29,14 @@ void main() {
   }
 
   /// 主題色的色塊,依 [AppColorSeed.values] 的順序。
-  Finder swatches() => find.byWidgetPredicate(
-    (widget) =>
-        widget is Semantics &&
-        widget.properties.button == true &&
-        widget.properties.selected != null,
+  Finder swatches() => find.descendant(
+    of: find.byType(Wrap),
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is Semantics &&
+          widget.properties.button == true &&
+          widget.properties.selected != null,
+    ),
   );
 
   /// 目前選中的色塊是第幾個。
@@ -83,7 +87,9 @@ void main() {
       expect(state.themeMode, ThemeMode.dark);
       expect(state.playerDefaultTab, PlayerDefaultTab.fullScreenLyrics);
       expect(selectedSwatch(tester), AppColorSeed.purple.index);
-      expect(switchTile(tester, l10n.settings_gradient).value, isFalse);
+      // 語言設成繁體中文,畫面上的文字也是繁體中文。
+      final zh = lookupL10n(const Locale('zh', 'TW'));
+      expect(switchTile(tester, zh.settings_gradient).value, isFalse);
     });
   });
 
