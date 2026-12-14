@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +20,9 @@ import 'package:seek_player/features/player/providers/current_track_id_provider.
 import 'package:seek_player/features/player/providers/playback_controller.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
+import 'package:just_audio_background/just_audio_background.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:seek_player/features/player/providers/player_page_controller.dart';
 import 'package:seek_player/core/auth/auth_state_provider.dart';
 import 'package:seek_player/core/firebase_available_provider.dart';
 import 'package:seek_player/core/sync/sync_service.dart';
@@ -43,6 +48,7 @@ import 'fake_audio_player_service.dart';
 import 'fake_bookmark_repository.dart';
 import 'fake_music_library.dart';
 import 'fake_playback_controller.dart';
+import 'fake_player_page_controller.dart';
 import 'fake_playlist_repository.dart';
 import 'fake_statistics_controller.dart';
 import 'fake_sync_service.dart';
@@ -101,6 +107,10 @@ class TestAppData {
     this.user,
     this.appVersion = testAppVersion,
     this.currentTrackId,
+    this.nowPlaying,
+    this.playing = false,
+    this.processingState = ProcessingState.ready,
+    this.position = Duration.zero,
     this.prefs = const {},
     this.audioPermissionGranted = true,
   });
@@ -138,8 +148,22 @@ class TestAppData {
   /// app 版本字串。
   final String appVersion;
 
-  /// 目前播放中的曲目;null 為沒有在播放。
+  /// 目前播放中的曲目 id:只讓曲目清單標示「播放中的那一列」,mini player
+  /// 不顯示。要連 mini player 一起出現用 [nowPlaying]。
   final String? currentTrackId;
+
+  /// 播放器目前載入的曲目;不為 null 時 mini player 會顯示,
+  /// 曲目清單也會標示這一首。
+  final Track? nowPlaying;
+
+  /// 播放器是否正在播放(false 為暫停)。
+  final bool playing;
+
+  /// 播放器的處理狀態;`loading` 時 mini player 的播放鍵改成轉圈。
+  final ProcessingState processingState;
+
+  /// 目前的播放位置(總長取 [nowPlaying] 的時長)。
+  final Duration position;
 
   /// SharedPreferences 的初始內容(例如一開始停在哪個區塊、記住的排序)。
   final Map<String, Object> prefs;
@@ -160,8 +184,11 @@ class TestApp {
     required this.sync,
     required this.appDataReset,
     required this.fileMatcher,
+    required this.audio,
+    required this.playerPage,
     required this.prefs,
-  });
+    required StreamController<MediaItem?> nowPlaying,
+  }) : _nowPlaying = nowPlaying;
 
   final ProviderContainer container;
   final FakeMusicLibrary library;
@@ -172,7 +199,14 @@ class TestApp {
   final FakeSyncService sync;
   final FakeAppDataResetService appDataReset;
   final FakeTrackFileMatcher fileMatcher;
+  final FakeAudioPlayerService audio;
+  final FakePlayerPageController playerPage;
   final PreferencesService prefs;
+  final StreamController<MediaItem?> _nowPlaying;
+
+  /// 模擬播放器換到 [track](null 為清空,mini player 消失)。
+  void setNowPlaying(Track? track) =>
+      _nowPlaying.add(track == null ? null : mediaItemOf(track));
 
   /// 目前路由的路徑(不含 query)。只反映 `context.go` 的導頁;
   /// `context.push` 疊上去的頁面不會改變它,那種情況改斷言頁面的型別。
@@ -215,6 +249,18 @@ Future<TestApp> pumpApp(
   final sync = FakeSyncService();
   final appDataReset = FakeAppDataResetService();
   final fileMatcher = FakeTrackFileMatcher();
+  final playerPage = FakePlayerPageController();
+  final audio = FakeAudioPlayerService(
+    playing: data.playing,
+    processingState: data.processingState,
+    position: data.position,
+    duration: data.nowPlaying?.duration ?? Duration.zero,
+  );
+  final nowPlaying = StreamController<MediaItem?>.broadcast();
+  addTearDown(nowPlaying.close);
+  final initialItem = data.nowPlaying == null
+      ? null
+      : mediaItemOf(data.nowPlaying!);
 
   await tester.pumpWidget(
     ProviderScope(
@@ -223,10 +269,22 @@ Future<TestApp> pumpApp(
         musicLibraryProvider.overrideWith(() => library),
         playlistRepositoryProvider.overrideWithValue(playlists),
         playbackControllerProvider.overrideWithValue(playback),
-        audioPlayerServiceProvider.overrideWithValue(FakeAudioPlayerService()),
-        // 不送出任何曲目:mini player 不顯示。
-        currentMediaItemProvider.overrideWith((ref) => const Stream.empty()),
-        currentTrackIdProvider.overrideWithValue(data.currentTrackId),
+        audioPlayerServiceProvider.overrideWithValue(audio),
+        // 先送 data.nowPlaying(null 時 mini player 不顯示),之後跟著
+        // TestApp.setNowPlaying 換歌。
+        currentMediaItemProvider.overrideWith(
+          (ref) => Stream.multi((controller) {
+            controller.add(initialItem);
+            final sub = nowPlaying.stream.listen(controller.add);
+            controller.onCancel = sub.cancel;
+          }),
+        ),
+        currentTrackIdProvider.overrideWith(
+          (ref) =>
+              ref.watch(currentMediaItemProvider).valueOrNull?.id ??
+              data.currentTrackId,
+        ),
+        playerPageControllerProvider.overrideWith(() => playerPage),
         trackFileStatsProvider.overrideWith((ref) async => data.fileStats),
         trackPlayStatsProvider.overrideWithValue(data.playStats),
         // 不走內嵌封面的 plugin,縮圖一律顯示佔位圖。
@@ -259,7 +317,10 @@ Future<TestApp> pumpApp(
     sync: sync,
     appDataReset: appDataReset,
     fileMatcher: fileMatcher,
+    audio: audio,
+    playerPage: playerPage,
     prefs: prefs,
+    nowPlaying: nowPlaying,
   );
 
   // 第一幀之後 stream / future 的 provider 才有值。
@@ -295,6 +356,14 @@ class _TestApp extends ConsumerWidget {
     );
   }
 }
+
+/// 播放器替 [track] 建的媒體資訊(比照 AudioPlayerService:沒有歌手時為空字串)。
+MediaItem mediaItemOf(Track track) => MediaItem(
+  id: track.trackId,
+  title: track.title,
+  artist: track.artist ?? '',
+  duration: track.duration,
+);
 
 /// 畫面上曲目列的標題,由上到下。
 List<String> trackTitles(WidgetTester tester) => [

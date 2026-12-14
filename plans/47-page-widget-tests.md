@@ -250,6 +250,15 @@ Repository 都是直接包 drift 的 concrete class,沒有介面。採**手寫�
   - 沒測:意見回饋與隱私權政策(開外部 app)、開放原始碼授權頁、任務頁點曲目(開播放頁)、
     「編輯歌詞」開歌詞檔。
 
+- **第四批已寫完**(尚未執行,由使用者跑):`mini_player/mini_player_test`。
+  - `FakeAudioPlayerService` 改成有狀態:播放 / 暫停會切換狀態並通知畫面,切歌只記次數,
+    另外提供播放位置(`positionDataStream`、`player.positionStream`)。
+  - 新增 `FakePlayerPageController`:點 mini player 本體只記「要求開啟播放頁」的次數,
+    不真的開播放頁。
+  - `TestAppData.nowPlaying` 讓 mini player 出現;`TestApp.setNowPlaying` 模擬換歌。
+    原本的 `currentTrackId` 仍只標示清單裡播放中的那一列。
+  - 四批都寫完了;播放頁、歌詞檢視 / 編輯與前面幾批跳過的項目另開計畫。
+
 ## 實作順序
 
 1. **helpers**:`fixtures`、各 fake、`mock_permission_channel`、`test_app`。先用一個最小案例
