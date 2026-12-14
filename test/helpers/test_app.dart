@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/core/storage/preferences_service.dart';
 import 'package:seek_player/features/bookmarks/models/bookmark_entity.dart';
-import 'package:seek_player/features/bookmarks/providers/bookmark_entities_provider.dart';
+import 'package:seek_player/features/bookmarks/services/bookmark_repository.dart';
 import 'package:seek_player/features/cover/providers/track_artwork_provider.dart';
 import 'package:seek_player/features/lyrics/models/lyrics_entity.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
@@ -29,6 +29,7 @@ import 'package:seek_player/shared/theme/app_theme.dart';
 import 'package:seek_player/shared/widgets/track_list_tile.dart';
 
 import 'fake_audio_player_service.dart';
+import 'fake_bookmark_repository.dart';
 import 'fake_music_library.dart';
 import 'fake_playback_controller.dart';
 import 'fake_playlist_repository.dart';
@@ -37,6 +38,21 @@ import 'mock_permission_channel.dart';
 /// 「媒體庫」停在哪個區塊的偏好設定 key 與值(見 LibrarySectionController)。
 const librarySectionPrefKey = 'library.section';
 const librarySectionPlaylists = 'playlists';
+const librarySectionFolders = 'folders';
+
+/// 播放清單 / 資料夾區塊排序的偏好設定 key(見 CollectionSortController)。
+const playlistsSortPrefKey = 'library.sort.section.playlists';
+const foldersSortPrefKey = 'library.sort.section.folders';
+
+/// 各資料夾最近播放時間的偏好設定 key(見 FolderLastPlayedController)。
+const folderLastPlayedPrefKey = 'library.folders.lastPlayed';
+
+/// 搜尋紀錄的偏好設定 key(見 SearchHistoryController)。
+const searchHistoryPrefKey = 'search.history';
+
+/// 單一資料夾曲目排序的偏好設定 key(見 LocalMusicSortController)。
+String folderSortPrefKey(String folderPath) =>
+    'library.sort.folder.$folderPath';
 
 /// 「全部歌曲」排序的偏好設定 key(見 LocalMusicSortController)。
 const songsSortPrefKey = 'library.sort.all';
@@ -94,6 +110,7 @@ class TestApp {
     required this.library,
     required this.playlists,
     required this.playback,
+    required this.bookmarks,
     required this.prefs,
   });
 
@@ -101,6 +118,7 @@ class TestApp {
   final FakeMusicLibrary library;
   final FakePlaylistRepository playlists;
   final FakePlaybackController playback;
+  final FakeBookmarkRepository bookmarks;
   final PreferencesService prefs;
 
   GoRouter get router => container.read(routerProvider);
@@ -135,6 +153,7 @@ Future<TestApp> pumpApp(
       : FakeMusicLibrary.loading(loading);
   final playlists = FakePlaylistRepository(data.playlists);
   final playback = FakePlaybackController();
+  final bookmarks = FakeBookmarkRepository(data.bookmarks);
 
   await tester.pumpWidget(
     ProviderScope(
@@ -151,9 +170,7 @@ Future<TestApp> pumpApp(
         trackPlayStatsProvider.overrideWithValue(data.playStats),
         // 不走內嵌封面的 plugin,縮圖一律顯示佔位圖。
         trackArtworkProvider.overrideWith((ref, trackId) async => null),
-        bookmarkEntitiesProvider.overrideWith(
-          (ref) => Stream.value(data.bookmarks),
-        ),
+        bookmarkRepositoryProvider.overrideWithValue(bookmarks),
         lyricsEntitiesProvider.overrideWith((ref) => Stream.value(data.lyrics)),
       ],
       child: const _TestApp(),
@@ -167,6 +184,7 @@ Future<TestApp> pumpApp(
     library: library,
     playlists: playlists,
     playback: playback,
+    bookmarks: bookmarks,
     prefs: prefs,
   );
 
@@ -216,6 +234,18 @@ Finder inSheet(Finder matching) =>
 /// 目前開著的對話框裡的 [matching]。
 Finder inDialog(Finder matching) =>
     find.descendant(of: find.byType(AlertDialog), matching: matching);
+
+/// 在畫面上(唯一的)輸入框輸入 [text] 並等畫面更新。
+Future<void> enterTextAndSettle(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(TextField), text);
+  await tester.pumpAndSettle();
+}
+
+/// tooltip 為 [tooltip] 的圖示按鈕。
+/// 測試外殼關掉了 tooltip,`find.byTooltip` 找不到,改比對按鈕自己的屬性。
+Finder iconButtonWithTooltip(String tooltip) => find.byWidgetPredicate(
+  (widget) => widget is IconButton && widget.tooltip == tooltip,
+);
 
 /// 點一下 [finder] 並等動畫結束。
 Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {

@@ -1,3 +1,5 @@
+import 'package:seek_player/features/bookmarks/models/bookmark_entity.dart';
+import 'package:seek_player/features/lyrics/models/lyrics_entity.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/tools/models/track_file_stat.dart';
@@ -68,6 +70,32 @@ PlaylistEntity withLyricsPlaylist() =>
 PlaylistEntity bookmarksPlaylist() =>
     playlist(SystemPlaylistIds.bookmarks, 'Bookmarks');
 
+/// 建一個書籤:在 [trackId] 的第 [seconds] 秒,[createdAt] 加入。
+BookmarkEntity bookmark(
+  int id,
+  String trackId, {
+  required int seconds,
+  required DateTime createdAt,
+  String? note,
+}) => BookmarkEntity()
+  ..id = id
+  ..uuid = 'uuid-$id'
+  ..trackId = trackId
+  ..title = trackId
+  ..positionMs = seconds * 1000
+  ..note = note
+  ..createdAt = createdAt;
+
+/// 建一筆有內容的歌詞:[trackId] 的歌詞在 [addedAt] 加入。
+LyricsEntity lyrics(String trackId, {required DateTime addedAt}) =>
+    LyricsEntity()
+      ..trackId = trackId
+      ..title = trackId
+      ..format = LyricsFormat.lrc
+      ..source = LyricsSource.manual
+      ..content = '[00:01.00]la la la'
+      ..addedAt = addedAt;
+
 // ---------------------------------------------------------------------------
 // 固定的測試曲庫:5 首、3 個資料夾,標題 / 時長 / 加入時間 / 播放紀錄各不相同,
 // 每種排序的結果都分得出來。
@@ -126,11 +154,26 @@ const titlesByLastPlayedDesc = ['Bravo', 'Charlie', 'Alpha', 'Echo', 'Delta'];
 
 /// 檔案 stat(`filePath → stat`);修改時間即「加入時間」。
 final sampleFileStats = <String, TrackFileStat>{
-  trackAlpha.filePath: TrackFileStat(sizeBytes: 1, modified: DateTime(2026, 1, 5)),
-  trackCharlie.filePath: TrackFileStat(sizeBytes: 1, modified: DateTime(2026, 1, 4)),
-  trackBravo.filePath: TrackFileStat(sizeBytes: 1, modified: DateTime(2026, 1, 3)),
-  trackEcho.filePath: TrackFileStat(sizeBytes: 1, modified: DateTime(2026, 1, 2)),
-  trackDelta.filePath: TrackFileStat(sizeBytes: 1, modified: DateTime(2026, 1, 1)),
+  trackAlpha.filePath: TrackFileStat(
+    sizeBytes: 1,
+    modified: DateTime(2026, 1, 5),
+  ),
+  trackCharlie.filePath: TrackFileStat(
+    sizeBytes: 1,
+    modified: DateTime(2026, 1, 4),
+  ),
+  trackBravo.filePath: TrackFileStat(
+    sizeBytes: 1,
+    modified: DateTime(2026, 1, 3),
+  ),
+  trackEcho.filePath: TrackFileStat(
+    sizeBytes: 1,
+    modified: DateTime(2026, 1, 2),
+  ),
+  trackDelta.filePath: TrackFileStat(
+    sizeBytes: 1,
+    modified: DateTime(2026, 1, 1),
+  ),
 };
 
 /// 播放紀錄(`trackId → 紀錄`);沒播過的曲目不在裡面。
@@ -139,6 +182,11 @@ final samplePlayStats = <String, TrackPlayStat>{
   'b': TrackPlayStat(playCount: 5, lastPlayed: DateTime(2026, 3, 3)),
   'c': TrackPlayStat(playCount: 3, lastPlayed: DateTime(2026, 3, 2)),
 };
+
+/// 曲庫的資料夾路徑:rock(Alpha、Bravo)、pop(Charlie、Delta)、jazz(Echo)。
+const rockFolder = '/music/rock';
+const popFolder = '/music/pop';
+const jazzFolder = '/music/jazz';
 
 /// 測試清單的 id。
 const favoritesId = 1;

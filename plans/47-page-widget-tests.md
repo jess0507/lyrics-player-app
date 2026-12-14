@@ -226,6 +226,16 @@ Repository 都是直接包 drift 的 concrete class,沒有介面。採**手寫�
   `bookmarkEntitiesProvider`、`lyricsEntitiesProvider`、`trackArtworkProvider`;
   對應的 fake repository 等寫到書籤頁、有歌詞清單時再補。
 - `FakeAudioPlayerService` 取代真的播放器服務(不建立 just_audio 的播放器)。
+- **第二批已寫完**(尚未執行,由使用者跑):`library_page_test`、`folders_section_test`、
+  `folder_tracks_page_test`、`playlists_section_sort_test`、`playlist_detail_system_test`、
+  `bookmarks/output_bookmarks_page_test`、`playlist_add_tracks_page_test`、
+  `playlist_edit_tracks_page_test`、`playlist_search_page_test`、`search_tab_test`。
+  - 書籤改用 `FakeBookmarkRepository`(override `bookmarkRepositoryProvider`),刪除後畫面會跟著更新;
+    歌詞仍直接 override `lyricsEntitiesProvider`。
+  - 播放清單排序直接在畫面測(選項少),沒有另寫 `sorted_playlists_provider_test`。
+  - 編輯頁的調整順序是直接呼叫 `PlaylistEditTracksList.onReorder`,不模擬拖曳手勢。
+  - 留到之後:點書籤播放(`openBookmark` 會開播放頁,併入播放器那批)、
+    搜尋分頁的線上歌詞結果(需要假的 LRCLIB client)。
 
 ## 實作順序
 
