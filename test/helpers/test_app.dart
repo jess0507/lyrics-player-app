@@ -174,7 +174,8 @@ class TestApp {
   final FakeTrackFileMatcher fileMatcher;
   final PreferencesService prefs;
 
-  /// 目前路由的路徑(不含 query)。
+  /// 目前路由的路徑(不含 query)。只反映 `context.go` 的導頁;
+  /// `context.push` 疊上去的頁面不會改變它,那種情況改斷言頁面的型別。
   String get location => router.routerDelegate.currentConfiguration.uri.path;
 
   GoRouter get router => container.read(routerProvider);

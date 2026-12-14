@@ -76,7 +76,7 @@ void main() {
   group('導頁', () {
     for (final tool in ToolKind.values) {
       testWidgets('點 ${tool.name} 進該工具的選曲頁', (tester) async {
-        final app = await pumpApp(tester, library(), location: '/tools');
+        await pumpApp(tester, library(), location: '/tools');
 
         await tapAndSettle(tester, find.text(tool.label(l10n)));
 
@@ -84,17 +84,15 @@ void main() {
           find.byType(ToolTrackPickerPage),
         );
         expect(page.tool, tool);
-        expect(app.location, '/tools/${tool.name}');
       });
     }
 
     testWidgets('點任務列進任務頁', (tester) async {
-      final app = await pumpApp(tester, library(), location: '/tools');
+      await pumpApp(tester, library(), location: '/tools');
 
       await tapAndSettle(tester, find.byType(OutputTasksRow));
 
       expect(find.byType(OutputTasksPage), findsOneWidget);
-      expect(app.location, '/tools/output/tasks');
     });
 
     testWidgets('未知的工具名稱退回工具頁', (tester) async {

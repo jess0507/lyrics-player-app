@@ -250,7 +250,6 @@ void main() {
         find.byType(CoverEditorPage),
       );
       expect(editor.trackId, 'b');
-      expect(app.location, '/tools/cover/b');
       expect(find.widgetWithText(AppBar, l10n.cover_edit), findsOneWidget);
       expect(find.text('Bravo'), findsOneWidget);
       expect(app.playback.requests, isEmpty);
