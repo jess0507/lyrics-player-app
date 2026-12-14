@@ -29,7 +29,10 @@ void main() {
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(inSheet(find.text('Alpha')), findsOneWidget);
       expect(inSheet(find.byType(SheetActionTile)), findsNWidgets(3));
-      expect(inSheet(find.text(l10n.playlist_add_to_favorites)), findsOneWidget);
+      expect(
+        inSheet(find.text(l10n.playlist_add_to_favorites)),
+        findsOneWidget,
+      );
       expect(inSheet(find.text(l10n.playlist_add_to)), findsOneWidget);
       expect(inSheet(find.text(l10n.music_track_info)), findsOneWidget);
       // 歌曲區塊不是播放清單,沒有「從清單移除」。

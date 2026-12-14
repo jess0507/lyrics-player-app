@@ -48,9 +48,8 @@ void main() {
 
       expect(find.byType(PlaylistNameDialog), findsOneWidget);
       expect(inDialog(find.text(l10n.playlist_new)), findsOneWidget);
-      DialogActionButton confirm() => tester.widget<DialogActionButton>(
-        dialogButton(l10n.common_confirm),
-      );
+      DialogActionButton confirm() =>
+          tester.widget<DialogActionButton>(dialogButton(l10n.common_confirm));
       expect(confirm().onPressed, isNull);
 
       // 只有空白也算留空。

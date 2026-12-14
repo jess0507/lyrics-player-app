@@ -146,10 +146,7 @@ void main() {
     });
 
     testWidgets('偏好設定已有紀錄時,開啟就照紀錄排,面板也選中該欄位', (tester) async {
-      await pumpApp(
-        tester,
-        library(prefs: {songsSortPrefKey: 'duration:asc'}),
-      );
+      await pumpApp(tester, library(prefs: {songsSortPrefKey: 'duration:asc'}));
 
       expect(trackTitles(tester), titlesByDurationAsc);
 

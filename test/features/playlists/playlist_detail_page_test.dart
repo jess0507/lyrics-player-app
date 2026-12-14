@@ -83,7 +83,11 @@ void main() {
 
   group('播放', () {
     testWidgets('點曲目:以清單曲目為佇列播放,並記下清單的最近播放時間', (tester) async {
-      final app = await pumpApp(tester, library(), location: detail(roadTripId));
+      final app = await pumpApp(
+        tester,
+        library(),
+        location: detail(roadTripId),
+      );
       expect(app.playlists.byId(roadTripId)!.lastPlayedAt, isNull);
 
       await tapAndSettle(tester, find.text('Alpha'));
@@ -113,7 +117,11 @@ void main() {
     });
 
     testWidgets('點從清單移除:該列消失,其他曲目順序不變', (tester) async {
-      final app = await pumpApp(tester, library(), location: detail(roadTripId));
+      final app = await pumpApp(
+        tester,
+        library(),
+        location: detail(roadTripId),
+      );
 
       await longPressAndSettle(tester, find.text('Alpha'));
       await tapAndSettle(tester, find.text(l10n.playlist_remove_track));
@@ -182,7 +190,11 @@ void main() {
     });
 
     testWidgets('刪除播放清單:確認後回到媒體庫,清單已刪除', (tester) async {
-      final app = await pumpApp(tester, library(), location: detail(roadTripId));
+      final app = await pumpApp(
+        tester,
+        library(),
+        location: detail(roadTripId),
+      );
 
       await openMoreMenu(tester);
       await tapAndSettle(tester, inSheet(find.text(l10n.playlist_delete)));
@@ -198,7 +210,11 @@ void main() {
     });
 
     testWidgets('刪除時按取消:留在詳細頁,清單還在', (tester) async {
-      final app = await pumpApp(tester, library(), location: detail(roadTripId));
+      final app = await pumpApp(
+        tester,
+        library(),
+        location: detail(roadTripId),
+      );
 
       await openMoreMenu(tester);
       await tapAndSettle(tester, inSheet(find.text(l10n.playlist_delete)));
@@ -237,7 +253,11 @@ void main() {
     });
 
     testWidgets('選名稱:曲目改依 A 到 Z 排列,並記在清單上', (tester) async {
-      final app = await pumpApp(tester, library(), location: detail(roadTripId));
+      final app = await pumpApp(
+        tester,
+        library(),
+        location: detail(roadTripId),
+      );
 
       await openSortSheet(tester);
       await tapAndSettle(tester, option(TrackSortField.name));
@@ -251,7 +271,11 @@ void main() {
     });
 
     testWidgets('排序後點曲目,播放佇列是排序後的順序', (tester) async {
-      final app = await pumpApp(tester, library(), location: detail(roadTripId));
+      final app = await pumpApp(
+        tester,
+        library(),
+        location: detail(roadTripId),
+      );
 
       await openSortSheet(tester);
       await tapAndSettle(tester, option(TrackSortField.name));

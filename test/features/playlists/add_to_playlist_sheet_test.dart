@@ -23,7 +23,8 @@ void main() {
   }
 
   /// 表單裡名稱為 [name] 的那一列。
-  Finder row(String name) => inSheet(find.widgetWithText(SheetActionTile, name));
+  Finder row(String name) =>
+      inSheet(find.widgetWithText(SheetActionTile, name));
 
   /// 表單裡各列的名稱,由上到下。
   List<String> rowLabels(WidgetTester tester) => [
@@ -34,9 +35,7 @@ void main() {
   ];
 
   group('顯示', () {
-    testWidgets('列出新增播放清單、我的最愛與使用者清單;不列最近播放 / 有歌詞 / 書籤', (
-      tester,
-    ) async {
+    testWidgets('列出新增播放清單、我的最愛與使用者清單;不列最近播放 / 有歌詞 / 書籤', (tester) async {
       await pumpApp(tester, library());
 
       await openSheetFor(tester, 'Delta');
@@ -173,10 +172,7 @@ void main() {
 
       expect(find.byType(AlertDialog), findsNothing);
       expect(app.playlists.all, hasLength(before));
-      expect(
-        app.playlists.all.where((p) => p.trackIds.contains('e')),
-        isEmpty,
-      );
+      expect(app.playlists.all.where((p) => p.trackIds.contains('e')), isEmpty);
     });
   });
 }
