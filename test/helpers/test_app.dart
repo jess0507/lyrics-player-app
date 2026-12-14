@@ -18,6 +18,16 @@ import 'package:seek_player/features/player/providers/current_track_id_provider.
 import 'package:seek_player/features/player/providers/playback_controller.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/playlists/services/playlist_repository.dart';
+import 'package:seek_player/core/auth/auth_state_provider.dart';
+import 'package:seek_player/core/firebase_available_provider.dart';
+import 'package:seek_player/core/sync/sync_service.dart';
+import 'package:seek_player/features/cover/providers/track_cover_provider.dart';
+import 'package:seek_player/features/profile/about/providers/app_version_provider.dart';
+import 'package:seek_player/features/profile/reset/app_data_reset_service.dart';
+import 'package:seek_player/features/profile/statistics/models/daily_track_stat_entity.dart';
+import 'package:seek_player/features/profile/statistics/services/statistics_service.dart';
+import 'package:seek_player/features/tools/services/track_file_matcher.dart';
+import 'package:seek_player/shared/providers/settings_controller.dart';
 import 'package:seek_player/features/tools/models/track_file_stat.dart';
 import 'package:seek_player/features/tools/models/track_play_stat.dart';
 import 'package:seek_player/features/tools/providers/track_file_stats_provider.dart';
@@ -28,11 +38,16 @@ import 'package:seek_player/shared/l10n_lookup.dart';
 import 'package:seek_player/shared/theme/app_theme.dart';
 import 'package:seek_player/shared/widgets/track_list_tile.dart';
 
+import 'fake_app_data_reset_service.dart';
 import 'fake_audio_player_service.dart';
 import 'fake_bookmark_repository.dart';
 import 'fake_music_library.dart';
 import 'fake_playback_controller.dart';
 import 'fake_playlist_repository.dart';
+import 'fake_statistics_controller.dart';
+import 'fake_sync_service.dart';
+import 'fake_track_file_matcher.dart';
+import 'fake_user.dart';
 import 'mock_permission_channel.dart';
 
 /// 「媒體庫」停在哪個區塊的偏好設定 key 與值(見 LibrarySectionController)。
@@ -54,6 +69,20 @@ const searchHistoryPrefKey = 'search.history';
 String folderSortPrefKey(String folderPath) =>
     'library.sort.folder.$folderPath';
 
+/// 進行中歌詞任務的偏好設定 key(見 LyricsPendingSyncStore)。
+const pendingLyricsJobsPrefKey = 'lyrics.pendingSyncJobs';
+
+/// 設定頁各項設定的偏好設定 key(見 SettingsController)。
+const localePrefKey = 'settings.locale';
+const themeModePrefKey = 'settings.themeMode';
+const seedColorPrefKey = 'settings.seedColor';
+const useGradientPrefKey = 'settings.useGradient';
+const gradientFromCoverPrefKey = 'settings.gradientFromCover';
+const playerDefaultTabPrefKey = 'settings.playerDefaultTab';
+
+/// 測試預設的 app 版本字串(「關於」頁與「更多」頁顯示)。
+const testAppVersion = 'v1.2.3 (45)';
+
 /// 「全部歌曲」排序的偏好設定 key(見 LocalMusicSortController)。
 const songsSortPrefKey = 'library.sort.all';
 
@@ -67,6 +96,10 @@ class TestAppData {
     this.playStats = const {},
     this.bookmarks = const [],
     this.lyrics = const [],
+    this.stats = const [],
+    this.firebaseAvailable = false,
+    this.user,
+    this.appVersion = testAppVersion,
     this.currentTrackId,
     this.prefs = const {},
     this.audioPermissionGranted = true,
@@ -93,6 +126,18 @@ class TestAppData {
   /// 本機全部有內容的歌詞。
   final List<LyricsEntity> lyrics;
 
+  /// 聆聽統計的每日 × 每首歌記錄。
+  final List<DailyTrackStatEntity> stats;
+
+  /// Firebase 是否可用;false 時帳號相關功能停用(與正式 app 的預設相同)。
+  final bool firebaseAvailable;
+
+  /// 已登入的使用者;null 為未登入。只有 [firebaseAvailable] 時才有意義。
+  final FakeUser? user;
+
+  /// app 版本字串。
+  final String appVersion;
+
   /// 目前播放中的曲目;null 為沒有在播放。
   final String? currentTrackId;
 
@@ -111,6 +156,10 @@ class TestApp {
     required this.playlists,
     required this.playback,
     required this.bookmarks,
+    required this.statistics,
+    required this.sync,
+    required this.appDataReset,
+    required this.fileMatcher,
     required this.prefs,
   });
 
@@ -119,7 +168,14 @@ class TestApp {
   final FakePlaylistRepository playlists;
   final FakePlaybackController playback;
   final FakeBookmarkRepository bookmarks;
+  final FakeStatisticsController statistics;
+  final FakeSyncService sync;
+  final FakeAppDataResetService appDataReset;
+  final FakeTrackFileMatcher fileMatcher;
   final PreferencesService prefs;
+
+  /// 目前路由的路徑(不含 query)。
+  String get location => router.routerDelegate.currentConfiguration.uri.path;
 
   GoRouter get router => container.read(routerProvider);
 }
@@ -154,6 +210,10 @@ Future<TestApp> pumpApp(
   final playlists = FakePlaylistRepository(data.playlists);
   final playback = FakePlaybackController();
   final bookmarks = FakeBookmarkRepository(data.bookmarks);
+  final statistics = FakeStatisticsController(data.stats);
+  final sync = FakeSyncService();
+  final appDataReset = FakeAppDataResetService();
+  final fileMatcher = FakeTrackFileMatcher();
 
   await tester.pumpWidget(
     ProviderScope(
@@ -170,7 +230,16 @@ Future<TestApp> pumpApp(
         trackPlayStatsProvider.overrideWithValue(data.playStats),
         // 不走內嵌封面的 plugin,縮圖一律顯示佔位圖。
         trackArtworkProvider.overrideWith((ref, trackId) async => null),
+        // 自訂封面存在資料庫,測試一律當作沒有。
+        trackCoverProvider.overrideWith((ref, trackId) async => null),
         bookmarkRepositoryProvider.overrideWithValue(bookmarks),
+        statisticsControllerProvider.overrideWith(() => statistics),
+        syncServiceProvider.overrideWithValue(sync),
+        appDataResetServiceProvider.overrideWithValue(appDataReset),
+        trackFileMatcherProvider.overrideWithValue(fileMatcher),
+        appVersionProvider.overrideWith((ref) async => data.appVersion),
+        firebaseAvailableProvider.overrideWithValue(data.firebaseAvailable),
+        authStateProvider.overrideWith((ref) => Stream.value(data.user)),
         lyricsEntitiesProvider.overrideWith((ref) => Stream.value(data.lyrics)),
       ],
       child: const _TestApp(),
@@ -185,6 +254,10 @@ Future<TestApp> pumpApp(
     playlists: playlists,
     playback: playback,
     bookmarks: bookmarks,
+    statistics: statistics,
+    sync: sync,
+    appDataReset: appDataReset,
+    fileMatcher: fileMatcher,
     prefs: prefs,
   );
 
@@ -210,7 +283,10 @@ class _TestApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: testLocale,
+      // 語言設定頁選了語言,畫面要跟著換;沒選(跟隨系統)時用測試語系。
+      locale:
+          ref.watch(settingsControllerProvider.select((s) => s.locale)) ??
+          testLocale,
       theme: AppTheme.light(AppColorSeed.defaultSeed),
       // 比照正式 app:關掉 Tooltip 的氣泡,長按才不會冒出提示文字。
       builder: (context, child) =>

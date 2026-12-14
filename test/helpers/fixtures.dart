@@ -1,6 +1,8 @@
 import 'package:seek_player/features/bookmarks/models/bookmark_entity.dart';
 import 'package:seek_player/features/lyrics/models/lyrics_entity.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
+import 'package:seek_player/features/profile/statistics/models/daily_track_stat_entity.dart';
+import 'package:seek_player/features/profile/statistics/services/statistics_service.dart';
 import 'package:seek_player/features/playlists/models/playlist_entity.dart';
 import 'package:seek_player/features/tools/models/track_file_stat.dart';
 import 'package:seek_player/features/tools/models/track_play_stat.dart';
@@ -95,6 +97,26 @@ LyricsEntity lyrics(String trackId, {required DateTime addedAt}) =>
       ..source = LyricsSource.manual
       ..content = '[00:01.00]la la la'
       ..addedAt = addedAt;
+
+/// 建一筆聆聽統計:[trackId] 在今天往前 [daysAgo] 天播了 [plays] 次、聽了
+/// [seconds] 秒。統計頁看的是「最近 N 天」,所以日期以今天為基準。
+DailyTrackStatEntity dayStat(
+  String trackId,
+  String title, {
+  required int plays,
+  required int seconds,
+  int daysAgo = 0,
+}) {
+  final now = DateTime.now();
+  return DailyTrackStatEntity()
+    ..day = StatisticsController.dayKey(
+      DateTime(now.year, now.month, now.day - daysAgo),
+    )
+    ..trackId = trackId
+    ..title = title
+    ..playCount = plays
+    ..listenMs = seconds * 1000;
+}
 
 // ---------------------------------------------------------------------------
 // 固定的測試曲庫:5 首、3 個資料夾,標題 / 時長 / 加入時間 / 播放紀錄各不相同,

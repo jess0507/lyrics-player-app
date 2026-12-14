@@ -237,6 +237,19 @@ Repository 都是直接包 drift 的 concrete class,沒有介面。採**手寫�
   - 留到之後:點書籤播放(`openBookmark` 會開播放頁,併入播放器那批)、
     搜尋分頁的線上歌詞結果(需要假的 LRCLIB client)。
 
+- **第三批已寫完**(尚未執行,由使用者跑):`tools/tools_page_test`、
+  `tools/tool_track_picker_page_test`、`output/output_tasks_page_test`、`profile/profile_page_test`、
+  `profile/settings_page_test`、`profile/language_page_test`、`profile/statistics_page_test`、
+  `profile/about_page_test`。
+  - 新增 fake:`FakeStatisticsController`(統計放記憶體)、`FakeSyncService`、
+    `FakeAppDataResetService`、`FakeTrackFileMatcher`、`FakeUser`;另外 override
+    `appVersionProvider`、`firebaseAvailableProvider`、`authStateProvider`、`trackCoverProvider`。
+  - 測試外殼的語系改成跟著 `settingsControllerProvider` 的語言設定(沒選時用測試語系),
+    語言頁才驗得到「畫面換語系」。
+  - 選曲頁「點曲目進編輯頁」只用「更改封面」驗證;製作 / 編輯歌詞的編輯頁併入播放器那批。
+  - 沒測:意見回饋與隱私權政策(開外部 app)、開放原始碼授權頁、任務頁點曲目(開播放頁)、
+    「編輯歌詞」開歌詞檔。
+
 ## 實作順序
 
 1. **helpers**:`fixtures`、各 fake、`mock_permission_channel`、`test_app`。先用一個最小案例
