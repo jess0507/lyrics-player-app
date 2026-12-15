@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# 整合測試的本機測試帳密(見 scripts/integration_test.sh),不可進版控
+integration_test/test_account.local.json
