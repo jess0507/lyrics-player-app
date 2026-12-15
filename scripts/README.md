@@ -11,6 +11,7 @@
 | [`release_notes.py`](release_notes.py) | 把 `docs/release-notes/vX.Y.Z.md` 拆成 Play 上傳用的 whatsnew 目錄 | 不會，由 `release.sh` 與 `release.yml` 內部呼叫 |
 | [`store_listing.py`](store_listing.py) | 把 `docs/store-listing/` 商店文案推到 Play Console | 會，直接改 Play Console listing（CI 也會在 push master 時自動跑） |
 | [`user_stats.py`](user_stats.py) | 統計 Firebase 帳號、各使用者 App 版本與歌詞功能使用量 | 不會，唯讀查詢 |
+| [`integration_test.sh`](integration_test.sh) | 在已開機的模擬器 / 實機上跑整合測試（登入、歌曲清單、播放器） | 不會；CI 的 `integration-test.yml` 也是呼叫它 |
 
 > **直接 `git push origin master` 不會觸發任何 Shorebird / 上架動作。**
 > 要出貨一定要明確跑 `release.sh` 或 `patch.sh`。
@@ -212,3 +213,35 @@ python3 scripts/user_stats.py --include-test # 不排除測試帳號
 - 備份歌詞是「目前有歌詞的歌曲數」，不是操作次數；要看線上搜尋 / 貼上等操作次數，以 Firebase Analytics 事件為準。
 - `lyrics` 子集合裡沒有 `status` 的文件是舊版 client 的歌詞備份，不算任務。
 - 明細含個資，CSV 不要 commit。
+
+---
+
+## integration_test.sh — 整合測試
+
+在**已經開機並連上 adb** 的 Android 模擬器或實機上跑 `integration_test/smoke_test.dart`：
+啟動真的 app，用測試帳號做 email 登入，並驗證歌曲清單與播放器。
+做法與前置條件見 [`plans/49-ci-github-runner-integration-tests.md`](../plans/49-ci-github-runner-integration-tests.md)。
+
+```bash
+FLUTTER="fvm flutter" TEST_EMAIL=... TEST_PASSWORD=... ./scripts/integration_test.sh
+```
+
+本機不想每次打帳密，可以照 `integration_test/test_account.example.json` 的格式建立
+`integration_test/test_account.local.json`（已列入 `.gitignore`），之後不帶帳密直接跑：
+
+```bash
+FLUTTER="fvm flutter" ./scripts/integration_test.sh
+```
+
+它會把 `integration_test/assets/` 的測試音檔放進 `/sdcard/Music` 並觸發媒體掃描、安裝 debug APK
+並授予讀取音訊與通知的權限，再跑測試；失敗時測試輸出、logcat 與失敗前的截圖存到
+`build/integration-test/attempt-N/`。
+
+偶發失敗會自動重試（`ATTEMPTS`，預設 2）；單次超過 `TEST_TIMEOUT` 秒（預設 900），或 app 開起來
+`START_TIMEOUT` 秒（預設 120）後測試仍未開始（`flutter test` 沒連上 app、畫面停在啟動畫面），
+就中止那一次再重試。
+
+**注意：**
+- 測試帳號要**先在 Firebase console 建好**：app 的 email 登入在帳號不存在時會直接註冊，不會失敗。
+- 連的是正式的 Firebase 專案（專案只有一個環境）；裝的是 debug 版（`com.js.seek_player.dev`），不影響正式版的資料。
+- 帳密不要寫進會進版控的檔案：repo 是公開的，本機只放在 `test_account.local.json`。CI 用 repo secret `SEEK_TEST_EMAIL` / `SEEK_TEST_PASSWORD`。
