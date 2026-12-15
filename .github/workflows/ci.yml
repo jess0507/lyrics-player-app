@@ -1,0 +1,63 @@
+name: CI
+
+# push 到 master 與 PR 時的檢查(見 plans/49-ci-github-runner-integration-tests.md):
+#   check        flutter analyze + unit / widget test,不需要裝置,幾分鐘。
+#   integration  在模擬器上跑整合測試(integration-test.yml),要用到測試帳號的 secret。
+#
+# integration 不在 fork 來的 PR 上跑:repo 是公開的,fork 的 PR 拿不到 secret,
+# 也不該讓外部的程式碼碰到測試帳號。同一個 repo 的分支開的 PR 會跑。
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+# 同一個分支 / PR 有新的 push 時,取消還在跑的舊一輪。
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # 與 release.yml 相同,固定在本機 fvm 的版本;不固定會抓到最新 stable,
+          # 新版 deprecation 會讓 analyze 失敗。
+          flutter-version: 3.44.2
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+  integration:
+    name: Integration test
+    needs: check
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/integration-test.yml
+    secrets:
+      SEEK_TEST_EMAIL: ${{ secrets.SEEK_TEST_EMAIL }}
+      SEEK_TEST_PASSWORD: ${{ secrets.SEEK_TEST_PASSWORD }}
