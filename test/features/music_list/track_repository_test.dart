@@ -98,6 +98,37 @@ void main() {
     expect(await repo.findByTrackId('b'), isNotNull);
   });
 
+  test('deleteMissingFiles:刪掉檔案不存在的 entity 並回傳,存在的保留', () async {
+    await repo.upsertAll([scanned('a'), scanned('b')]);
+    File('${tempDir.path}/a.mp3').writeAsStringSync('x');
+
+    final removed = await repo.deleteMissingFiles();
+
+    expect([for (final e in removed) e.trackId], ['b']);
+    expect(await repo.findByTrackId('a'), isNotNull);
+    expect(await repo.findByTrackId('b'), isNull);
+  });
+
+  test('deleteMissingFiles:keepPaths 內的不檢查檔案、一律保留', () async {
+    await repo.upsertAll([scanned('a')]);
+
+    final removed = await repo.deleteMissingFiles(
+      keepPaths: {'${tempDir.path}/a.mp3'},
+    );
+
+    expect(removed, isEmpty);
+    expect(await trackCount(), 1);
+  });
+
+  test('deleteMissingFiles:儲存空間整個不見(SD 卡卸載)時保留', () async {
+    await repo.upsertAll([
+      scanned('a', path: '/storage/0000-NONE/Music/a.mp3'),
+    ]);
+
+    expect(await repo.deleteMissingFiles(), isEmpty);
+    expect(await trackCount(), 1);
+  });
+
   test('availableTrackIds:要有 entity 且檔案存在', () async {
     final existing = File('${tempDir.path}/a.mp3')..writeAsStringSync('x');
     await repo.upsertAll([

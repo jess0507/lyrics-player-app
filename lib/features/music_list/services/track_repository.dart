@@ -12,6 +12,10 @@ import 'package:seek_player/features/music_list/models/track_entity.dart';
 /// `IN (...)` 一次帶的參數數量上限(SQLite 有變數數量限制,分批查)。
 const _inChunkSize = 500;
 
+/// 外部儲存空間的根目錄:內建儲存(`/storage/emulated/<user>`)或
+/// SD 卡 / USB(`/storage/<volume>`)。
+final _volumeRootPattern = RegExp(r'^/storage/(?:emulated/\d+|[^/]+)(?=/)');
+
 /// [TrackEntity] 的資料庫 CRUD。寫入一律以 path upsert:讀出既有那筆、
 /// 在上面改欄位再寫回,保留 id、[TrackEntity.addedAt] 與封面欄位。
 ///
@@ -99,6 +103,49 @@ class TrackRepository {
       return merged;
     });
   }
+
+  /// 刪除音檔已不存在的 entity,回傳被刪掉的那些(呼叫端據此清封面圖檔)。
+  ///
+  /// [keepPaths](本次掃描掃到的檔案)不檢查、一律保留。其餘逐筆看檔案
+  /// 在不在;所在的儲存空間整個不見(SD 卡暫時卸載)時無法判斷檔案是否
+  /// 真的被刪,保留不動,等裝回來後的掃描再決定。
+  ///
+  /// 歌詞 / 書籤 / 統計 / 播放清單成員以 trackId 關聯、不在 entity 上,
+  /// 不受影響;掛在 entity 上的自訂封面與 [TrackEntity.addedAt] 會跟著消失。
+  Future<List<TrackEntity>> deleteMissingFiles({
+    Set<String> keepPaths = const {},
+  }) async {
+    final all = await _db.select(_tracks).get();
+    final volumeMounted = <String, bool>{};
+    final missing = <TrackEntity>[];
+    for (final e in all) {
+      if (keepPaths.contains(e.path)) continue;
+      final volume = _volumeRoot(e.path);
+      if (volume != null &&
+          !(volumeMounted[volume] ??= await Directory(volume).exists())) {
+        continue;
+      }
+      if (!await File(e.path).exists()) missing.add(e);
+    }
+    if (missing.isEmpty) return const [];
+    final ids = [for (final e in missing) e.id];
+    await _db.transaction(() async {
+      for (var i = 0; i < ids.length; i += _inChunkSize) {
+        final end = i + _inChunkSize < ids.length
+            ? i + _inChunkSize
+            : ids.length;
+        await (_db.delete(
+          _tracks,
+        )..where((t) => t.id.isIn(ids.sublist(i, end)))).go();
+      }
+    });
+    return missing;
+  }
+
+  /// [path] 所在的儲存空間根目錄(`/storage/emulated/0`、`/storage/XXXX-XXXX`);
+  /// 不在 `/storage` 底下的回 null。
+  static String? _volumeRoot(String path) =>
+      _volumeRootPattern.firstMatch(path)?.group(0);
 
   /// [trackIds] 中「找得到 track」者:有對應的 [TrackEntity],且其中至少
   /// 一個檔案目前存在。只有 entity、檔案都已被刪除的視為找不到(下載同步

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 
+import 'package:seek_player/core/permissions/permission_service.dart';
+import 'package:seek_player/features/cover/services/cover_import_service.dart';
 import 'package:seek_player/features/music_list/models/scanned_track.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/music_list/services/music_library_source.dart';
@@ -13,8 +15,9 @@ import 'package:seek_player/features/music_list/services/track_repository.dart';
 /// 曲目以 MediaStore 的 content URI 播放,因此無需把檔案複製到 App 私有目錄。
 /// 掃到的檔案 upsert 成 TrackEntity(metadata 直接取 MediaStore;trackId 為
 /// 音檔全檔 SHA-256,只有新檔或內容變動時才讀檔重算);
-/// 來源檔被刪除 / 移走後重新掃描即不再出現在曲庫,但 entity 保留
-/// (SD 卡暫時卸載等情況,刪掉會連帶失去歌詞 / 封面 / 播放清單成員)。
+/// 來源檔被刪除 / 移走後重新掃描即不再出現在曲庫,它的 entity 也一併刪除
+/// (歌詞 / 書籤 / 播放清單成員以 trackId 關聯,不受影響;SD 卡暫時卸載時
+/// 無法判斷檔案是否真的被刪,entity 保留)。
 class MediaStoreMusicSource implements MusicLibrarySource {
   MediaStoreMusicSource(this._ref);
 
@@ -85,7 +88,20 @@ class MediaStoreMusicSource implements MusicLibrarySource {
       );
     }
     await _ref.read(trackRepositoryProvider).upsertAll(scanned);
+    await _deleteMissingEntities({for (final s in scanned) s.path});
     return tracks;
+  }
+
+  /// 刪掉音檔已不存在的 TrackEntity(連同沒人用的封面圖檔);[scannedPaths]
+  /// 為本次掃到的檔案。沒有音訊權限時讀不到任何檔案、會全部誤判成不存在,
+  /// 所以只在有權限時做。
+  Future<void> _deleteMissingEntities(Set<String> scannedPaths) async {
+    if (!await permissionService.hasAudioPermission()) return;
+    final removed = await _ref
+        .read(trackRepositoryProvider)
+        .deleteMissingFiles(keepPaths: scannedPaths);
+    if (removed.isEmpty) return;
+    await _ref.read(coverImportServiceProvider).cleanUpRemovedTracks(removed);
   }
 
   /// MediaStore date_modified 單位為秒。

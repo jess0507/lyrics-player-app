@@ -9,7 +9,7 @@ import 'package:seek_player/features/music_list/providers/music_library_source_p
 
 /// 本機音樂庫:掃描 MediaStore(musicLibrarySourceProvider);每次即時掃描,掃到的檔案
 /// 同時 upsert 成 TrackEntity。來源檔被刪除/移走後,重新掃描即不再出現在
-/// 曲庫(屬預期),但 TrackEntity 保留。
+/// 曲庫(屬預期),對應的 TrackEntity 也一併刪除。
 ///
 /// 狀態只在整次掃描完成後更新一次,掃描過程中不逐筆觸發 UI 重建。
 class MusicLibrary extends AsyncNotifier<List<Track>> {

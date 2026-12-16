@@ -10,6 +10,7 @@ import 'package:seek_player/features/cover/providers/track_cover_color_provider.
 import 'package:seek_player/features/cover/providers/track_cover_provider.dart';
 import 'package:seek_player/features/cover/services/cover_color.dart';
 import 'package:seek_player/features/cover/services/track_cover_repository.dart';
+import 'package:seek_player/features/music_list/models/track_entity.dart';
 
 /// 設定封面失敗原因,供 UI 映射到對應的 l10n 失敗訊息。
 enum CoverImportError { tooLarge, unreadable, unsupported }
@@ -97,6 +98,31 @@ class CoverImportService {
     await repo.clearCover(trackId);
     _ref.invalidate(trackCoverProvider(trackId));
     _ref.invalidate(trackCoverColorProvider(trackId));
+  }
+
+  /// 曲目 entity 被刪除後([removed],音檔已不存在)清掉它們的封面圖檔。
+  /// 同 trackId 還有別的檔案在用同一張封面時保留。刪不掉不影響掃描。
+  Future<void> cleanUpRemovedTracks(List<TrackEntity> removed) async {
+    final paths = {
+      for (final e in removed)
+        if (e.coverImagePath != null) e.coverImagePath!,
+    };
+    if (paths.isEmpty) return;
+    final referenced =
+        (await _ref.read(trackCoverRepositoryProvider).coverPathsByTrackId())
+            .values
+            .toSet();
+    for (final path in paths.difference(referenced)) {
+      try {
+        await _deleteOldFile(path);
+      } on FileSystemException catch (_) {
+        // 留下孤兒圖檔無妨。
+      }
+    }
+    for (final trackId in {for (final e in removed) e.trackId}) {
+      _ref.invalidate(trackCoverProvider(trackId));
+      _ref.invalidate(trackCoverColorProvider(trackId));
+    }
   }
 
   /// 為既有封面中尚未快取主色者背景補算並寫回,避免之後切歌時才即時解析
