@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:just_audio/just_audio.dart' show PlayerInterruptedException;
 
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/core/crash_reporter.dart';
@@ -181,7 +182,8 @@ class PlaybackController {
   /// 以指定曲目清單(如某個播放清單)為佇列,從 [index] 開始播放;
   /// 給 [initialPosition] 則從該位置開始(如書籤)。
   ///
-  /// 回傳是否成功開始播放。起始曲目載入失敗(檔案已不存在、格式不支援、
+  /// 回傳是否成功開始播放;載入途中被下一次載入打斷時為 false(由後來的
+  /// 那次負責播放)。起始曲目載入失敗(檔案已不存在、格式不支援、
   /// URI 權限失效等)時以 toast 提示,不往外丟例外——呼叫端多半是 onTap 內
   /// 不 await 的呼叫,丟出去只會變成不帶任何線索的未處理錯誤。
   /// 仍以 fatal 回報,讓它繼續列在 Crashlytics 的 crash,並附上曲目資訊。
@@ -195,6 +197,10 @@ class PlaybackController {
     _queue = List.unmodifiable(tracks);
     try {
       await _setPlaylist(tracks, index, initialPosition: initialPosition);
+    } on PlayerInterruptedException {
+      // 這次載入還沒完成就被下一次載入打斷(連點兩首、停止播放等),不是
+      // 載入失敗:不提示、不回報,佇列與播放交給打斷它的那一次。
+      return false;
     } catch (e, s) {
       reportError(
         e,
