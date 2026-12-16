@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart' show PlayerInterruptedException;
 
@@ -66,6 +67,15 @@ class PlaybackController {
         _preloaded = false;
         _recordPlayAt(_audio.currentIndex);
       }),
+    );
+
+    // 播放途中輪到的曲目載不起來(多半是檔案在上次掃描後被刪):播放器會
+    // 自己跳下一首,這裡只負責重新掃描,把不存在的曲目從曲庫拿掉。
+    _subs.add(
+      _audio.player.playbackEventStream.listen(
+        (_) {},
+        onError: (Object e, StackTrace _) => _rescanAfterLoadFailure(e),
+      ),
     );
 
     // 音樂庫就緒後預先載入第一首(啟動時未授權的話,等授權後掃描完成)。
@@ -210,6 +220,7 @@ class PlaybackController {
         fatal: true,
       );
       showAppToast(resolveLyricsL10n(ref).playback_load_failed);
+      _rescanAfterLoadFailure(e);
       return false;
     }
     // currentIndexStream 只在 index 改變時送出:換了佇列但起始位置和原本
@@ -217,6 +228,16 @@ class PlaybackController {
     _recordPlayAt(index);
     _startPlaying();
     return true;
+  }
+
+  /// 曲目載入失敗後重新掃描音樂庫:檔案若是在上次掃描後被刪除 / 移走,
+  /// 掃完就不再列在曲庫與播放清單。載入被下一次載入打斷([error] 為
+  /// 中斷)不是檔案的問題,不掃。已有掃描在跑或未授權時
+  /// refreshIfGranted 自己會略過。
+  void _rescanAfterLoadFailure(Object error) {
+    if (error is PlayerInterruptedException) return;
+    if (error is PlatformException && error.code == 'abort') return;
+    unawaited(ref.read(musicLibraryProvider.notifier).refreshIfGranted());
   }
 
   /// 載入失敗時附給 Crashlytics 的線索:起始曲目的 URI、檔案路徑與 trackId,
