@@ -1,6 +1,6 @@
 # Changelog
 
-## develop
+## v1.2.21(261223)
 - enhancement
   - lyrics:滑掉 app 後背景仍會做完歌詞
     - 做完直接存回,並發完成 / 失敗通知
