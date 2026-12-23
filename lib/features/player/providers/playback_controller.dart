@@ -1,8 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio/just_audio.dart' show PlayerInterruptedException;
+import 'package:just_audio/just_audio.dart' show PlayerException, PlayerInterruptedException;
 
 import 'package:seek_player/core/audio/audio_player_service.dart';
 import 'package:seek_player/core/crash_reporter.dart';
@@ -140,8 +141,10 @@ class PlaybackController {
   ) async {
     if (_preloadAttempted || _playRequests > 0) return;
     _preloadAttempted = true;
+    var tracks = const <Track>[];
+    var initialIndex = 0;
     try {
-      final tracks = const TrackSort().apply(
+      tracks = const TrackSort().apply(
         library,
         stats,
         ref.read(trackPlayStatsProvider),
@@ -164,9 +167,10 @@ class PlaybackController {
       final lastIndex = lastPlayedId == null
           ? -1
           : tracks.indexWhere((t) => t.trackId == lastPlayedId);
+      initialIndex = lastIndex < 0 ? 0 : lastIndex;
       await _audio.setPlaylist(
         tracks,
-        initialIndex: lastIndex < 0 ? 0 : lastIndex,
+        initialIndex: initialIndex,
         artUris: artUris,
       );
     } catch (e, s) {
@@ -174,7 +178,12 @@ class PlaybackController {
       if (_playRequests > 0) return;
       _queue = const [];
       _preloaded = false;
-      reportError(e, s, reason: 'PlaybackController 啟動預先載入失敗');
+      reportError(
+        e,
+        s,
+        reason: 'PlaybackController 啟動預先載入失敗',
+        information: await _loadFailureInfo(tracks, initialIndex, e),
+      );
     }
   }
 
@@ -216,7 +225,7 @@ class PlaybackController {
         e,
         s,
         reason: 'PlaybackController 載入播放清單失敗',
-        information: _loadFailureInfo(tracks, index),
+        information: await _loadFailureInfo(tracks, index, e),
         fatal: true,
       );
       showAppToast(resolveLyricsL10n(ref).playback_load_failed);
@@ -240,18 +249,92 @@ class PlaybackController {
     unawaited(ref.read(musicLibraryProvider.notifier).refreshIfGranted());
   }
 
-  /// 載入失敗時附給 Crashlytics 的線索:起始曲目的 URI、檔案路徑與 trackId,
+  /// 載入失敗時附給 Crashlytics 的線索:錯誤本身的 code / message / details、
+  /// 出錯曲目的 URI、檔案路徑、trackId,以及檔案當下是否還在([_fileProbe]),
   /// 用來判斷是檔案不存在、格式不支援還是 URI 權限失效。
   /// 使用者 uid 已由 [bindCrashUserIdentifier] 綁定,不必另外附。
-  static List<Object> _loadFailureInfo(List<Track> tracks, int index) {
-    final track = tracks[index];
-    return [
-      'uri=${track.uri}',
-      'filePath=${track.filePath}',
-      'trackId=${track.trackId}',
-      'index=$index',
-      'queueLength=${tracks.length}',
+  ///
+  /// 出錯的曲目以錯誤 details 裡的 `index` 為準(just_audio 對佇列中
+  /// 特定音源的錯誤會帶),沒有才當成起始曲目 [index]。本身不丟例外。
+  static Future<List<Object>> _loadFailureInfo(
+    List<Track> tracks,
+    int index,
+    Object error,
+  ) async {
+    final info = <Object>['errorType=${error.runtimeType}'];
+    Object? errorIndex;
+    if (error is PlayerException) {
+      info.add('errorCode=${error.code}');
+      info.add('errorMessage=${error.message}');
+      info.add('errorDetails=${error.details}');
+      errorIndex = error.details['index'];
+    } else if (error is PlatformException) {
+      info.add('errorCode=${error.code}');
+      info.add('errorMessage=${error.message}');
+      info.add('errorDetails=${error.details}');
+    }
+    info.add('index=$index');
+    info.add('errorIndex=$errorIndex');
+    info.add('queueLength=${tracks.length}');
+    final failedIndex = errorIndex is int ? errorIndex : index;
+    if (failedIndex < 0 || failedIndex >= tracks.length) return info;
+    final track = tracks[failedIndex];
+    info.add('uri=${track.uri}');
+    info.add('filePath=${track.filePath}');
+    info.add('trackId=${track.trackId}');
+    info.add('durationMs=${track.durationMs}');
+    info.addAll(await _fileProbe(track.filePath));
+    return info;
+  }
+
+  /// 探查 [filePath] 當下的狀態,並給出 `diagnosis`:
+  /// - `file_missing`:檔案不在了(被刪除 / 移走,或所在的儲存裝置已卸載)。
+  /// - `file_empty`:檔案在但 0 byte。
+  /// - `file_present`:檔案在且有內容,較可能是格式不支援 / 檔案損毀,
+  ///   或 content URI 權限失效;會一併附上 `fileHeader`(檔頭 16 bytes 的
+  ///   hex)供辨認實際格式。
+  /// - `no_file_path`:沒有實體路徑(外部開啟的 content URI),無從判斷。
+  /// - `probe_failed`:探查本身失敗(例如沒有讀取權限)。
+  static Future<List<Object>> _fileProbe(String filePath) async {
+    if (filePath.isEmpty) return const ['diagnosis=no_file_path'];
+    final dot = filePath.lastIndexOf('.');
+    final slash = filePath.lastIndexOf('/');
+    final extension = dot > slash ? filePath.substring(dot + 1) : '';
+    final info = <Object>[
+      'fileName=${filePath.substring(slash + 1)}',
+      'fileExtension=$extension',
     ];
+    try {
+      final file = File(filePath);
+      final exists = await file.exists();
+      info.add('fileExists=$exists');
+      if (!exists) {
+        info.add('parentDirExists=${await file.parent.exists()}');
+        info.add('diagnosis=file_missing');
+        return info;
+      }
+      final size = await file.length();
+      info.add('fileSize=$size');
+      if (size == 0) {
+        info.add('diagnosis=file_empty');
+        return info;
+      }
+      // 檔案還在卻載入失敗,多半是格式不支援:記下檔頭,副檔名與實際
+      // 容器格式不符(例如 .mp3 其實是別種格式)時才看得出來。
+      info.add('fileHeader=${await _fileHeaderHex(file)}');
+      info.add('diagnosis=file_present');
+    } catch (e) {
+      info.add('probeError=$e');
+      info.add('diagnosis=probe_failed');
+    }
+    return info;
+  }
+
+  /// [file] 開頭 16 bytes 的 hex(如 `49 44 33 ...` 是 ID3 / MP3),
+  /// 用來辨認實際的容器格式。
+  static Future<String> _fileHeaderHex(File file) async {
+    final bytes = await file.openRead(0, 16).expand((chunk) => chunk).toList();
+    return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ');
   }
 
   /// 送進播放器前先決定各曲的通知列封面;封面解析失敗不應擋播放。
