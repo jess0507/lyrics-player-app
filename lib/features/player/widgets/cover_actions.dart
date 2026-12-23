@@ -32,7 +32,9 @@ Future<void> setTrackCover(
     showAppToast(l10n.cover_updated);
   } on CoverImportException catch (e, s) {
     logAnalyticsAction(CoverAction.setCover, result: e.error);
-    reportError(e, s, reason: '匯入封面失敗（${e.error.name}）');
+    if (e.reportable) {
+      reportError(e, s, reason: '匯入封面失敗（${e.error.name}）');
+    }
     showAppToast(_errorText(l10n, e.error));
   }
 }

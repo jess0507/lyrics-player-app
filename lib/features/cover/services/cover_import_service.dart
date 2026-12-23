@@ -18,9 +18,17 @@ enum CoverImportError { tooLarge, unreadable, unsupported }
 /// 設定封面失敗;UI 以 [error] 決定 toast 文案。使用者取消選圖不是失敗,
 /// 由 [CoverImportService.pickAndSetForTrack] 回 false 表示。
 class CoverImportException implements Exception {
-  const CoverImportException(this.error, {this.message});
+  const CoverImportException(
+    this.error, {
+    this.message,
+    this.reportable = true,
+  });
 
   final CoverImportError error;
+
+  /// 是否值得送錯誤回報。使用者選到音檔 / 影片這類明顯不是圖片的檔案時為
+  /// false:那是選錯檔,不是需要追的錯誤,只提示使用者即可。
+  final bool reportable;
 
   /// 供錯誤回報用的細節(檔案大小 / 副檔名等),不是 UI 文案。
   final String? message;
@@ -40,6 +48,14 @@ class CoverImportService {
 
   /// 圖檔大小上限約 10MB,超過拒收。
   static const _maxBytes = 10 * 1024 * 1024;
+
+  /// 明顯不是圖片的副檔名(音檔 / 影片)。部分檔案管理器不遵守 `image/*`
+  /// 過濾,使用者仍選得到這些檔;解碼失敗時視為選錯檔,不送錯誤回報。
+  static const _nonImageExtensions = {
+    '.mp3', '.m4a', '.aac', '.flac', '.wav', '.ogg', '.opus', '.wma', //
+    '.amr', '.mid', '.midi', '.ape', '.aiff', '.m4b',
+    '.mp4', '.m4v', '.mov', '.mkv', '.webm', '.avi', '.3gp', '.flv', '.wmv',
+  };
 
   /// 為 [trackId] 挑一張封面並設定。回傳 true 表示已設定;false 表示使用者
   /// 取消選圖,或該曲沒有 TrackEntity(暫時曲目)無法設定。
@@ -154,6 +170,7 @@ class CoverImportService {
       throw CoverImportException(
         CoverImportError.unsupported,
         message: 'ext=$ext, size=${bytes.length}B, $e',
+        reportable: !_nonImageExtensions.contains(ext),
       );
     }
   }
