@@ -5,9 +5,9 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import 'package:seek_player/core/backup/backup_state_store.dart';
+import 'package:seek_player/core/permissions/permission_service.dart';
 import 'package:seek_player/core/storage/app_database_provider.dart';
 import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
 import 'package:seek_player/features/lyrics/background/lyrics_background_running.dart';
@@ -92,23 +92,31 @@ class LyricsBackgroundRunner {
     if (_active != null) {
       return const LyricsBackgroundResult(LyricsBackgroundStatus.busy);
     }
-    // Android 13+ 通知權限;拒絕不阻擋任務(服務照跑,只是看不到通知)。
-    await Permission.notification.request();
-
+    // 先佔位再 await:權限請求與服務啟動期間若再進來一次(連點、另一首歌
+    // 同時送出)要回 busy,否則會重複請求權限,permission_handler 直接丟
+    // "already running"。
     final task = _ActiveTask(request, onStep);
     _active = task;
-    debugPrint(
-      '[LyricsBgRunner] 啟動前景服務 mode=${request.mode.name} '
-      'trackId=${request.trackId}',
-    );
-    final started = await _launcher.invokeMethod<bool>(
-      'start',
-      request.toJsonString(),
-    );
-    if (started != true) {
-      debugPrint('[LyricsBgRunner] 服務已有任務執行中,回報 busy');
-      _active = null;
-      return const LyricsBackgroundResult(LyricsBackgroundStatus.busy);
+    try {
+      await _requestNotificationPermission();
+
+      debugPrint(
+        '[LyricsBgRunner] 啟動前景服務 mode=${request.mode.name} '
+        'trackId=${request.trackId}',
+      );
+      final started = await _launcher.invokeMethod<bool>(
+        'start',
+        request.toJsonString(),
+      );
+      if (started != true) {
+        debugPrint('[LyricsBgRunner] 服務已有任務執行中,回報 busy');
+        _release(task);
+        return const LyricsBackgroundResult(LyricsBackgroundStatus.busy);
+      }
+    } catch (_) {
+      // 啟動失敗要放掉佔位,否則之後每次都回 busy。
+      _release(task);
+      rethrow;
     }
     _setRunning(true);
     // 安全網:服務端另有 20 分鐘自停,這裡稍寬,避免服務被系統回收後
@@ -124,6 +132,21 @@ class LyricsBackgroundRunner {
         );
       },
     );
+  }
+
+  void _release(_ActiveTask task) {
+    if (identical(_active, task)) _active = null;
+  }
+
+  /// Android 13+ 通知權限;拒絕或請求失敗都不阻擋任務(服務照跑,只是
+  /// 看不到通知)。別處(例如音訊權限)的請求還沒結束時 permission_handler
+  /// 會丟 PlatformException,這裡吞掉,不讓它中斷歌詞任務。
+  Future<void> _requestNotificationPermission() async {
+    try {
+      await permissionService.requestNotificationPermission();
+    } on PlatformException catch (e) {
+      debugPrint('[LyricsBgRunner] 通知權限請求略過: ${e.message}');
+    }
   }
 
   void _onEvent(LyricsBackgroundEvent event) {
