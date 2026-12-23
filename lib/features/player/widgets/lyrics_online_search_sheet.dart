@@ -80,11 +80,7 @@ class _LyricsOnlineSearchSheetState
     super.initState();
     _lastKeyword = _initialKeyword;
     _keywordController = TextEditingController(text: _lastKeyword);
-    _search(
-      () => ref
-          .read(lyricsOnlineSearchServiceProvider)
-          .searchByKeyword(_lastKeyword),
-    );
+    _search(_lastKeyword);
   }
 
   @override
@@ -113,22 +109,27 @@ class _LyricsOnlineSearchSheetState
     logAnalyticsAction(LyricsAction.onlineSearchQuery);
     // 收起鍵盤,讓下方的搜尋狀態 / 結果列表有完整空間可看。
     FocusScope.of(context).unfocus();
-    await _search(
-      () =>
-          ref.read(lyricsOnlineSearchServiceProvider).searchByKeyword(keyword),
-    );
+    await _search(keyword);
   }
 
-  Future<void> _search(Future<List<LrclibResult>> Function() run) async {
+  Future<void> _search(String keyword) async {
     setState(() {
       _searching = true;
       _failed = false;
     });
     List<LrclibResult> results;
     try {
-      results = await run();
+      results = await ref
+          .read(lyricsOnlineSearchServiceProvider)
+          .searchByKeyword(keyword);
     } on LrclibException catch (e, s) {
-      reportError(e, s, reason: '線上搜尋歌詞失敗');
+      // 失敗時才附上查詢字串,協助判斷是特定關鍵字還是網路問題。
+      reportError(
+        e,
+        s,
+        reason: '線上搜尋歌詞失敗',
+        information: ['keyword: $keyword'],
+      );
       if (!mounted) return;
       setState(() {
         _searching = false;
