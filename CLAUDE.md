@@ -70,9 +70,10 @@
   skill 有變動時這裡要同步。
 - 把尚未 push 的 commits 整理進 `Changelog.md` 的 `## develop` 區塊,
   分 `feature` / `enhancement` / `analysis` 三類條列,沒有項目的類別省略。
-- 每行盡量短,講不完就拆成子條列;l10n 併進所屬功能,
-  `docs` / `ci` / `chore` / `refactor` / `test` 略過。
-- 只改 `Changelog.md`,不自動 commit。
+- 每行盡量短(約 30 字內),講不完就拆成子條列;子條列同樣適用,
+  還是太長就再往下拆一層。
+- l10n 併進所屬功能,`docs` / `ci` / `chore` / `refactor` / `test` 略過。
+- 單獨執行時只改 `Changelog.md`,不自動 commit;`/commit` 的最後會自動更新並 commit(見下)。
 
 ## Commit 慣例
 - 使用者說「commit」或 `/commit` 時,依 `.claude/skills/commit/` 的流程執行;
@@ -91,5 +92,9 @@
   - 可以用 `--amend` 與非互動的 rebase,但**只限還沒 push 的 commit**,
     已經 push 的一律不改寫。
   - 改寫前後 `git diff` 必須為空;有衝突就 abort 並回報,不要硬解。
+- **每次 `/commit` 的最後都更新 `Changelog.md`**:依「Changelog 慣例」把還沒 push 的
+  改動記進 `## develop`,以 `docs(changelog): ...` commit 並排在最後。
+  - 還沒 push 的範圍內最多一個 `docs(changelog)` commit,已有就併進去。
+  - 範圍內全是略過的類型(`docs` / `ci` / `chore` / `refactor` / `test`)時不更新。
 - 含示範 / 暫時性程式碼(`DEMO` 等)時先停下來確認,不要直接 commit。
 - 不要切 branch,不要 push,除非使用者要求。

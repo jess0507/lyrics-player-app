@@ -1,6 +1,6 @@
 ---
 name: changelog
-description: 把尚未 push 的 commits 整理進 Changelog.md 的 `## develop` 區塊,依 feature / enhancement / analysis 分類條列。當使用者說「更新 changelog」「記到 changelog」「/changelog」時使用。只改 Changelog.md,不 commit、不 push。
+description: 把尚未 push 的 commits 整理進 Changelog.md 的 `## develop` 區塊,依 feature / enhancement / analysis 分類條列。當使用者說「更新 changelog」「記到 changelog」「/changelog」時使用。單獨執行時只改 Changelog.md,不 commit、不 push;`/commit` 的最後一步也會依這裡的規則更新並 commit。
 ---
 
 # Changelog 流程
@@ -10,6 +10,9 @@ description: 把尚未 push 的 commits 整理進 Changelog.md 的 `## develop` 
 
 使用者在 `/changelog` 後面帶的文字視為額外指示(例如「只記 update 相關」),
 優先於下面的預設做法。
+
+`/commit` 的最後一步(`.claude/skills/commit/SKILL.md` 第 7 步)會沿用這裡的第 1–5 步,
+並由它負責 commit;撰寫規則以本檔為準,有變動時那邊不必另外改。
 
 ## 1. 蒐集 commits
 
@@ -54,7 +57,8 @@ description: 把尚未 push 的 commits 整理進 Changelog.md 的 `## develop` 
 
 - 繁體中文,**每行盡量短**(約 30 字內),講「做了什麼」,不複述 diff、不寫 class 名稱。
 - 以 `scope:` 開頭(`update`、`player`、`lyrics`、`audio`、`scripts`…),沒有合適的可省略。
-- 一行講不完就拆成下一層的子條列,不要寫成長句。
+- 一行講不完就拆成下一層的子條列,不要寫成長句;子條列同樣每行約 30 字內,
+  還是太長就再往下拆一層。
 - 事件名、檔名、指令用 `` ` `` 包起來。
 - 不寫 commit hash、不寫日期、不寫版本號(出貨時由使用者把 `develop` 改成版本標題)。
 
@@ -63,7 +67,8 @@ description: 把尚未 push 的 commits 整理進 Changelog.md 的 `## develop` 
 - 只改 `## develop` 到下一個 `## ` 之間的內容,其他版本區塊一律不動。
 - 沒有 `## develop` 區塊時,在 `# Changelog` 下方新增一個。
 - 區塊結尾與下一個 `## ` 標題之間保留一個空行。
-- **不要** commit、push;使用者要 commit 時走 `/commit`(訊息用 `docs(changelog): ...`)。
+- 單獨執行 `/changelog` 時**不要** commit、push;由 `/commit` 呼叫時,
+  commit 依該 skill 第 7.2 步處理(訊息用 `docs(changelog): ...`)。
 
 ## 6. 回報
 

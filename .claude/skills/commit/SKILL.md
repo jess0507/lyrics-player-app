@@ -1,13 +1,13 @@
 ---
 name: commit
-description: 把目前的變更整理成多個 commit:翻譯(lib/l10n)與實作分開,實作再依目的拆成數個獨立 commit;還沒 push 的舊 commit 可一併整理,把同一件事的改動併回去。當使用者說「commit」「幫我 commit」「/commit」時使用。不 push、不切 branch、不打 tag。
+description: 把目前的變更整理成多個 commit:翻譯(lib/l10n)與實作分開,實作再依目的拆成數個獨立 commit;還沒 push 的舊 commit 可一併整理,把同一件事的改動併回去;最後把這次的改動記進 Changelog.md 並 commit。當使用者說「commit」「幫我 commit」「/commit」時使用。不 push、不切 branch、不打 tag。
 ---
 
 # Commit 流程
 
 目標:把 working tree 的變更拆成**數個各自只做一件事**的 commit,
 翻譯永遠獨立且排在最前面;同時把**還沒 push** 的舊 commit 一併整理,
-讓同一件事只留下一個 commit。規範以專案 `CLAUDE.md` 的「Commit 慣例」為準,
+讓同一件事只留下一個 commit;最後把還沒 push 的改動記進 `Changelog.md`。規範以專案 `CLAUDE.md` 的「Commit 慣例」為準,
 本 skill 是其可執行版本,兩邊有變動時要同步。
 
 使用者在 `/commit` 後面帶的文字視為額外指示(例如「只 commit 更新 dialog 的部分」
@@ -23,7 +23,8 @@ description: 把目前的變更整理成多個 commit:翻譯(lib/l10n)與實作�
 - `git log --oneline @{u}..HEAD`(還沒 push 的 commit,第 6 步整理的範圍;
   沒有 upstream 時這個指令會失敗,視為沒有可整理的 commit)
 
-沒有任何變更就回覆「沒有可 commit 的變更」並結束。
+沒有任何變更、也沒有還沒 push 的 commit 時,回覆「沒有可 commit 的變更」並結束。
+只是沒有 working tree 變更、但有還沒 push 的 commit 時,跳到第 6、7 步。
 使用者已經自己 stage 了一部分時,只處理已 stage 的內容,其餘不動,並在回報中說明。
 
 ## 2. 提交前檢查
@@ -125,9 +126,41 @@ description: 把目前的變更整理成多個 commit:翻譯(lib/l10n)與實作�
   - 再跑一次 `fvm flutter analyze`。
 - 沒有 upstream、或範圍內沒有可合併的 commit 時跳過這一步。
 
-## 7. 回報
+## 7. 更新 Changelog
+
+每次 `/commit` 的最後都要更新根目錄的 `Changelog.md`,不需要使用者另外要求。
+排在第 6 步之後,這樣記的是整理過的 commit。
+
+### 7.1 內容
+
+依 `.claude/skills/changelog/SKILL.md` 的第 1–5 步執行(蒐集 `@{u}..HEAD`、篩選合併、
+分類、格式、只改 `## develop` 區塊),撰寫規則完全沿用,不在這裡另訂一套:
+
+- 繁體中文,**每行盡量短**(約 30 字內)。
+- **一行講不完就換成下一層的子條列**,不要寫成長句;子條列同樣每行約 30 字內,
+  還是太長就再往下拆一層。
+- 分 `feature` / `enhancement` / `analysis` 三類,沒有項目的類別省略。
+- 同一件事已經在 `## develop` 裡時改寫原本那一行,不重複加。
+
+範圍內的 commit 全部屬於略過的類型(`docs` / `ci` / `chore` / `refactor` / `test`)、
+`Changelog.md` 不需要任何變動時,跳過這一步,並在回報中說明。
+
+### 7.2 Commit
+
+- 只 `git add Changelog.md`,訊息 `docs(changelog): ...`,排在所有 commit 的最後。
+- **還沒 push 的範圍內最多一個 `docs(changelog)` commit**:已經有一個時不另開新的,
+  把這次的更新併進去,訊息改成涵蓋全部內容——
+  - 它就是 `HEAD` 時用 `git commit --amend`;
+  - 不是時依 6.2 的非互動 rebase 把它移到最後再併入,同樣要通過 6.2 的驗證
+    (改寫前後的 `git diff` 只能差在 `Changelog.md` 這次的更新)。
+- 已經 push 的 `docs(changelog)` commit 不改寫,直接開新的。
+- 第 2 步的檢查沒通過而停下來時,這一步也不做。
+
+## 8. 回報
 
 列出這次建立的 commit(hash + 訊息),一行一個,依建立順序。另外說明:
+
+- `Changelog.md` 這次新增 / 改寫的行;沒有更新時說明原因。
 
 - 第 6 步合併 / 改寫了哪些既有的 commit(原本的 hash 與訊息 → 併到哪一個),
   以及看起來可以合併但沒有動的。
