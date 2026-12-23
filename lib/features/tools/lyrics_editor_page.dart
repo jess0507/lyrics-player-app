@@ -58,6 +58,8 @@ class _LyricsEditorBody extends ConsumerWidget {
           showCancel: false,
           // 字體大小 / 對齊方式改由播放頁「更多」選單設定。
           showDisplayOptions: false,
+          // 整頁的主要動作,不是表單裡的次要選項:比預設的淡灰深一階。
+          color: theme.colorScheme.onSurfaceVariant,
         ),
         const Divider(height: 32),
         Padding(

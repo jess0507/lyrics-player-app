@@ -18,6 +18,7 @@ import 'package:seek_player/shared/widgets/sheet_action_tile.dart';
 /// 點選時先呼叫 [onSelected](例如表單用來關閉自己)再執行動作。
 /// [showCancel] 為 false 時不列「取消」(呼叫端另有取消入口)。
 /// [showDisplayOptions] 為 false 時不列字體大小 / 對齊方式(呼叫端另有入口)。
+/// [color] 覆寫各列圖示與文字的顏色;null 時用 [SheetActionTile] 預設的淡灰。
 class LyricsActionTiles extends ConsumerWidget {
   const LyricsActionTiles({
     super.key,
@@ -28,6 +29,7 @@ class LyricsActionTiles extends ConsumerWidget {
     this.onSelected,
     this.showCancel = true,
     this.showDisplayOptions = true,
+    this.color,
   });
 
   final BuildContext actionContext;
@@ -37,6 +39,7 @@ class LyricsActionTiles extends ConsumerWidget {
   final VoidCallback? onSelected;
   final bool showCancel;
   final bool showDisplayOptions;
+  final Color? color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,6 +77,7 @@ class LyricsActionTiles extends ConsumerWidget {
           SheetActionTile(
             icon: Icons.cancel_outlined,
             label: l10n.common_cancel,
+            color: color,
             onTap: () {
               onSelected?.call();
               cancelLyricsJob(
@@ -88,6 +92,7 @@ class LyricsActionTiles extends ConsumerWidget {
           SheetActionTile(
             icon: action.icon,
             svgIcon: action.svgIcon,
+            color: color,
             label: busy && action.usesBackgroundTask
                 ? '${action.label(l10n, synced: synced)}'
                       '${l10n.lyrics_action_running_suffix}'
