@@ -55,8 +55,8 @@ class LyricsAutoAlignController
       step: LyricsAutoAlignStep.compressing,
     );
     // 送出前先在 main isolate 記到本地待同步清單:LyricsPendingSyncService
-    // (常駐 main isolate)能立刻開始監聽 Firestore 狀態,不需背景 isolate
-    // 另外回報——也不怕 app 中途被滑掉,這筆紀錄已經落地。
+    // (常駐 main isolate)能立刻開始監聽 Firestore 狀態;app 中途被滑掉時
+    // 由前景服務的背景 isolate 等到終態收尾,這筆紀錄是兩邊共用的依據。
     debugPrint('[LyricsAutoAlignController] trackId:$arg, 加入 pendingSyncStore');
     // 每次送出都產生新的 jobId 作為後端任務文件 id,記在 LyricsEntity 與
     // 待同步清單(LyricsPendingSyncService 依它監聽)。
@@ -120,10 +120,12 @@ class LyricsAutoAlignController
                   l10n.lyrics_auto_align_aligning,
             },
             cancelLabel: l10n.common_cancel,
-            // 這裡只代表「callable 呼叫成功 / 失敗」,不是歌詞真的做完了;
-            // 真正完成時的確認通知由 LyricsPendingSyncService 另外發。
-            doneLabel: l10n.lyrics_auto_align_request_success,
-            failedLabel: l10n.lyrics_auto_align_request_failed,
+            // 送出請求的成功 / 失敗,與後端真正做完的成功 / 失敗各有文案:
+            // 服務送出後會留著等到終態才發最終結果通知。
+            submittedLabel: l10n.lyrics_auto_align_request_success,
+            requestFailedLabel: l10n.lyrics_auto_align_request_failed,
+            doneLabel: l10n.lyrics_auto_align_success,
+            failedLabel: l10n.lyrics_auto_align_failed,
           ),
           onStep: (stepName) {
             final step = LyricsAutoAlignStep.values.asNameMap()[stepName];

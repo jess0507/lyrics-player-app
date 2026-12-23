@@ -11,9 +11,8 @@ import 'package:seek_player/shared/widgets/app_toast.dart';
 import 'package:seek_player/features/lyrics/background/lyrics_background_protocol.dart';
 import 'package:seek_player/features/lyrics/background/lyrics_background_runner.dart';
 import 'package:seek_player/features/lyrics/background/lyrics_l10n_resolver.dart';
-import 'package:seek_player/features/lyrics/models/lyrics_entity.dart';
 import 'package:seek_player/features/lyrics/models/lyrics_job_status.dart';
-import 'package:seek_player/features/lyrics/services/lyrics_repository.dart';
+import 'package:seek_player/features/lyrics/services/lyrics_job_result_applier.dart';
 import 'package:seek_player/features/lyrics/providers/lyrics_pending_sync_store.dart';
 import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart';
 
@@ -22,11 +21,14 @@ import 'package:seek_player/features/lyrics/providers/track_lyrics_provider.dart
 /// 後,Cloud Run 端完成的結果只寫進 Firestore,不會自己回到本機。這個子集合是後端專屬的投遞點,client 只讀不寫(client 自己的
 /// 備份走 `user/{uid}/backupLyrics`,見 LyricsSync)。
 ///
-/// 本服務補上這段空窗:狀態轉終態時,done 的話把文件內容直接存回本機
-/// 資料庫(同一份文件已含 content/format/title,見後端 `_save_lyrics_snapshot`),
-/// 兩種終態(done / failed)都會發最終確認通知(原生通知 + app 內
-/// toast,見 [_notifyResult]),並把該 trackId 從本地待處理清單移除。
-/// 寫回的新歌詞 entity 不帶 jobId;失敗則以 [LyricsRepository.clearJob] 收尾。
+/// 本服務補上這段空窗:狀態轉終態時交給 [LyricsJobResultApplier] 寫回本機
+/// 資料庫(done 存歌詞、failed 清任務記號),兩種終態都會發最終確認通知
+/// (原生通知 + app 內 toast,見 [_notifyResult]),並把該 trackId 從本地
+/// 待處理清單移除。
+///
+/// 前景服務的背景 isolate 送出請求後也會留著監聽同一份文件(app 被滑掉時
+/// 靠它收尾);兩邊誰先看到終態誰處理,後到的由 applier 判定已收尾而略過。
+/// 服務等到逾時、被系統回收,或 app 重開時任務還沒結束,就由本服務接手。
 /// 於 `app.dart` 根層級常駐 watch,不綁定特定頁面,跨 app 重啟也能接續。
 class LyricsPendingSyncService {
   LyricsPendingSyncService(this._ref) {
@@ -87,7 +89,7 @@ class LyricsPendingSyncService {
       .doc(jobId)
       .snapshots()
       .listen(
-        (snapshot) => _onSnapshot(trackId, snapshot),
+        (snapshot) => _onSnapshot(trackId, jobId, snapshot),
         onError: (Object e, StackTrace s) => reportError(
           e,
           s,
@@ -99,6 +101,7 @@ class LyricsPendingSyncService {
 
   void _onSnapshot(
     String trackId,
+    String jobId,
     DocumentSnapshot<Map<String, dynamic>> snapshot,
   ) {
     final phase = LyricsJobPhase.fromWire(
@@ -108,11 +111,12 @@ class LyricsPendingSyncService {
     if (phase == null || !phase.isTerminal) return;
     // 終態:取消這筆訂閱,避免文件之後任何變動再次觸發。
     _subscriptions.remove(trackId)?.cancel();
-    unawaited(_onTerminal(trackId, phase, snapshot.data()));
+    unawaited(_onTerminal(trackId, jobId, phase, snapshot.data()));
   }
 
   Future<void> _onTerminal(
     String trackId,
+    String jobId,
     LyricsJobPhase phase,
     Map<String, dynamic>? data,
   ) async {
@@ -120,63 +124,30 @@ class LyricsPendingSyncService {
       '[LyricsPendingSyncService] trackId:$trackId terminal phase:$phase',
     );
     final job = _ref.read(lyricsPendingSyncStoreProvider)[trackId];
-    final success =
-        phase == LyricsJobPhase.done &&
-        await _syncContent(trackId, data, mode: job?.mode);
-    // 失敗:AI 產生的空內容佔位刪掉,對時則只清 jobId、保留原歌詞。
-    if (!success) await _ref.read(lyricsRepositoryProvider).clearJob(trackId);
-    if (job != null) {
-      await _notifyResult(job, success: success);
+    final outcome = await _ref
+        .read(lyricsJobResultApplierProvider)
+        .apply(
+          trackId: trackId,
+          jobId: jobId,
+          phase: phase,
+          data: data,
+          mode: job?.mode,
+        );
+    switch (outcome) {
+      case LyricsJobOutcome.saved:
+        _ref.invalidate(trackLyricsProvider(trackId));
+        if (job != null) await _notifyResult(job, success: true);
+      case LyricsJobOutcome.failed:
+        if (job != null) await _notifyResult(job, success: false);
+      case LyricsJobOutcome.alreadyHandled:
+        // 前景服務的背景 isolate 先收尾了(已寫入並發過通知),不重複。
+        _ref.invalidate(trackLyricsProvider(trackId));
     }
     await _ref.read(lyricsPendingSyncStoreProvider.notifier).remove(trackId);
   }
 
-  /// 存回本機資料庫,成功回 true。
-  ///
-  /// 任務種類寫成 [LyricsEntity.kind] 以區分產生 / 對時:以任務文件上後端寫的
-  /// `kind` 為準;舊版後端沒有這個欄位時退回本機待同步紀錄的 [mode],
-  /// 兩邊都沒有就記為 unknown。
-  Future<bool> _syncContent(
-    String trackId,
-    Map<String, dynamic>? data, {
-    required LyricsBackgroundMode? mode,
-  }) async {
-    final content = data?['content'];
-    if (content is! String || content.isEmpty) {
-      // 後端回報 done 卻沒有內文:記下形狀以區分權限 / 資料異常。
-      reportError(
-        StateError('背景歌詞任務回報 done 但沒有 content:trackId=$trackId'),
-        StackTrace.current,
-        reason: 'LyricsPendingSyncService 快照內容缺失',
-      );
-      return false;
-    }
-    final format =
-        LyricsFormat.values.asNameMap()[data?['format']] ?? LyricsFormat.lrc;
-    final entity = LyricsEntity()
-      ..trackId = trackId
-      ..title = (data?['title'] as String?) ?? ''
-      ..format = format
-      ..source = LyricsSource.generated
-      ..kind =
-          LyricsKind.values.asNameMap()[data?['kind']] ??
-          switch (mode) {
-            LyricsBackgroundMode.generate => LyricsKind.generate,
-            LyricsBackgroundMode.align => LyricsKind.align,
-            null => LyricsKind.unknown,
-          }
-      ..content = content
-      ..addedAt = DateTime.now();
-    await _ref.read(lyricsRepositoryProvider).save(entity);
-    _ref.invalidate(trackLyricsProvider(trackId));
-    debugPrint(
-      '[LyricsPendingSyncService] trackId:$trackId synced content, format:$format',
-    );
-    return true;
-  }
-
-  /// 終態確認:同時嘗試原生通知(前景服務早已結束,走 app 常駐的 launcher
-  /// channel,見 [LyricsBackgroundRunner.notifyResult])與 app 內
+  /// 終態確認:同時嘗試原生通知(走 app 常駐的 launcher channel,見
+  /// [LyricsBackgroundRunner.notifyResult])與 app 內
   /// toast(app 當下在前景時比通知更即時;navigator 未就緒時
   /// [showAppToast] 自行靜默略過)。
   Future<void> _notifyResult(

@@ -84,8 +84,11 @@ class MainActivity : AudioServiceActivity() {
                 "isRunning" -> result.success(LyricsBackgroundService.isRunning)
                 "cancel" -> {
                     // app 內取消按鈕:效果等同使用者按下通知列的取消動作。
-                    // 服務沒在跑就什麼都不做(本機工作早就結束了)。
-                    if (LyricsBackgroundService.isRunning) {
+                    // 服務沒在跑、或在跑的是別首歌,就什麼都不做。
+                    val trackId = (call.arguments as? Map<*, *>)?.get("trackId") as? String
+                    if (LyricsBackgroundService.isRunning &&
+                        (trackId == null || trackId == LyricsBackgroundService.activeTrackId)
+                    ) {
                         startService(
                             Intent(this, LyricsBackgroundService::class.java)
                                 .setAction(LyricsBackgroundService.ACTION_CANCEL),
@@ -94,9 +97,9 @@ class MainActivity : AudioServiceActivity() {
                     result.success(null)
                 }
                 "notifyResult" -> {
-                    // main isolate 常駐呼叫,跟前景服務生命週期無關(通常服務
-                    // 早就 stop 了)——LyricsPendingSyncService 偵測到
-                    // Firestore 轉終態時用來發最終確認通知。
+                    // main isolate 常駐呼叫,跟前景服務生命週期無關——
+                    // LyricsPendingSyncService 偵測到 Firestore 轉終態時用來
+                    // 發最終確認通知。
                     val args = call.arguments as? Map<*, *>
                     val title = args?.get("title") as? String ?: ""
                     val text = args?.get("text") as? String ?: ""

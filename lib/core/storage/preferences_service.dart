@@ -31,6 +31,10 @@ class PreferencesService {
 
   Future<void> remove(String key) => _prefs.remove(key);
 
+  /// 重新從磁碟載入。另一個 isolate(例如背景歌詞服務)寫入的值不會反映到
+  /// 本 isolate 的快取,要讀到對方的最新寫入得先呼叫。
+  Future<void> reload() => _prefs.reload();
+
   /// 清空全部 key(「重置」用)。
   Future<void> clear() => _prefs.clear();
 }
