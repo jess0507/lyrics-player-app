@@ -8,6 +8,7 @@ import 'package:seek_player/features/bookmarks/widgets/bookmark_dialog.dart';
 import 'package:seek_player/features/bookmarks/widgets/track_bookmarks_dialog.dart';
 import 'package:seek_player/features/music_list/models/track.dart';
 import 'package:seek_player/features/player/services/open_tool_editor.dart';
+import 'package:seek_player/features/player/widgets/cover_actions.dart';
 import 'package:seek_player/features/player/widgets/lyrics_font_size_sheet.dart';
 import 'package:seek_player/features/player/widgets/lyrics_menu_action.dart';
 import 'package:seek_player/features/player/widgets/lyrics_text_align_sheet.dart';
@@ -59,7 +60,8 @@ enum PlayerMenuAction {
   /// 進「工具 › 製作歌詞」的該曲編輯頁;有曲目時顯示。
   makeLyrics,
 
-  /// 進「工具 › 更改封面」的該曲編輯頁,新增 / 更換 / 移除都在那裡做。
+  /// 直接開選圖,新增 / 更換該曲的自訂封面,不另進編輯頁
+  /// (移除封面在「工具 › 更改封面」)。
   editCover;
 
   IconData get icon => switch (this) {
@@ -199,12 +201,7 @@ enum PlayerMenuAction {
         }
       case editCover:
         if (trackId != null) {
-          openToolEditorFromPlayer(
-            context,
-            tool: ToolKind.cover,
-            trackId: trackId,
-            track: track,
-          );
+          setTrackCover(context, ref, trackId);
         }
     }
   }
