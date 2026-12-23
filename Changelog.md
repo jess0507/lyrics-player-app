@@ -1,5 +1,15 @@
 # Changelog
 
+## develop
+- enhancement
+  - lyrics:修正背景製作歌詞時重複要求權限而失敗
+  - cover:選到音檔 / 影片當封面不再誤報失敗
+- analysis
+  - player:載入失敗回報附上曲目與檔案診斷
+    - 檔名、路徑、錯誤代碼
+    - 檔案是否還在、大小、檔頭
+  - lyrics:線上搜尋失敗回報附上查詢字串
+
 ## v1.2.20
 - enhancement
   - permissions:修正舊版 Android 拿不到音訊權限、讀不到本機音樂
